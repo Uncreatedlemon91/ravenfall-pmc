@@ -78,9 +78,25 @@ Put the printed `API_URL` and `PUBLISHABLE_KEY` into `.env.local` as `NEXT_PUBLI
 
 ### 1. Supabase project
 
-1. Create a free project at supabase.com.
-2. In **SQL Editor**, run each file in `supabase/migrations/` in name order, then `supabase/seed.sql`. (With the Supabase CLI you can run `npx supabase link` and `npx supabase db push` instead.)
-3. From **Project Settings → API**, copy the project URL and publishable key into `.env.local`.
+1. Create a free project at supabase.com. Save the database password it asks for.
+2. Load the schema and starting data (ranks, roles, qualifications, awards and the standing ORBAT). From a copy of this repository on your computer, with Node.js installed:
+
+   ```bash
+   npx supabase login
+   ```
+
+   ```bash
+   npx supabase link --project-ref YOUR-PROJECT-REF
+   ```
+
+   ```bash
+   npx supabase db push --include-seed
+   ```
+
+   The project ref is the `xxxx` in `https://xxxx.supabase.co`. Later schema changes are applied with `npx supabase db push` alone.
+
+   Without the CLI: in **SQL Editor**, run each file in `supabase/migrations/` in name order, then `supabase/seed.sql`, once each.
+3. From **Project Settings → API**, copy the project URL and publishable key; you need them for Vercel (and `.env.local` to run locally against it).
 
 ### 2. Discord sign-in
 
@@ -105,7 +121,7 @@ update public.profiles
 
 ### 4. Deploy to Vercel
 
-1. Import this GitHub repository in Vercel.
+1. Import this GitHub repository in Vercel. It deploys the `main` branch to production.
 2. Add the variables from `.env.example`, with `NEXT_PUBLIC_SITE_URL=https://ravenfallpmc.com`.
 3. Under **Settings → Domains**, add `ravenfallpmc.com` and `www.ravenfallpmc.com` (set `www` to redirect to the bare domain).
 4. At your domain registrar, add the DNS records Vercel shows. Usually:
