@@ -2,7 +2,9 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { friendlyError, type ActionState } from "@/lib/action-state";
+import { discordTime, notifyMembers, siteLink } from "@/lib/discord";
 import { createClient } from "@/lib/supabase/server";
 
 const uuid = /^[0-9a-f-]{36}$/i;
@@ -56,8 +58,10 @@ export async function assignOpSlot(_s: ActionState, fd: FormData): Promise<Actio
   const slot = id(fd, "op_slot_id");
   const member = text(fd, "member_id");
   if (!slot || (member && !uuid.test(member))) return { error: "Invalid request." };
-  const { data, error } = await (await db()).rpc("assign_op_slot", { p_op_slot_id: slot, p_member_id: member || null });
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("assign_op_slot", { p_op_slot_id: slot, p_member_id: member || null });
   if (error) return { error: friendlyError(error) };
+  if (member) after(() => pingPlacement(supabase, slot, member));
   return finish(!member ? "Slot cleared." : data ? "Assigned (qualification override logged)." : "Assigned.");
 }
 
@@ -125,8 +129,12 @@ export async function setOpStatus(_s: ActionState, fd: FormData): Promise<Action
   const op = id(fd, "op_id");
   const status = text(fd, "status");
   if (!op || !statuses.includes(status as (typeof statuses)[number])) return { error: "Invalid request." };
-  const { error } = await (await db()).rpc("set_op_status", { p_op_id: op, p_status: status });
+  const supabase = await db();
+  const { data: before } = await supabase.from("operations").select("status").eq("id", op).maybeSingle();
+  const { error } = await supabase.rpc("set_op_status", { p_op_id: op, p_status: status });
   if (error) return { error: friendlyError(error) };
+  // Announce first publication only, not a re-publish after an edit round-trip to draft.
+  if (status === "published" && before?.status === "draft") after(() => announceOp(supabase, op));
   return finish({ draft: "Back to draft.", published: "Published. Members can sign up.", completed: "Marked completed.", cancelled: "Cancelled." }[status]!);
 }
 
@@ -203,4 +211,50 @@ export async function completeAttendance(_s: ActionState, fd: FormData): Promise
   const { error } = await (await db()).rpc("complete_attendance", { p_op_id: op });
   if (error) return { error: friendlyError(error) };
   return finish("Attendance complete. The op is marked completed.");
+}
+
+// --- Discord notices (sent after the response; failures are only logged) ----
+
+type Db = Awaited<ReturnType<typeof db>>;
+
+async function announceOp(supabase: Db, opId: number) {
+  const { data: op } = await supabase
+    .from("operations")
+    .select("id, name, starts_at, duration_min, map, game_mode, signup_cutoff, slots:op_slots(id)")
+    .eq("id", opId)
+    .maybeSingle();
+  if (!op) return;
+  const where = [op.map, op.game_mode].filter(Boolean).join(" · ");
+  await notifyMembers(
+    [
+      `📣 **New operation: ${op.name}**`,
+      `${discordTime(op.starts_at)} (${discordTime(op.starts_at, "R")})${where ? ` · ${where}` : ""}`,
+      `${op.slots.length} slots · sign-up closes ${discordTime(op.signup_cutoff ?? op.starts_at, "R")}`,
+      `Claim your slot: ${siteLink(`/ops/${op.id}`)}`,
+    ].join("\n"),
+  );
+}
+
+async function pingPlacement(supabase: Db, slotId: number, memberId: string) {
+  const [{ data: slot }, { data: person }, { data: claims }] = await Promise.all([
+    supabase
+      .from("op_slots")
+      .select("unit_label, title, role:roles(code, name), op:operations(id, name, starts_at, status)")
+      .eq("id", slotId)
+      .maybeSingle<{
+        unit_label: string;
+        title: string | null;
+        role: { code: string; name: string } | null;
+        op: { id: number; name: string; starts_at: string; status: string } | null;
+      }>(),
+    supabase.from("profiles").select("discord_id").eq("id", memberId).maybeSingle(),
+    supabase.auth.getClaims(),
+  ]);
+  // Leaders placing themselves don't need a ping; drafts aren't announced yet.
+  if (!slot?.op || slot.op.status !== "published" || !person?.discord_id || claims?.claims.sub === memberId) return;
+  await notifyMembers(
+    `🎯 <@${person.discord_id}> you've been placed in **${slot.unit_label}** as **${slot.title ?? slot.role?.name ?? "a slot"}** ` +
+      `for **${slot.op.name}**, ${discordTime(slot.op.starts_at)}. Details: ${siteLink(`/ops/${slot.op.id}`)}`,
+    [person.discord_id],
+  );
 }

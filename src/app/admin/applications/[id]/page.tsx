@@ -80,7 +80,7 @@ async function ApplicationDetail({
 
   return (
     <div>
-      <Link href="/admin/applications" className="font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-text">
+      <Link href="/admin/applications" className="label-mono text-muted hover:text-text">
         ← All applications
       </Link>
 

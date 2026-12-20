@@ -68,7 +68,7 @@ function UnitCard({ unit, accent }: { unit: OrbatUnit; accent?: boolean }) {
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {unit.children.map((child) => (
             <div key={child.id} className="rounded-sm border border-border bg-bg/60 p-3">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
+              <p className="label-mono text-muted">
                 {child.name}
                 {child.callsign ? <span className="text-accent"> {child.callsign}</span> : null}
               </p>

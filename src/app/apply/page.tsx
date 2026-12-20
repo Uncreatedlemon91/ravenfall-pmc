@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DiscordSignIn } from "@/components/discord-sign-in";
+import { EnlistmentSteps } from "@/components/enlistment-steps";
 import { LocalTime } from "@/components/local-time";
 import { PageShell } from "@/components/page-shell";
 import { requirements, site } from "@/content/site";
@@ -52,6 +53,12 @@ async function ApplyGate() {
         <div className="card p-6">
           <DiscordSignIn next="/apply" label="Sign in with Discord to apply" />
         </div>
+        <section aria-labelledby="next-steps">
+          <h2 id="next-steps" className="display text-lg">What happens next</h2>
+          <div className="mt-5">
+            <EnlistmentSteps compact />
+          </div>
+        </section>
         <Requirements />
       </div>
     );

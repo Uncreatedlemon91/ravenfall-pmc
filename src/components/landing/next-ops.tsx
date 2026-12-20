@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Countdown } from "@/components/countdown";
 import { LocalTime } from "@/components/local-time";
 import { getUpcomingOps } from "@/lib/ops";
 import { Section } from "./section";
@@ -30,7 +31,7 @@ async function OpsList() {
             The next contract will appear here as soon as leadership publishes it.
           </p>
         </div>
-        <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted">Standing by</span>
+        <span className="label-mono text-muted">Standing by</span>
       </div>
     );
   }
@@ -40,8 +41,9 @@ async function OpsList() {
         {ops.map((op, i) => (
           <li key={op.id} className="card relative overflow-hidden p-6 transition hover:border-accent/60">
             {i === 0 ? <span className="absolute inset-y-0 left-0 w-1 bg-accent" aria-hidden /> : null}
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+            <p className="label-mono flex items-center justify-between gap-3 text-accent">
               {i === 0 ? "Next up" : `Op ${i + 1}`}
+              <Countdown iso={op.starts_at} durationMin={op.duration_min} fallback="" className="text-text" />
             </p>
             <h3 className="display mt-3 text-2xl">
               <Link href={`/ops/${op.id}`} className="after:absolute after:inset-0">
@@ -69,7 +71,7 @@ async function OpsList() {
         ))}
       </ol>
       <p className="mt-6">
-        <Link href="/ops" className="font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-text">
+        <Link href="/ops" className="label-mono text-muted hover:text-text">
           All operations →
         </Link>
       </p>

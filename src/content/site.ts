@@ -86,3 +86,17 @@ export const faq = [
 // Placeholder gallery: replace with real screenshots (public/media/…) or
 // YouTube / Twitch links. Admin management arrives in a later phase.
 export const media: { kind: "image" | "youtube"; src: string; caption: string }[] = [];
+
+// What happens after someone applies: shown under the landing-page call to
+// action and on the apply page.
+export const enlistmentSteps = [
+  { title: "Apply", body: "Sign in with Discord and fill in the form. It takes about five minutes." },
+  { title: "Review", body: "Leadership reads every application and may reach out to you on Discord." },
+  { title: "Join as Recruit", body: "Once approved you are on the roster as a Recruit (RCT), with your in-game name as callsign." },
+  { title: "Deploy and train", body: "Claim a Rifleman slot from day one, and pass Selection (RASP) to earn Private." },
+];
+
+// Quotes from current operators, shown on the landing page once there is at
+// least one. Use real members' words, with their permission. Example:
+//   { quote: "First unit where the plan survives contact.", name: "Viper", role: "Fireteam Leader, 1-1" },
+export const testimonials: { quote: string; name: string; role: string }[] = [];

@@ -1,0 +1,84 @@
+"use client";
+
+import { useEffect, useId, useState } from "react";
+import { createPortal } from "react-dom";
+import { mainNav } from "@/content/nav";
+import { NavLink } from "./nav-link";
+
+type Account = { signedIn: boolean; isMember: boolean; isLeader: boolean };
+
+const item = "block border-b border-border/60 py-4 font-display text-2xl font-semibold uppercase tracking-[0.12em]";
+
+/** Phone and tablet menu: a button in the header that opens a full-width panel. */
+export function MobileNav({ account = { signedIn: false, isMember: false, isLeader: false } }: { account?: Account }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const close = () => setOpen(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const accountLinks = account.signedIn
+    ? [
+        { href: "/me", label: "Dashboard" },
+        ...(account.isMember ? [{ href: "/members", label: "Members" }] : []),
+        ...(account.isLeader ? [{ href: "/admin", label: "Console" }] : []),
+      ]
+    : [{ href: "/login", label: "Sign in" }];
+
+  return (
+    <div className="md:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        aria-label={open ? "Close menu" : "Open menu"}
+        className="-mr-2 flex h-11 w-11 items-center justify-center rounded-sm text-text hover:bg-surface-2"
+      >
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
+          {open ? (
+            <path d="M5 5l12 12M17 5L5 17" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
+          ) : (
+            <path d="M3 6h16M3 11h16M3 16h10" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
+          )}
+        </svg>
+      </button>
+      {/* Portalled to <body>: the header's backdrop blur would otherwise clip a fixed panel to the header. */}
+      {open
+        ? createPortal(
+        <div
+          id={panelId}
+          className="fixed inset-x-0 bottom-0 top-16 z-50 animate-fade-up overflow-y-auto bg-bg px-5 pb-10 md:hidden"
+        >
+          <nav aria-label="Main">
+            {mainNav.map((l) => (
+              <NavLink key={l.href} href={l.href} onClick={close} className={item} activeClassName="text-accent" inactiveClassName="text-text">
+                {l.label}
+              </NavLink>
+            ))}
+          </nav>
+          <p className="eyebrow mt-10">Account</p>
+          <nav aria-label="Account" className="mt-2">
+            {accountLinks.map((l) => (
+              <NavLink key={l.href} href={l.href} onClick={close} className={`${item} text-xl`} activeClassName="text-accent" inactiveClassName="text-muted">
+                {l.label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>,
+            document.body,
+          )
+        : null}
+    </div>
+  );
+}

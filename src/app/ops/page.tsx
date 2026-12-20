@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Countdown } from "@/components/countdown";
 import { LocalTime } from "@/components/local-time";
 import { OpStatusBadge } from "@/components/ops/op-status";
 import { getCurrentProfile, hasTier, type CurrentProfile } from "@/lib/auth";
@@ -62,11 +63,19 @@ async function PublicOps({ signedIn }: { signedIn: boolean }) {
             <li key={op.id} className="card flex flex-wrap items-center justify-between gap-4 p-5">
               <div>
                 <p className="display text-xl">{op.name}</p>
-                <p className="mt-1 font-mono text-sm"><LocalTime iso={op.starts_at} /></p>
+                <p className="mt-1 flex flex-wrap gap-x-3 font-mono text-sm">
+                  <LocalTime iso={op.starts_at} />
+                  <Countdown iso={op.starts_at} durationMin={op.duration_min} fallback="" className="text-accent" />
+                </p>
               </div>
-              <p className="text-sm text-muted">
-                {[op.map, op.game_mode].filter(Boolean).map((x) => `${x} · `).join("")}<span className="font-mono">{op.slots_open}/{op.slots_total}</span> slots open
-              </p>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
+                <p>
+                  {[op.map, op.game_mode].filter(Boolean).map((x) => `${x} · `).join("")}<span className="font-mono">{op.slots_open}/{op.slots_total}</span> slots open
+                </p>
+                <a href={`/ops/${op.id}/calendar`} download className="hover:text-text">
+                  Add to calendar
+                </a>
+              </div>
             </li>
           ))}
         </ol>
@@ -126,18 +135,23 @@ function OpRow({ op, viewerId, now }: { op: OpSummary; viewerId: string; now: nu
   return (
     <li>
       <Link href={`/ops/${op.id}`} className="card flex flex-wrap items-center gap-x-6 gap-y-3 p-5 transition hover:border-accent/60">
-        <div className="min-w-56 flex-1">
+        <div className="w-full sm:w-auto sm:min-w-56 sm:flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <p className="display text-xl">{op.name}</p>
             <OpStatusBadge status={op.status} closed={!signupOpen(op, now)} />
           </div>
-          <p className="mt-1 font-mono text-sm"><LocalTime iso={op.starts_at} /></p>
+          <p className="mt-1 flex flex-wrap gap-x-3 font-mono text-sm">
+            <LocalTime iso={op.starts_at} />
+            {op.status === "published" && new Date(op.starts_at).getTime() > now ? (
+              <Countdown iso={op.starts_at} durationMin={op.duration_min} fallback="" className="text-accent" />
+            ) : null}
+          </p>
         </div>
         <p className="text-sm text-muted">{[op.map, op.game_mode].filter(Boolean).join(" · ")}</p>
-        <p className="w-28 text-sm">
+        <p className="text-sm sm:w-28">
           <span className="font-mono">{filled}/{op.slots.length}</span> <span className="text-muted">filled</span>
         </p>
-        <p className="w-44 text-right font-mono text-xs">
+        <p className="font-mono text-xs sm:w-44 sm:text-right">
           {mine ? <span className="text-ok">You: {mine.unit_label} {mine.role.code}</span> : <span className="text-muted">Not signed up</span>}
         </p>
       </Link>

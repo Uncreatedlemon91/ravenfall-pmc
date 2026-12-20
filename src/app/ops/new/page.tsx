@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "New operation" };
 export default function NewOpPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-12">
-      <Link href="/ops" className="font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-text">
+      <Link href="/ops" className="label-mono text-muted hover:text-text">
         ← All operations
       </Link>
       <p className="eyebrow mt-6">Operation</p>

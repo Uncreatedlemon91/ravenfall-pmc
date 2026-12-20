@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnlistmentSteps } from "@/components/enlistment-steps";
 import { faq, requirements } from "@/content/site";
 import { Section } from "./section";
 
@@ -42,7 +43,7 @@ export function ApplyCta() {
         aria-hidden
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_80%_at_50%_100%,rgba(240,122,26,0.22),transparent_70%)]"
       />
-      <div className="mx-auto max-w-3xl px-5 text-center">
+      <div className="mx-auto max-w-5xl px-5 text-center">
         <p className="eyebrow">Contract open</p>
         <h2 className="display mt-3 text-4xl sm:text-5xl">Ready to deploy?</h2>
         <p className="mx-auto mt-4 max-w-xl text-muted">
@@ -51,6 +52,12 @@ export function ApplyCta() {
         <Link href="/apply" className="btn-primary mt-8 px-8 py-3 text-base">
           Apply to Ravenfall
         </Link>
+        <div className="mt-16">
+          <p className="label-mono text-muted">What happens next</p>
+          <div className="mt-6">
+            <EnlistmentSteps />
+          </div>
+        </div>
       </div>
     </section>
   );

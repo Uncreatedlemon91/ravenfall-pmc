@@ -4,19 +4,20 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
+import { MemberDashboard } from "@/components/member-dashboard";
 import { MemberRecordView, Panel } from "@/components/member-record";
 import { getCurrentProfile, hasTier, type CurrentProfile } from "@/lib/auth";
 import { getCatalogue, getMemberRecord } from "@/lib/records";
 import { getOrbat, slotIndex } from "@/lib/roster";
 import { addLeave, deleteLeave, updateProfile } from "./actions";
 
-export const metadata: Metadata = { title: "My profile" };
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default function MePage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
       <p className="eyebrow">Personnel file</p>
-      <h1 className="display mt-3 text-4xl">My profile</h1>
+      <h1 className="display mt-3 text-4xl">Dashboard</h1>
       <div className="mt-8">
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
           <Profile />
@@ -39,6 +40,7 @@ async function Profile() {
 
   return (
     <div className="space-y-8">
+      <MemberDashboard record={record} viewer={profile} ranks={catalogue.ranks} />
       <MemberRecordView
         record={record}
         viewer={profile}
