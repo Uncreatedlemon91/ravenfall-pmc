@@ -1,6 +1,6 @@
 # Ravenfall Platoon Site — Design Document
 
-**Status:** Draft v0.2 — for review (roles and structure from the Bellum Field Manual)
+**Status:** v0.3 — design questions answered; ready for Phase 1
 **Game:** [Bellum](https://playbellum.com/)
 **Unit:** Ravenfall PMC (platoon)
 
@@ -60,7 +60,8 @@ The permission tier is stored separately from rank, so a Corporal can act as an 
 | `--ok` / `--warn` | `#3FB950` / `#D29922` | Status: attending, LOA, etc. |
 
 - **Typography:** a condensed, uppercase display face for headings (e.g. *Oswald* or *Barlow Condensed*) and a clean sans for body (*Inter*). Monospace (*JetBrains Mono*) for callsigns, times and grid references.
-- **Imagery:** full-bleed, darkened Bellum screenshots in the hero, with a subtle crimson gradient. A raven emblem as the logo mark (needs artwork; see §13).
+- **Imagery:** full-bleed, darkened Bellum screenshots in the hero, with a subtle crimson gradient. No emblem for v1: the brand is a **RAVENFALL** text wordmark (condensed uppercase, wide letter-spacing, crimson rule beneath). An emblem can be swapped in later.
+- **Voice (hybrid):** the public landing page speaks as a private military company ("Ravenfall PMC", contracts, operators, deployments). Inside the tool, language follows Ranger doctrine: platoon, squads, ranks, OPORDs, slots.
 - **Motion:** short fades and slides only (150–250 ms). No parallax-heavy effects; the roster tool must feel fast.
 - **Layout:** desktop-first for the management tool, fully responsive. Op schedule, slot claim and profile must work well on phones.
 - **Rank insignia:** small US Army chevron and bar icons next to names everywhere a member appears.
@@ -96,8 +97,8 @@ The permission tier is stored separately from rank, so a Corporal can act as an 
 
 Sections, top to bottom:
 
-1. **Hero.** Logo, "RAVENFALL" headline, one-line tagline, primary button **Apply**, secondary button **Join our Discord**.
-2. **About and ethos.** Who we are, play style (how serious, what is expected), core values in 3–4 short cards.
+1. **Hero.** RAVENFALL wordmark, one-line tagline, primary button **Apply**, secondary button **Join our Discord**.
+2. **About and ethos.** Who we are, play style (how serious, what is expected), core values in 3–4 short cards. Written in the PMC voice: I draft the copy, leadership edits it in `/admin/content`.
 3. **Next ops.** The next 3 operations: name, date and time shown in the visitor's own time zone, open slots count.
 4. **Structure preview.** A compact ORBAT graphic, so recruits see an organised unit.
 5. **Media.** A grid of screenshots and embedded YouTube/Twitch clips; opens in a lightbox.
@@ -125,7 +126,7 @@ Visitor ──► /apply (signs in with Discord, fills form)
                Promotion to PVT (recorded in promotion history)
 ```
 
-**Application form fields:** Discord identity (automatic), in-game name, age (18+ confirmation or age field; to decide), region and time zone, prior mil-sim or unit experience, hours of Bellum played, typical availability (days and times), preferred role, how they found us, free text "why Ravenfall".
+**Application form fields:** Discord identity (automatic), in-game name, age confirmation (**18+ only**; under-18 applications are blocked), region and time zone, prior mil-sim or unit experience, hours of Bellum played, typical availability (days and times), preferred role, how they found us, free text "why Ravenfall".
 
 Leaders see the full application, can add internal comments, then approve or deny.
 
@@ -148,13 +149,13 @@ RAVENFALL — PLATOON HQ (Ranger Headquarters)
 │
 ├── 1-1 RIFLE SQUAD
 │   ├── SL   Squad Leader        Reconstitution, C4, construction items
-│   ├── ALPHA  FTL · AR · GRN · RFL
-│   └── BRAVO  FTL · AR · GRN · MED
+│   ├── ALPHA  FTL · AR · GRN · MED
+│   └── BRAVO  FTL · AR · GRN · RFL
 │
 └── 1-2 RIFLE SQUAD (same layout)
 ```
 
-About 22 slots. The seat split inside each fireteam (where the squad Medic and Riflemen sit) is a proposal; please confirm it against the in-game roster (open question 1).
+About 22 slots. The squad Medic sits in Alpha and the Rifleman in Bravo, as on the in-game roster.
 
 ### Expansion elements (from the field manual, added when Ravenfall grows)
 
@@ -271,7 +272,7 @@ After the op, a Leader opens the attendance sheet, pre-filled with everyone slot
 
 ### Qualifications
 
-Admins maintain the catalogue (name, code, description, icon). A Leader proposes a qual for a member and an Admin approves it (open question 6). Proposed starting set, built from the Ranger roles in §7:
+Admins maintain the catalogue (name, code, description, icon). A Leader (SL/FTL) **proposes** a qual for a member; an Admin (PL/PSG) **approves** it. Only approved quals unlock slots. Proposed starting set, built from the Ranger roles in §7:
 
 | Code | Qualification | Unlocks slots |
 |---|---|---|
@@ -351,14 +352,20 @@ Slot requirements are attached to roles by default (e.g. every Medic slot needs 
 
 ---
 
-## 13. Open questions
+## 13. Decisions log
 
-1. **Fireteam seats.** The manual gives the Ranger roles and nine-soldier squads but not the exact seat order inside Alpha and Bravo. Is §7's split (Alpha: FTL, AR, GRN, RFL; Bravo: FTL, AR, GRN, MED) what the in-game roster shows?
-2. **Logo.** Is there an existing Ravenfall emblem, or do we need a placeholder raven mark?
-3. **"Wardogs."** The README says Ravenfall is a PMC group in Wardogs. Is Wardogs a parent community, a server or a clan? Should the site mention or link it?
-4. **Name vs faction.** Ravenfall is a "PMC" but fields as Rangers. Should the site's tone lean US Army Ranger, private contractor, or both?
-5. **Domain.** Custom domain (e.g. `ravenfall.gg`) or the free `*.vercel.app` address for now?
-6. **Who awards quals?** Can Leaders award quals directly, or only propose them for Admin approval?
-7. **Age policy.** Minimum age for applicants?
-8. **Content.** Who writes the About / ethos text and FAQ? I can draft placeholder copy.
-9. **Branding caution.** The site should read as a fan unit, not as official Bellum. No Bellum logos; screenshots with credit.
+| # | Question | Decision |
+|---|---|---|
+| 1 | Fireteam seats | Alpha: FTL, AR, GRN, MED. Bravo: FTL, AR, GRN, RFL |
+| 2 | Logo | Text wordmark only for v1 |
+| 3 | Wardogs | Not mentioned on the site |
+| 4 | Tone | Hybrid: PMC identity on the landing page, Ranger doctrine inside the tool |
+| 5 | Domain | Custom domain owned by the unit (**name to be supplied**); `*.vercel.app` until it is connected |
+| 6 | Quals | Leaders propose, Admins approve |
+| 7 | Age | 18+ only |
+| 8 | Copy | Claude drafts About, ethos and FAQ; leadership edits |
+| 9 | Fan-unit disclaimer | None |
+
+### Still open
+
+- The custom domain name, and access to its DNS settings to point it at Vercel.
