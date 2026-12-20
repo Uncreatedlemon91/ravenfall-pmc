@@ -1,2 +1,100 @@
-# ravenfall-pmc
-Discord and Site companion for Ravenfall PMC group in Wardogs
+# Ravenfall PMC
+
+Recruiting site and platoon management tool for Ravenfall, a Bellum unit that fields a Ranger platoon.
+The design is in [docs/DESIGN.md](docs/DESIGN.md).
+
+**Stack:** Next.js 16 (App Router, TypeScript, Tailwind CSS 4) on Vercel, with Supabase for the database, Discord sign-in and file storage. Both have free tiers that cover a platoon.
+
+## Status
+
+Phase 1 (foundation) is done:
+
+- Landing page: hero, about, next operations, ORBAT preview, media, requirements and FAQ, apply call-to-action
+- Discord sign-in, profile page (`/me`), and an apply page placeholder until the Phase 2 form
+- Full database schema with permission rules, Ranger roles, qualifications and the standing 22-slot ORBAT
+
+The site runs without Supabase too: public pages render with their built-in text, and sign-in shows "not configured".
+
+## Run locally
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env.local
+```
+
+```bash
+npm run dev
+```
+
+Then open http://localhost:3000.
+
+## One-time setup
+
+### 1. Supabase project
+
+1. Create a free project at supabase.com.
+2. In **SQL Editor**, run `supabase/migrations/20261220000000_init.sql`, then `supabase/seed.sql`. (With the Supabase CLI you can run `supabase db push` instead.)
+3. From **Project Settings → API**, copy the project URL and publishable key into `.env.local`.
+
+### 2. Discord sign-in
+
+1. At discord.com/developers/applications, create an application. Under **OAuth2**, copy the Client ID and Client Secret.
+2. In the same OAuth2 page, add this redirect: `https://YOUR-PROJECT.supabase.co/auth/v1/callback`
+3. In Supabase, go to **Authentication → Sign In / Providers → Discord**, enable it, and paste the Client ID and Secret.
+4. In Supabase, go to **Authentication → URL Configuration**:
+   - **Site URL:** your production address (e.g. `https://your-domain`)
+   - **Redirect URLs:** add `http://localhost:3000/auth/callback` and `https://your-domain/auth/callback`
+
+### 3. Make yourself admin
+
+Sign in on the site once, then run this in the Supabase SQL Editor with your Discord display name:
+
+```sql
+update public.profiles
+   set tier = 'admin',
+       rank_id = (select id from public.ranks where code = '1LT'),
+       joined_at = now()
+ where discord_name = 'YourDiscordName';
+```
+
+### 4. Deploy to Vercel
+
+1. Import this GitHub repository in Vercel.
+2. Add the variables from `.env.example`, with `NEXT_PUBLIC_SITE_URL` set to your domain.
+3. Under **Settings → Domains**, add your domain and set the DNS records Vercel shows.
+
+## Permissions
+
+All permission rules are enforced in the database with Row-Level Security, so they hold even if someone calls the API directly:
+
+| Tier | Who | Highlights |
+|---|---|---|
+| guest | Signed in, not a member yet | Read own profile, submit one application (18+ only) |
+| member | Recruit and up | Read the roster and published ops, claim op slots they are qualified for, edit own callsign, time zone and bio |
+| leader | SL / FTL | Create ops, take attendance, write notes, propose quals, awards and promotions |
+| admin | PL / PSG | Everything, including approving proposals and changing tier, rank and status |
+
+Members never see the leadership notes written about them. Op slots are claimed through the `claim_op_slot` database function, which refuses a slot when the member lacks an approved qualification for it.
+
+## Tests
+
+```bash
+npm run lint
+```
+
+```bash
+npm run build
+```
+
+Database permission tests (needs a local Postgres 15+ and `psql`):
+
+```bash
+PGHOST=localhost PGUSER=postgres ./scripts/test-db.sh
+```
+
+## Editing site text
+
+Landing page text lives in `src/content/site.ts`, and the ORBAT preview in `src/content/orbat.ts`. An admin content screen comes in a later phase.

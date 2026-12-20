@@ -30,7 +30,7 @@ The Ravenfall site does two jobs:
 
 ## 2. Users and permissions
 
-Everyone signs in with **Discord**. There are no site passwords.
+Everyone signs in with **Discord**. There are no site passwords. Anyone who signs in but is not yet a member (for example, an applicant) is a **guest**: they can see their own profile and submit one application.
 
 | Tier | Who | Can do |
 |---|---|---|
@@ -276,7 +276,7 @@ Admins maintain the catalogue (name, code, description, icon). A Leader (SL/FTL)
 
 | Code | Qualification | Unlocks slots |
 |---|---|---|
-| `RASP` | Ravenfall selection ("RASP", after the Ranger Assessment and Selection Program). Replaces generic basic training | RFL; required for promotion RCT → PVT |
+| `RASP` | Ravenfall selection ("RASP", after the Ranger Assessment and Selection Program). Replaces generic basic training | No slot; required for promotion RCT → PVT |
 | `AR` | Automatic Rifleman | AR |
 | `GRN` | Grenadier | GRN, RRC-GRN |
 | `MED` | Combat Medic | MED, PMED, HTL (together with `HAT`) |
@@ -290,7 +290,7 @@ Admins maintain the catalogue (name, code, description, icon). A Leader (SL/FTL)
 | `MORT` | Mortar crew | MTL, MTG |
 | `SNOT` | Sniper / spotter | SPT, SNP |
 
-Each role carries its required quals by default; a slot can override them. A Rifleman slot needs only `RASP`, so every accepted member can always find an open seat.
+Each role carries its required quals by default; a slot can override them. **Rifleman needs no qualification**, so Recruits can attend ops as Riflemen while working through selection.
 
 ### Awards and promotions
 
@@ -312,7 +312,7 @@ Each role carries its required quals by default; a slot can override them. A Rif
 
 ```
 profiles            id (= auth user), discord_id, discord_name, avatar_url,
-                    callsign, rank_id, tier (member|leader|admin),
+                    callsign, rank_id, tier (guest|member|leader|admin),
                     status (active|loa|reserve|discharged), timezone, bio, joined_at
 ranks               id, code, name, sort_order, insignia_url
 units               id, parent_id, name, kind (platoon|squad|fireteam|element), sort_order
@@ -343,7 +343,7 @@ Slot requirements are attached to roles by default (e.g. every Medic slot needs 
 
 | Phase | Scope |
 |---|---|
-| **1. Foundation** | Project setup, Supabase schema and RLS, Discord login, design system, landing page with static content |
+| **1. Foundation** ✅ | Project setup, Supabase schema and RLS, Discord login, design system, landing page with static content |
 | **2. Recruiting** | Application form, admin review, approve → Recruit flow |
 | **3. ORBAT and records** | ORBAT chart and editor, member records, ranks, quals, awards, promotions, notes |
 | **4. Ops** | OPORD editor, op ORBAT, qualification-gated slot claiming, op schedule on landing page |
