@@ -205,7 +205,7 @@ function LeadershipNotes({ record, viewer }: { record: MemberRecord; viewer: Cur
     <Panel title="Leadership notes" subtitle="Leaders and admins only. Never shown to the member.">
       <ul className="space-y-3">
         {record.notes.map((n) => (
-          <li key={n.id} className="border-l-2 border-border pl-3 text-sm" style={{ borderColor: n.severity === 3 ? "#c8102e" : n.severity === 2 ? "#d29922" : undefined }}>
+          <li key={n.id} className="border-l-2 border-border pl-3 text-sm" style={{ borderColor: n.severity === 3 ? "var(--color-accent)" : n.severity === 2 ? "var(--color-warn)" : undefined }}>
             <p className="whitespace-pre-line">{n.body}</p>
             <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted">
               <span>

@@ -53,7 +53,7 @@ export function RankInsignia({
       <svg {...common} fill="currentColor">
         <title>{label}</title>
         <path d="M12 2 L20 6 V12 C20 17 16 20.5 12 22 C8 20.5 4 17 4 12 V6 Z" opacity={0.9} />
-        <path d="M12 7 L13.4 10.6 L17 10.8 L14.2 13 L15.2 16.6 L12 14.6 L8.8 16.6 L9.8 13 L7 10.8 L10.6 10.6 Z" fill="#0a0a0b" />
+        <path d="M12 7 L13.4 10.6 L17 10.8 L14.2 13 L15.2 16.6 L12 14.6 L8.8 16.6 L9.8 13 L7 10.8 L10.6 10.6 Z" style={{ fill: "var(--color-bg)" }} />
       </svg>
     );
   }

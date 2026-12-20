@@ -5,7 +5,7 @@ export function PageShell({ eyebrow, title, children }: { eyebrow: string; title
     <div className="relative isolate">
       <div
         aria-hidden
-        className="absolute inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(200,16,46,0.16),transparent_70%)]"
+        className="absolute inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(240,122,26,0.16),transparent_70%)]"
       />
       <div className="mx-auto max-w-xl px-5 py-20">
         <p className="eyebrow">{eyebrow}</p>

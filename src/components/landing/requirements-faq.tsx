@@ -40,7 +40,7 @@ export function ApplyCta() {
     <section className="relative isolate overflow-hidden border-t border-border py-24">
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_80%_at_50%_100%,rgba(200,16,46,0.22),transparent_70%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_80%_at_50%_100%,rgba(240,122,26,0.22),transparent_70%)]"
       />
       <div className="mx-auto max-w-3xl px-5 text-center">
         <p className="eyebrow">Contract open</p>

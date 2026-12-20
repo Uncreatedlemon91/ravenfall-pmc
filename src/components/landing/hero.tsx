@@ -9,10 +9,10 @@ export function Hero() {
         // eslint-disable-next-line @next/next/no-img-element -- decorative full-bleed background
         <img src={site.heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-35" />
       ) : null}
-      {/* Atmosphere: crimson glow, tactical grid, fade to page background */}
+      {/* Atmosphere: orange glow, tactical grid, fade to page background */}
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_80%_20%,rgba(200,16,46,0.28),transparent_60%),radial-gradient(ellipse_50%_50%_at_0%_100%,rgba(200,16,46,0.10),transparent_70%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_80%_20%,rgba(240,122,26,0.28),transparent_60%),radial-gradient(ellipse_50%_50%_at_0%_100%,rgba(240,122,26,0.10),transparent_70%)]"
       />
       <div
         aria-hidden

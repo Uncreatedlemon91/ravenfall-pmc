@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
-/* Ravenfall design tokens (DESIGN.md §3): near-black base, one crimson accent. */
+/* Ravenfall design tokens (DESIGN.md §3): dark graphite base, one orange accent. */
 @theme {
-  --color-bg: #0a0a0b;
-  --color-surface: #141416;
-  --color-surface-2: #1c1c1f;
-  --color-border: #2a2a2e;
-  --color-text: #ededed;
-  --color-muted: #8a8a90;
-  --color-accent: #c8102e;
-  --color-accent-hover: #e0243f;
+  --color-bg: #1b1c1f;
+  --color-surface: #24262a;
+  --color-surface-2: #2d3035;
+  --color-border: #3b3e45;
+  --color-text: #ececec;
+  --color-muted: #9b9ea6;
+  --color-accent: #f07a1a;
+  --color-accent-hover: #ff9442;
   --color-ok: #3fb950;
-  --color-warn: #d29922;
+  --color-warn: #e6c34f;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
@@ -34,7 +34,7 @@
     @apply bg-bg text-text font-sans antialiased;
   }
   ::selection {
-    @apply bg-accent text-white;
+    @apply bg-accent text-bg;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-accent;
@@ -53,7 +53,7 @@
     transition-colors duration-150;
 }
 @utility btn-primary {
-  @apply btn bg-accent text-white hover:bg-accent-hover;
+  @apply btn bg-accent text-bg hover:bg-accent-hover;
 }
 @utility btn-ghost {
   @apply btn border border-border text-text hover:border-muted hover:bg-surface-2;

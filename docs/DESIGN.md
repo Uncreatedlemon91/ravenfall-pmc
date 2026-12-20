@@ -49,18 +49,18 @@ The permission tier is stored separately from rank, so a Corporal can act as an 
 
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | `#0A0A0B` | Page background |
-| `--surface` | `#141416` | Cards, panels |
-| `--surface-2` | `#1C1C1F` | Raised panels, table rows on hover |
-| `--border` | `#2A2A2E` | Hairlines |
-| `--text` | `#EDEDED` | Body text |
-| `--text-muted` | `#8A8A90` | Secondary text |
-| `--accent` | `#C8102E` | Crimson: primary buttons, active states, links |
-| `--accent-hover` | `#E0243F` | Hover |
-| `--ok` / `--warn` | `#3FB950` / `#D29922` | Status: attending, LOA, etc. |
+| `--bg` | `#1B1C1F` | Page background (dark graphite grey) |
+| `--surface` | `#24262A` | Cards, panels |
+| `--surface-2` | `#2D3035` | Raised panels, table rows on hover |
+| `--border` | `#3B3E45` | Hairlines |
+| `--text` | `#ECECEC` | Body text |
+| `--text-muted` | `#9B9EA6` | Secondary text |
+| `--accent` | `#F07A1A` | Orange: primary buttons (with dark text), active states, links |
+| `--accent-hover` | `#FF9442` | Hover |
+| `--ok` / `--warn` | `#3FB950` / `#E6C34F` | Status: attending, LOA, etc. |
 
 - **Typography:** a condensed, uppercase display face for headings (e.g. *Oswald* or *Barlow Condensed*) and a clean sans for body (*Inter*). Monospace (*JetBrains Mono*) for callsigns, times and grid references.
-- **Imagery:** full-bleed, darkened Bellum screenshots in the hero, with a subtle crimson gradient. No emblem for v1: the brand is a **RAVENFALL** text wordmark (condensed uppercase, wide letter-spacing, crimson rule beneath). An emblem can be swapped in later.
+- **Imagery:** full-bleed, darkened Bellum screenshots in the hero, with a subtle orange glow. No emblem for v1: the brand is a **RAVENFALL** text wordmark (condensed uppercase, wide letter-spacing, orange rule beneath). An emblem can be swapped in later.
 - **Voice (hybrid):** the public landing page speaks as a private military company ("Ravenfall PMC", contracts, operators, deployments). Inside the tool, language follows Ranger doctrine: platoon, squads, ranks, OPORDs, slots.
 - **Motion:** short fades and slides only (150–250 ms). No parallax-heavy effects; the roster tool must feel fast.
 - **Layout:** desktop-first for the management tool, fully responsive. Op schedule, slot claim and profile must work well on phones.
@@ -365,6 +365,7 @@ Slot requirements are attached to roles by default (e.g. every Medic slot needs 
 | 7 | Age | 18+ only |
 | 8 | Copy | Claude drafts About, ethos and FAQ; leadership edits |
 | 9 | Fan-unit disclaimer | None |
+| 10 | Colours | Dark graphite grey with an orange accent (replaced the original near-black and crimson) |
 
 ### Still open
 

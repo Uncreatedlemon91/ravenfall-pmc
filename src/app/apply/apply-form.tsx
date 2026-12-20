@@ -232,7 +232,7 @@ function Check({ name, label, checked, error }: { name: string; label: string; c
   return (
     <div>
       <label className="flex cursor-pointer items-start gap-3">
-        <input type="checkbox" name={name} defaultChecked={checked} className="mt-1 h-4 w-4 accent-[#c8102e]" />
+        <input type="checkbox" name={name} defaultChecked={checked} className="mt-1 h-4 w-4 accent-accent" />
         <span className="text-sm">{label}</span>
       </label>
       {error ? <p className="mt-1 pl-7 text-sm text-accent-hover">{error}</p> : null}

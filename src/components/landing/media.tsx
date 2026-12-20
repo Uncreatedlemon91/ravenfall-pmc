@@ -13,7 +13,7 @@ export function Media() {
             >
               <div
                 aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(135deg,rgba(200,16,46,0.15),transparent_55%),repeating-linear-gradient(45deg,transparent_0_14px,rgba(255,255,255,0.025)_14px_15px)]"
+                className="absolute inset-0 bg-[linear-gradient(135deg,rgba(240,122,26,0.15),transparent_55%),repeating-linear-gradient(45deg,transparent_0_14px,rgba(255,255,255,0.025)_14px_15px)]"
               />
               <p className="relative font-mono text-xs uppercase tracking-[0.2em] text-muted">
                 {label} · footage incoming
