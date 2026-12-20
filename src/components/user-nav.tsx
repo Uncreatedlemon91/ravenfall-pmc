@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { getCurrentProfile, hasTier } from "@/lib/auth";
+import { MobileNav } from "./mobile-nav";
+import { NavLink } from "./nav-link";
 
-const navLink =
-  "font-display text-sm font-medium uppercase tracking-[0.18em] text-muted hover:text-text";
+const navLink = "font-display text-sm font-medium uppercase tracking-[0.18em]";
 
 export function ApplyButton() {
   return (
@@ -17,23 +18,31 @@ export async function UserNav() {
   if (!profile) {
     return (
       <>
-        <Link href="/login" className={navLink}>
+        <NavLink href="/login" className={`hidden sm:inline ${navLink}`}>
           Sign in
-        </Link>
+        </NavLink>
         <ApplyButton />
+        <MobileNav />
       </>
     );
   }
 
   const label = profile.callsign ?? profile.discordName;
+  const isMember = hasTier(profile, "member");
+  const isLeader = hasTier(profile, "leader");
   return (
     <>
-      {hasTier(profile, "leader") ? (
-        <Link href="/admin" className={`hidden sm:inline ${navLink}`}>
-          Console
-        </Link>
+      {isMember ? (
+        <NavLink href="/members" className={`hidden lg:inline ${navLink}`}>
+          Members
+        </NavLink>
       ) : null}
-      <Link href="/me" className="flex items-center gap-2 text-sm text-muted hover:text-text">
+      {isLeader ? (
+        <NavLink href="/admin" className={`hidden md:inline ${navLink}`}>
+          Console
+        </NavLink>
+      ) : null}
+      <Link href="/me" className="flex items-center gap-2 text-sm text-muted hover:text-text" aria-label="My profile">
         {profile.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- Discord CDN avatar, tiny
           <img src={profile.avatarUrl} alt="" className="h-7 w-7 rounded-full border border-border" />
@@ -46,6 +55,7 @@ export async function UserNav() {
         </span>
       </Link>
       {profile.tier === "guest" ? <ApplyButton /> : null}
+      <MobileNav account={{ signedIn: true, isMember, isLeader }} />
     </>
   );
 }

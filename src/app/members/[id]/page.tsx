@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Member record" };
 export default function MemberPage({ params }: PageProps<"/members/[id]">) {
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
-      <Link href="/members" className="font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-text">
+      <Link href="/members" className="label-mono text-muted hover:text-text">
         ← All members
       </Link>
       <p className="eyebrow mt-6">Personnel file</p>

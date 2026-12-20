@@ -1,12 +1,7 @@
-import Link from "next/link";
-
-const nav = [
-  { href: "/admin/applications", label: "Applications" },
-  { href: "/admin/orbat", label: "ORBAT" },
-  { href: "/admin/approvals", label: "Approvals" },
-  { href: "/admin/attendance", label: "Attendance" },
-  { href: "/admin/catalogue", label: "Catalogue" },
-];
+import { Suspense } from "react";
+import { getCurrentProfile, hasTier } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { ConsoleNav, type ConsoleCounts } from "./console-nav";
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
@@ -16,15 +11,34 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           <p className="eyebrow">Leadership console</p>
           <h1 className="display mt-2 text-3xl">Command</h1>
         </div>
-        <nav aria-label="Console" className="flex flex-wrap gap-2">
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} className="btn-ghost px-4 py-2">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
+        <Suspense fallback={<ConsoleNav />}>
+          <CountedNav />
+        </Suspense>
       </div>
       <div className="pt-8">{children}</div>
     </div>
   );
+}
+
+/** Work waiting for leadership: new applications, proposals to sign off, attendance to take. */
+async function CountedNav() {
+  const profile = await getCurrentProfile();
+  const supabase = await createClient();
+  if (!supabase || !hasTier(profile, "leader")) return <ConsoleNav />;
+
+  const head = { count: "exact" as const, head: true };
+  const [apps, quals, awards, promotions, attendance] = await Promise.all([
+    supabase.from("applications").select("id", head).eq("status", "pending"),
+    supabase.from("member_quals").select("id", head).eq("status", "proposed"),
+    supabase.from("member_awards").select("id", head).eq("status", "proposed"),
+    supabase.from("promotions").select("id", head).eq("status", "proposed"),
+    supabase.from("operations").select("id", head).eq("status", "published").lte("starts_at", new Date().toISOString()),
+  ]);
+  const counts: ConsoleCounts = {
+    applications: apps.count ?? 0,
+    // Only admins can approve, so leaders aren't nagged about proposals they can't act on.
+    approvals: hasTier(profile, "admin") ? (quals.count ?? 0) + (awards.count ?? 0) + (promotions.count ?? 0) : 0,
+    attendance: attendance.count ?? 0,
+  };
+  return <ConsoleNav counts={counts} />;
 }

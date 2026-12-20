@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { claimSlot, leaveSlot, respond } from "@/app/ops/actions";
 import { ActionForm } from "@/components/action-form";
+import { Countdown } from "@/components/countdown";
 import { LocalTime } from "@/components/local-time";
 import { OpStatusBadge } from "@/components/ops/op-status";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
@@ -15,7 +16,7 @@ export const metadata: Metadata = { title: "Operation" };
 export default function OpPage({ params }: PageProps<"/ops/[id]">) {
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
-      <Link href="/ops" className="font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-text">
+      <Link href="/ops" className="label-mono text-muted hover:text-text">
         ← All operations
       </Link>
       <div className="mt-6">
@@ -51,7 +52,15 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <OpStatusBadge status={op.status} closed={!open} />
             <span className="font-mono text-sm"><LocalTime iso={op.starts_at} /></span>
+            {op.status === "published" && !started ? (
+              <Countdown iso={op.starts_at} durationMin={op.duration_min} className="font-mono text-sm text-accent" />
+            ) : null}
           </div>
+          {op.status === "published" && !started ? (
+            <a href={`/ops/${op.id}/calendar`} className="mt-4 inline-flex items-center gap-2 text-sm text-muted hover:text-text" download>
+              <CalendarIcon /> Add to calendar
+            </a>
+          ) : null}
         </div>
         {isLeader ? (
           <div className="flex flex-wrap gap-2">
@@ -153,20 +162,20 @@ function YourSignup({
       {open ? (
         <div className="flex flex-wrap gap-2">
           {mySlot ? (
-            <ActionForm action={leaveSlot} submitLabel="Leave slot" className="!space-y-0">
+            <ActionForm action={leaveSlot} submitLabel="Leave slot" className="!space-y-0" toast>
               <input type="hidden" name="op_id" value={opId} />
             </ActionForm>
           ) : null}
           {(["reserve", "absent"] as const)
             .filter((r) => r !== myResponse)
             .map((r) => (
-              <ActionForm key={r} action={respond} submitLabel={r === "reserve" ? "Attend as reserve" : "Mark absent"} className="!space-y-0">
+              <ActionForm key={r} action={respond} submitLabel={r === "reserve" ? "Attend as reserve" : "Mark absent"} className="!space-y-0" toast>
                 <input type="hidden" name="op_id" value={opId} />
                 <input type="hidden" name="response" value={r} />
               </ActionForm>
             ))}
           {myResponse ? (
-            <ActionForm action={respond} submitLabel="Clear response" buttonClassName="px-3 py-2 text-sm text-muted hover:text-text" className="!space-y-0">
+            <ActionForm action={respond} submitLabel="Clear response" buttonClassName="px-3 py-2 text-sm text-muted hover:text-text" className="!space-y-0" toast>
               <input type="hidden" name="op_id" value={opId} />
               <input type="hidden" name="response" value="" />
             </ActionForm>
@@ -195,7 +204,7 @@ function SlotRow({
   const mine = slot.member_id === viewerId;
   const locked = slot.missing.length > 0;
   return (
-    <li className={`flex items-center gap-3 py-2 text-sm ${mine ? "-mx-2 rounded-sm bg-accent/10 px-2" : ""}`}>
+    <li className={`flex min-h-12 items-center gap-3 py-2 text-sm sm:min-h-0 ${mine ? "-mx-2 rounded-sm bg-accent/10 px-2" : ""}`}>
       <span
         title={slot.role.name}
         className={`w-12 shrink-0 font-mono text-xs ${slot.role.is_leader ? "text-accent" : "text-muted"}`}
@@ -220,7 +229,13 @@ function SlotRow({
             <LockIcon /> {slot.missing.join(", ")}
           </span>
         ) : (
-          <ActionForm action={claimSlot} submitLabel="Claim" buttonClassName="btn-ghost px-3 py-1 text-xs" className="!space-y-0 shrink-0">
+          <ActionForm
+            action={claimSlot}
+            submitLabel="Claim"
+            buttonClassName="btn-ghost min-h-10 border-accent/60 px-4 py-2 text-sm text-accent hover:bg-accent hover:text-bg sm:min-h-0 sm:px-3 sm:py-1 sm:text-xs"
+            className="!space-y-0 shrink-0"
+            toast
+          >
             <input type="hidden" name="op_slot_id" value={slot.id} />
           </ActionForm>
         )
@@ -228,6 +243,14 @@ function SlotRow({
         <span className="shrink-0 font-mono text-[10px] uppercase tracking-widest text-ok">You</span>
       ) : null}
     </li>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden>
+      <path fill="currentColor" d="M5 1v2h6V1h2v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h1V1h2Zm8 6H3v6h10V7Z" />
+    </svg>
   );
 }
 

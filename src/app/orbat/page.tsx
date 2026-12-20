@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { StructureChart, fromPreview } from "@/components/landing/structure";
 import { OrbatChart } from "@/components/orbat/orbat-chart";
 import { getOrbat } from "@/lib/roster";
 
@@ -12,7 +13,7 @@ export default async function OrbatPage() {
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <h1 className="display text-4xl sm:text-5xl">Ravenfall ORBAT</h1>
         {orbat ? (
-          <dl className="flex gap-8 font-mono text-xs uppercase tracking-[0.2em] text-muted">
+          <dl className="flex gap-8 label-mono text-muted">
             <div>
               <dt>Slots filled</dt>
               <dd className="mt-1 text-lg text-text">
@@ -30,7 +31,12 @@ export default async function OrbatPage() {
         {orbat ? (
           <OrbatChart orbat={orbat} />
         ) : (
-          <div className="card p-8 text-muted">The ORBAT appears here once the database is connected.</div>
+          <>
+            <p className="card mb-10 border-warn/40 p-4 text-sm text-muted">
+              Live assignments are unavailable right now. This is the standing structure every operation is built from.
+            </p>
+            <StructureChart data={fromPreview()} />
+          </>
         )}
       </div>
       <div className="mt-10 flex flex-wrap gap-6 text-xs text-muted">

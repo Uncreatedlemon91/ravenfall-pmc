@@ -68,7 +68,7 @@ async function Sheet({ params }: { params: PageProps<"/ops/[id]/attendance">["pa
   return (
     <div className="space-y-8">
       <div>
-        <Link href={`/ops/${op.id}`} className="font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-text">
+        <Link href={`/ops/${op.id}`} className="label-mono text-muted hover:text-text">
           ← View op
         </Link>
         <p className="eyebrow mt-6">Attendance</p>

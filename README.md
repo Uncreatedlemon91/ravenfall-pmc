@@ -46,6 +46,18 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - `/admin/attendance` (leaders): every member's rates, streak and last op, flagging **Inactive** (no ops in 30 days) and **At risk** (under half), plus ops still waiting for attendance.
 - Stats count completed ops since the member joined. Excused ops, and ops during leave they logged, don't count against them.
 
+**Site polish (done):**
+
+- Phone menu, current-page highlighting in the header and console, and a skip-to-content link.
+- Logo mark, favicon and home-screen icon, and a share image for links posted in Discord and elsewhere (`src/app/opengraph-image.tsx`). Sitemap and robots.txt.
+- Landing page: live operator count, open slots and a countdown to the next op in the hero; a numbers band; "what happens next" enlistment steps. Optional Discord "N online" count.
+- Operations: countdowns, "Add to calendar" (`.ics`) on published ops, larger claim buttons on phones and toast confirmations.
+- `/me` is now a dashboard for members: next op and your slot, attendance streak, and what your next rank needs.
+- Signed-in applicants see a banner until they finish applying, and then where their application stands.
+- `/members`: search, and filters by squad, qualification and status. Console tabs show counts of work waiting.
+- Discord pings to the members' channel: op published, placed in a slot (mentions only that member) and a daily "sign-up closes soon" reminder (`/api/cron/op-reminders`, scheduled in `vercel.json`).
+- Themed error pages. The ORBAT page shows the standing structure when live data is unavailable.
+
 The site runs without Supabase too: public pages render with their built-in text, and sign-in shows "not configured".
 
 ## Run locally
@@ -183,3 +195,13 @@ node tests/e2e/attendance.cjs
 ## Editing site text
 
 Landing page text lives in `src/content/site.ts`, and the ORBAT preview in `src/content/orbat.ts`. An admin content screen comes in a later phase.
+
+Three things in `src/content/site.ts` make the biggest difference once filled in:
+
+- **`heroImage`**: put a darkened Bellum screenshot at `public/media/hero.jpg` and set `heroImage: "/media/hero.jpg"`.
+- **`media`**: screenshots or YouTube clips. The Media section and its menu link stay hidden until there is at least one.
+- **`testimonials`**: short quotes from current members, with their permission. The section stays hidden while the list is empty.
+
+## Discord notifications
+
+Set `DISCORD_OPS_WEBHOOK_URL` (Channel → Edit → Integrations → Webhooks, on your members' ops channel) and `CRON_SECRET` in Vercel. The reminder runs once a day at 16:00 UTC (Vercel's free plan allows daily jobs) and covers ops whose sign-up closes in the next 24 hours. To change the time, edit the schedule in `vercel.json`. Placement pings mention the member, so they need a Discord ID on their profile, which Discord sign-in fills in.

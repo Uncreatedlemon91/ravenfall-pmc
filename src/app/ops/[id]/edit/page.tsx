@@ -50,7 +50,7 @@ async function Editor({ params, viewer }: { params: PageProps<"/ops/[id]/edit">[
   return (
     <div className="space-y-10">
       <div>
-        <Link href={`/ops/${op.id}`} className="font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-text">
+        <Link href={`/ops/${op.id}`} className="label-mono text-muted hover:text-text">
           ← View op
         </Link>
         <div className="mt-6 flex flex-wrap items-center gap-4">
