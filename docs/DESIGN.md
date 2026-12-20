@@ -1,6 +1,6 @@
 # Ravenfall Platoon Site — Design Document
 
-**Status:** Draft v0.1 — for review
+**Status:** Draft v0.2 — for review (roles and structure from the Bellum Field Manual)
 **Game:** [Bellum](https://playbellum.com/)
 **Unit:** Ravenfall PMC (platoon)
 
@@ -36,10 +36,10 @@ Everyone signs in with **Discord**. There are no site passwords.
 |---|---|---|
 | **Public** | Anyone, not signed in | View landing page, op schedule (titles and times only), media, ORBAT (names and ranks); submit an application |
 | **Member** | Approved members (Recruit and up) | Everything public, plus: full OPORDs, claim or leave slots they are qualified for, view own record, edit own profile (callsign, time zone, bio) |
-| **Leader** | SL, TL (and anyone granted Leader) | Everything Member, plus: write and edit OPORDs, take attendance, edit their own squad's ORBAT slots, propose quals, awards and promotions for their squad, write disciplinary notes |
+| **Leader** | SL, FTL (and anyone granted Leader) | Everything Member, plus: write and edit OPORDs, take attendance, edit their own squad's ORBAT slots, propose quals, awards and promotions for their squad, write disciplinary notes |
 | **Admin** | PL, PSG | Everything: all squads, ranks, roles, quals, awards, approve applications, approve promotions, grant tiers, read all disciplinary notes, site content |
 
-The permission tier is stored separately from rank, so a Corporal can act as a TL without a rank change. Permissions are enforced in the database (Supabase Row-Level Security), not just hidden in the UI.
+The permission tier is stored separately from rank, so a Corporal can act as an FTL without a rank change. Permissions are enforced in the database (Supabase Row-Level Security), not just hidden in the UI.
 
 ---
 
@@ -120,7 +120,7 @@ Visitor ──► /apply (signs in with Discord, fills form)
                Member created: rank RCT (Recruit), tier Member,
                Discord invite link shown
                        │
-               Completes Basic Training (BCT qualification)
+               Completes selection (RASP qualification)
                        ▼
                Promotion to PVT (recorded in promotion history)
 ```
@@ -133,42 +133,89 @@ Leaders see the full application, can add internal comments, then approve or den
 
 ## 7. ORBAT
 
-### Structure (small platoon, room to grow)
+Ravenfall fields as a **Bellum Ranger Regiment platoon**. Roles, element names and callsigns come from the official [Bellum Field Manual](https://playbellum.com/guide/field-manual) (chapters 3 and 4), so the site's ORBAT matches what members see on the in-game Deployment Menu.
+
+### Core structure (small platoon)
+
+Bellum opens only the first two rifle squads (callsigns **1-1** and **1-2**) on servers with fewer than 36 players, and an in-game squad is nine soldiers. Ravenfall's standing ORBAT is therefore two rifle squads, plus Platoon HQ when numbers allow.
 
 ```
-RAVENFALL PLATOON HQ
-├── PL  — Platoon Leader (2LT/1LT)
-├── PSG — Platoon Sergeant (SFC)
-├── RTO — Radio Operator
-└── Medic
+RAVENFALL — PLATOON HQ (Ranger Headquarters)
+├── PL   Platoon Leader          carries the Patrol Base, holds platoon command
+├── PSG  Platoon Sergeant        carries the ORP
+├── MED  Platoon Medic           carries the CCP
+└── RSTA Drone Operator
 │
-├── 1st SQUAD
-│   ├── SL — Squad Leader (SSG/SGT)
-│   ├── ALPHA FT: TL, AR, Grenadier, Rifleman
-│   └── BRAVO FT: TL, AR, Grenadier, Rifleman
+├── 1-1 RIFLE SQUAD
+│   ├── SL   Squad Leader        Reconstitution, C4, construction items
+│   ├── ALPHA  FTL · AR · GRN · RFL
+│   └── BRAVO  FTL · AR · GRN · MED
 │
-└── 2nd SQUAD (same layout)
+└── 1-2 RIFLE SQUAD (same layout)
 ```
 
-About 22 slots. The tree is data, not code: admins can add a 3rd squad, a weapons team or attachments later without a code change.
+About 22 slots. The seat split inside each fireteam (where the squad Medic and Riflemen sit) is a proposal; please confirm it against the in-game roster (open question 1).
 
-> Role names above are placeholders. They will be replaced by Bellum's actual classes/kits (see §13, open question 1).
+### Expansion elements (from the field manual, added when Ravenfall grows)
+
+| Element | Seats | In-game notes |
+|---|---|---|
+| Further rifle squads (1-3 …) | as above | Open at 36+ players on the server |
+| **Weapons Squad** | 3 × MMG team (Gun Team Leader + Machine Gunner, M240) and 1 × HAT team (HAT Team Leader + HAT Gunner, Carl Gustaf) | The HAT Team Leader is the Weapons Squad's designated medic. Can overwatch as one element or attach gun teams to rifle squads |
+| **Ranger Reconnaissance (RRC)** | Team Leader, RRC Grenadier, Automatic Rifleman, Medic | Released into the AO early. Needs 20+ players on the team |
+| **Mortar team** | Mortar Team Leader, Mortar Gunner (M224 60 mm) | Needs 30+ players. Mortar seats have 2 lives, not 3 |
+| **Sniper team (SNOT)** | Spotter (leads), Sniper (MRAD) | Full-size matches only |
+
+The tree is data, not code: admins add squads and elements without a code change.
+
+### Roles (Ranger kits)
+
+| Code | Role | Kit and duties (field manual) |
+|---|---|---|
+| PL | Platoon Leader | Platoon command, B-TAK control points, Patrol Base |
+| PSG | Platoon Sergeant | Objective Rally Point (resupply) |
+| PMED | Platoon Medic | Casualty Collection Point, medical net |
+| RSTA | Drone Operator | Platoon drone |
+| SL | Squad Leader | Rifleman kit + B-TAK marking, construction items, C4. Reconstitution (squad spawns on them) |
+| FTL | Fireteam Leader | Rifleman kit + marking smoke, M18A1 Claymore and similar. Leads a 4-soldier team |
+| RFL | Rifleman | Rifle, sidearm, grenades, smoke, bandages and tourniquets, cross-load ammunition |
+| AR | Automatic Rifleman | M249 belt-fed light machine gun |
+| GRN | Grenadier | M320 grenade launcher (HE, thermobaric, smoke) |
+| MED | Medic | Blood bags, stimulants, depressants. Medical net |
+| GTL | Gun Team Leader | Carbine, extra M240 belts, links belts into the gun |
+| MG | Machine Gunner | M240 medium machine gun |
+| HTL | HAT Team Leader | Carl Gustaf HE and flechette rounds, advanced medical supplies |
+| HAT | HAT Gunner | Carl Gustaf recoilless rifle |
+| RRC-TL / RRC-GRN | Recon Team Leader / Recon Grenadier | Light kit, fast movement, binoculars, claymores |
+| MTL / MTG | Mortar Team Leader / Gunner | M224 mortar, fire missions on the command radio |
+| SPT / SNP | Spotter / Sniper | Laser range finder and URGI / MRAD, range card |
 
 ### Display
 
-- A tree chart: HQ card at the top, squad columns beneath, fireteam cards inside each squad.
-- Each slot card shows: rank insignia, callsign, role icon, and status dot (Active / LOA / Vacant).
-- Vacant slots are shown in a dimmed style with a "Vacant" label.
+- A tree chart: HQ card at the top, squad columns beneath, fireteam cards inside each squad, using Bellum-style callsigns (1-1, 1-2, Alpha, Bravo).
+- Each slot card shows: rank insignia, callsign, role icon and code (e.g. `AR`), and status dot (Active / LOA / Vacant).
+- Vacant slots are dimmed and labelled "Vacant".
 - Click a member to open their record.
-- Admins and Leaders (for their own squad) can drag members between slots and edit slots in an edit mode.
+- Admins and Leaders (for their own squad) can drag members between slots in an edit mode.
 
-### Ranks (US Army)
+### Ranks (75th Ranger Regiment / US Army)
 
-`RCT` Recruit → `PVT` → `PFC` → `SPC` → `CPL` → `SGT` → `SSG` → `SFC` → `2LT` → `1LT`
+The field manual has no rank table. The Ranger Regiment faction is modelled on the 75th Ranger Regiment, which wears US Army ranks, so Ravenfall uses those, with typical Ranger positions:
 
-Ranks are stored in a table with an order, so they can be renamed or extended.
+| Rank | Grade | Typical Ravenfall position |
+|---|---|---|
+| RCT Recruit (unit rank, not Army) | — | Applicant accepted, in selection |
+| PVT Private | E-2 | Rifleman |
+| PFC Private First Class | E-3 | Rifleman, Grenadier |
+| SPC Specialist | E-4 | Automatic Rifleman, Medic, Gunner, specialist roles |
+| CPL Corporal | E-4 | Junior Fireteam Leader |
+| SGT Sergeant | E-5 | Fireteam Leader, Gun/HAT Team Leader |
+| SSG Staff Sergeant | E-6 | Squad Leader |
+| SFC Sergeant First Class | E-7 | Platoon Sergeant |
+| 2LT Second Lieutenant | O-1 | Platoon Leader |
+| 1LT First Lieutenant | O-2 | Platoon Leader (senior) |
 
----
+Ranks live in a table with an order, so they can be renamed or extended (e.g. adding MSG or CPT for a company later).
 
 ## 8. Member records
 
@@ -222,12 +269,32 @@ After the op, a Leader opens the attendance sheet, pre-filled with everyone slot
 
 ## 10. Qualifications and awards
 
-- **Qualifications** are a catalogue maintained by Admins (name, short code, description, icon). A Leader proposes a qual for a member, and an Admin approves it (or Leaders may award directly; to decide). **BCT** (Basic Training) is built in and gates promotion from RCT to PVT.
-- Qualifications are linked to slot roles as requirements (e.g. Medic slot requires `MED`; SL slot requires `NCO-1`).
-- **Awards** are a catalogue with a ribbon image, name, description and precedence order. Awarded with a citation, date and the awarding officer.
-- **Promotions** are proposed by Leaders and approved by Admins, and recorded in promotion history.
+### Qualifications
 
----
+Admins maintain the catalogue (name, code, description, icon). A Leader proposes a qual for a member and an Admin approves it (open question 6). Proposed starting set, built from the Ranger roles in §7:
+
+| Code | Qualification | Unlocks slots |
+|---|---|---|
+| `RASP` | Ravenfall selection ("RASP", after the Ranger Assessment and Selection Program). Replaces generic basic training | RFL; required for promotion RCT → PVT |
+| `AR` | Automatic Rifleman | AR |
+| `GRN` | Grenadier | GRN, RRC-GRN |
+| `MED` | Combat Medic | MED, PMED, HTL (together with `HAT`) |
+| `FTL` | Fireteam Leader course | FTL |
+| `SL` | Squad Leader course | SL |
+| `PLT` | Platoon leadership | PL, PSG |
+| `MG` | Machine gun crew | MG, GTL (with `FTL`) |
+| `HAT` | Heavy anti-tank crew | HAT, HTL |
+| `RSTA` | Drone operator | RSTA |
+| `RRC` | Ranger reconnaissance | RRC seats (plus the role qual, e.g. `GRN`) |
+| `MORT` | Mortar crew | MTL, MTG |
+| `SNOT` | Sniper / spotter | SPT, SNP |
+
+Each role carries its required quals by default; a slot can override them. A Rifleman slot needs only `RASP`, so every accepted member can always find an open seat.
+
+### Awards and promotions
+
+- **Awards** are a catalogue with a ribbon image, name, description and precedence order, awarded with a citation, date and awarding officer.
+- **Promotions** are proposed by Leaders, approved by Admins and recorded in promotion history. A rank can require quals (e.g. SGT requires `FTL`, SSG requires `SL`).
 
 ## 11. Technical architecture
 
@@ -286,10 +353,12 @@ Slot requirements are attached to roles by default (e.g. every Medic slot needs 
 
 ## 13. Open questions
 
-1. **Bellum roles and kits.** What are the in-game classes and kits, and which qualifications should gate each? *(You said you'll provide this list.)*
+1. **Fireteam seats.** The manual gives the Ranger roles and nine-soldier squads but not the exact seat order inside Alpha and Bravo. Is §7's split (Alpha: FTL, AR, GRN, RFL; Bravo: FTL, AR, GRN, MED) what the in-game roster shows?
 2. **Logo.** Is there an existing Ravenfall emblem, or do we need a placeholder raven mark?
-3. **"Wardogs."** The README says Ravenfall is a PMC group in Wardogs. Is Wardogs a parent community, a faction or a server? Should the site mention or link it?
-4. **Domain.** Custom domain (e.g. `ravenfall.gg`) or the free `*.vercel.app` address for now?
-5. **Age policy.** Minimum age for applicants?
+3. **"Wardogs."** The README says Ravenfall is a PMC group in Wardogs. Is Wardogs a parent community, a server or a clan? Should the site mention or link it?
+4. **Name vs faction.** Ravenfall is a "PMC" but fields as Rangers. Should the site's tone lean US Army Ranger, private contractor, or both?
+5. **Domain.** Custom domain (e.g. `ravenfall.gg`) or the free `*.vercel.app` address for now?
 6. **Who awards quals?** Can Leaders award quals directly, or only propose them for Admin approval?
-7. **Content.** Who writes the About / ethos text and FAQ? I can draft placeholder copy.
+7. **Age policy.** Minimum age for applicants?
+8. **Content.** Who writes the About / ethos text and FAQ? I can draft placeholder copy.
+9. **Branding caution.** The site should read as a fan unit, not as official Bellum. No Bellum logos; screenshots with credit.
