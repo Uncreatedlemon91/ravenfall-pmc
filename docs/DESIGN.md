@@ -1,6 +1,6 @@
 # Ravenfall Platoon Site — Design Document
 
-**Status:** v0.6 — Phases 1–4 built
+**Status:** v0.7 — Phases 1–5 built
 **Game:** [Bellum](https://playbellum.com/)
 **Unit:** Ravenfall PMC (platoon)
 
@@ -266,6 +266,8 @@ A Leader or Admin creates an op with:
 
 After the op, a Leader opens the attendance sheet, pre-filled with everyone slotted. They mark each member **Present / Late / Absent / Excused** with one click, and can add walk-ins. Completing attendance sets the op to Completed. Attendance stats feed member records and an admin overview (who is going inactive).
 
+**How stats are counted:** every completed op since the member joined counts. Present and Late count as attended. Excused ops, and ops that fall inside leave the member logged, are left out. Any other op, including one they didn't sign up for, counts as missed. The overview flags **Inactive** (nothing attended in 30 days) and **At risk** (under half in 30 days).
+
 ---
 
 ## 10. Qualifications and awards
@@ -347,7 +349,7 @@ Slot requirements are attached to roles by default (e.g. every Medic slot needs 
 | **2. Recruiting** ✅ | Application form, admin review, approve → Recruit flow |
 | **3. ORBAT and records** ✅ | ORBAT chart and editor, member records, ranks, quals, awards, promotions, notes |
 | **4. Ops** ✅ | OPORD editor, op ORBAT, qualification-gated slot claiming, op schedule on landing page |
-| **5. Attendance and stats** | Attendance sheet, member stats, inactivity overview |
+| **5. Attendance and stats** ✅ | Attendance sheet, member stats, inactivity overview |
 | **Later** | Discord bot (op announcements, reminders, role sync), calendar (.ics) export, after-action reports |
 
 ---

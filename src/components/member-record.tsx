@@ -172,9 +172,7 @@ export function MemberRecordView({
           )}
         </Panel>
 
-        <Panel title="Attendance">
-          <Empty>Attendance is recorded once operations go live (Phase 5).</Empty>
-        </Panel>
+        {record.attendance ? <AttendancePanel attendance={record.attendance} /> : null}
 
         {(isSelf || isLeader) && record.leaves.length > 0 ? (
           <Panel title="Leave of absence">
@@ -306,6 +304,49 @@ function AdminPanel({ record, isSelf }: { record: MemberRecord; isSelf: boolean 
           </select>
         </label>
       </ActionForm>
+    </Panel>
+  );
+}
+
+const stateStyle = { present: "text-ok", late: "text-warn", absent: "text-accent-hover", excused: "text-muted" } as const;
+
+function pct(attended: number, counted: number) {
+  return counted ? `${Math.round((attended / counted) * 100)}%` : "—";
+}
+
+function AttendancePanel({ attendance }: { attendance: NonNullable<MemberRecord["attendance"]> }) {
+  const s = attendance.stats;
+  return (
+    <Panel title="Attendance" subtitle="Completed ops since joining. Excused ops and ops during logged leave don't count.">
+      <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {[
+          ["Last 30 days", pct(s.attended_30, s.counted_30), `${s.attended_30}/${s.counted_30}`],
+          ["Last 90 days", pct(s.attended_90, s.counted_90), `${s.attended_90}/${s.counted_90}`],
+          ["Streak", String(s.streak), s.streak === 1 ? "op" : "ops in a row"],
+          ["Total", String(s.attended_total), "ops attended"],
+        ].map(([label, big, small]) => (
+          <div key={label}>
+            <dt className="text-xs text-muted">{label}</dt>
+            <dd className="mt-1 font-mono text-2xl">{big}</dd>
+            <dd className="text-xs text-muted">{small}</dd>
+          </div>
+        ))}
+      </dl>
+      {attendance.recent.length > 0 ? (
+        <ul className="mt-5 space-y-1.5 border-t border-border pt-4 text-sm">
+          {attendance.recent.map((r) => (
+            <li key={r.op.id} className="flex items-center justify-between gap-3">
+              <span className="truncate">{r.op.name}</span>
+              <span className="flex shrink-0 items-center gap-3">
+                <span className="text-xs text-muted"><LocalTime iso={r.op.starts_at} dateOnly /></span>
+                <span className={`w-16 text-right font-mono text-xs uppercase ${stateStyle[r.state]}`}>{r.state}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4 text-sm text-muted">No ops recorded yet.</p>
+      )}
     </Panel>
   );
 }

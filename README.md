@@ -39,6 +39,13 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - Leaders can place anyone in any slot at any time. Placing someone without the slot's qualifications is allowed, marked "override" and written to the audit log.
 - The landing page's next operations link to their orders.
 
+**Phase 5, attendance and stats (done):**
+
+- `/ops/[id]/attendance` (leaders, once the op has started): everyone slotted, reserves and walk-ins, each marked Present, Late, Absent or Excused with one click. "Mark remaining present" fills the rest. Completing the sheet needs everyone slotted marked and sets the op to Completed; marks can still be corrected after.
+- Member records show attendance to the member and leadership: last 30 and 90 days, streak, total and recent ops.
+- `/admin/attendance` (leaders): every member's rates, streak and last op, flagging **Inactive** (no ops in 30 days) and **At risk** (under half), plus ops still waiting for attendance.
+- Stats count completed ops since the member joined. Excused ops, and ops during leave they logged, don't count against them.
+
 The site runs without Supabase too: public pages render with their built-in text, and sign-in shows "not configured".
 
 ## Run locally
@@ -151,6 +158,10 @@ node tests/e2e/records.cjs
 
 ```bash
 node tests/e2e/ops.cjs
+```
+
+```bash
+node tests/e2e/attendance.cjs
 ```
 
 ## Editing site text

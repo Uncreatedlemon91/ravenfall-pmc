@@ -36,6 +36,7 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
   if (!detail) notFound();
   const { op, slots, responses, people, now } = detail;
   const open = signupOpen(op, now);
+  const started = new Date(op.starts_at).getTime() <= now;
   const isLeader = hasTier(viewer, "leader");
   const mySlot = slots.find((s) => s.member_id === viewer.id);
   const myResponse = responses.find((r) => r.member_id === viewer.id)?.response;
@@ -52,7 +53,16 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
             <span className="font-mono text-sm"><LocalTime iso={op.starts_at} /></span>
           </div>
         </div>
-        {isLeader ? <Link href={`/ops/${op.id}/edit`} className="btn-ghost px-5 py-2.5">Edit order</Link> : null}
+        {isLeader ? (
+          <div className="flex flex-wrap gap-2">
+            {started && (op.status === "published" || op.status === "completed") ? (
+              <Link href={`/ops/${op.id}/attendance`} className={op.status === "published" ? "btn-primary px-5 py-2.5" : "btn-ghost px-5 py-2.5"}>
+                {op.status === "published" ? "Take attendance" : "Attendance"}
+              </Link>
+            ) : null}
+            <Link href={`/ops/${op.id}/edit`} className="btn-ghost px-5 py-2.5">Edit order</Link>
+          </div>
+        ) : null}
       </header>
 
       <dl className="card grid gap-4 p-5 text-sm sm:grid-cols-5">

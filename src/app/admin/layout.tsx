@@ -4,6 +4,7 @@ const nav = [
   { href: "/admin/applications", label: "Applications" },
   { href: "/admin/orbat", label: "ORBAT" },
   { href: "/admin/approvals", label: "Approvals" },
+  { href: "/admin/attendance", label: "Attendance" },
   { href: "/admin/catalogue", label: "Catalogue" },
 ];
 

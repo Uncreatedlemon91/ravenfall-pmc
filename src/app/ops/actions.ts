@@ -171,3 +171,37 @@ export async function deleteOpSlot(_s: ActionState, fd: FormData): Promise<Actio
   if (error) return { error: friendlyError(error) };
   return finish("Slot removed.");
 }
+
+// --- Attendance -------------------------------------------------------------
+
+const states = ["present", "late", "absent", "excused"] as const;
+
+export async function recordAttendance(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const op = id(fd, "op_id");
+  const member = text(fd, "member_id");
+  const state = text(fd, "state");
+  if (!op || !uuid.test(member) || (state && !states.includes(state as (typeof states)[number]))) {
+    return { error: "Choose a member and a mark." };
+  }
+  const { error } = await (await db()).rpc("record_attendance", { p_op_id: op, p_member_id: member, p_state: state || null });
+  if (error) return { error: friendlyError(error) };
+  refresh();
+  return { done: state ? "Saved." : "Removed." };
+}
+
+export async function markRemainingPresent(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const op = id(fd, "op_id");
+  if (!op) return { error: "Invalid request." };
+  const { data, error } = await (await db()).rpc("mark_remaining_present", { p_op_id: op });
+  if (error) return { error: friendlyError(error) };
+  refresh();
+  return { done: data ? `Marked ${data} present.` : "Everyone slotted is already marked." };
+}
+
+export async function completeAttendance(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const op = id(fd, "op_id");
+  if (!op) return { error: "Invalid request." };
+  const { error } = await (await db()).rpc("complete_attendance", { p_op_id: op });
+  if (error) return { error: friendlyError(error) };
+  return finish("Attendance complete. The op is marked completed.");
+}
