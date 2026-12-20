@@ -30,6 +30,15 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - `/admin/catalogue` (admins): qualifications, awards with ribbon colours, and which qualifications each role and rank needs.
 - `/me`: members edit their callsign, time zone and bio, and log leave. Members on leave show as LOA on the ORBAT.
 
+**Phase 4, operations (done):**
+
+- `/ops`: upcoming and past operations. Visitors see the public schedule; members see everything published, leaders also see drafts.
+- `/ops/new` and `/ops/[id]/edit` (leaders): name, start time (entered in your own time zone, stored in UTC), duration, map, mode, sign-up cut-off, and the five-paragraph order. A new op starts as a draft with a copy of the standing ORBAT; leaders add, remove or retitle slots for that op only.
+- Draft → Published → Completed, or Cancelled. Only admins reopen a finished op or delete one.
+- `/ops/[id]`: the order and the op ORBAT. Members claim one open slot; slots they lack the qualifications for show a lock and what is missing. Members can leave, attend as reserve or mark absent until the cut-off.
+- Leaders can place anyone in any slot at any time. Placing someone without the slot's qualifications is allowed, marked "override" and written to the audit log.
+- The landing page's next operations link to their orders.
+
 The site runs without Supabase too: public pages render with their built-in text, and sign-in shows "not configured".
 
 ## Run locally
@@ -72,8 +81,8 @@ Put the printed `API_URL` and `PUBLISHABLE_KEY` into `.env.local` as `NEXT_PUBLI
 2. In the same OAuth2 page, add this redirect: `https://YOUR-PROJECT.supabase.co/auth/v1/callback`
 3. In Supabase, go to **Authentication → Sign In / Providers → Discord**, enable it, and paste the Client ID and Secret.
 4. In Supabase, go to **Authentication → URL Configuration**:
-   - **Site URL:** your production address (e.g. `https://your-domain`)
-   - **Redirect URLs:** add `http://localhost:3000/auth/callback` and `https://your-domain/auth/callback`
+   - **Site URL:** `https://ravenfallpmc.com`
+   - **Redirect URLs:** add `https://ravenfallpmc.com/auth/callback` and `http://localhost:3000/auth/callback`
 
 ### 3. Make yourself admin
 
@@ -90,8 +99,16 @@ update public.profiles
 ### 4. Deploy to Vercel
 
 1. Import this GitHub repository in Vercel.
-2. Add the variables from `.env.example`, with `NEXT_PUBLIC_SITE_URL` set to your domain.
-3. Under **Settings → Domains**, add your domain and set the DNS records Vercel shows.
+2. Add the variables from `.env.example`, with `NEXT_PUBLIC_SITE_URL=https://ravenfallpmc.com`.
+3. Under **Settings → Domains**, add `ravenfallpmc.com` and `www.ravenfallpmc.com` (set `www` to redirect to the bare domain).
+4. At your domain registrar, add the DNS records Vercel shows. Usually:
+
+   | Type | Name | Value |
+   |---|---|---|
+   | A | `@` | `76.76.21.21` |
+   | CNAME | `www` | `cname.vercel-dns.com` |
+
+   If Vercel shows different values for your project, use those. Vercel issues the HTTPS certificate once DNS resolves, usually within an hour.
 
 ## Permissions
 
@@ -130,6 +147,10 @@ node tests/e2e/recruiting.cjs
 
 ```bash
 node tests/e2e/records.cjs
+```
+
+```bash
+node tests/e2e/ops.cjs
 ```
 
 ## Editing site text

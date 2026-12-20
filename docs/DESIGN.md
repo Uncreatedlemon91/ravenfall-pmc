@@ -1,6 +1,6 @@
 # Ravenfall Platoon Site — Design Document
 
-**Status:** v0.5 — Phases 1–3 built
+**Status:** v0.6 — Phases 1–4 built
 **Game:** [Bellum](https://playbellum.com/)
 **Unit:** Ravenfall PMC (platoon)
 
@@ -248,7 +248,7 @@ A Leader or Admin creates an op with:
   3. **Execution:** commander's intent, concept of operations, tasks to units
   4. **Sustainment:** resupply, medical, reinforcement
   5. **Command and Signal:** chain of command, radio frequencies or channels, signals
-- Optional map image or attachments.
+- Optional map image or attachments. *(Not in v1: orders are plain text with line breaks; post maps in Discord for now.)*
 - **Op ORBAT:** a copy of the standing ORBAT made when the op is created, which can then be edited for that op only (add, remove or retitle slots).
 - Status: Draft → Published → Completed / Cancelled.
 
@@ -346,7 +346,7 @@ Slot requirements are attached to roles by default (e.g. every Medic slot needs 
 | **1. Foundation** ✅ | Project setup, Supabase schema and RLS, Discord login, design system, landing page with static content |
 | **2. Recruiting** ✅ | Application form, admin review, approve → Recruit flow |
 | **3. ORBAT and records** ✅ | ORBAT chart and editor, member records, ranks, quals, awards, promotions, notes |
-| **4. Ops** | OPORD editor, op ORBAT, qualification-gated slot claiming, op schedule on landing page |
+| **4. Ops** ✅ | OPORD editor, op ORBAT, qualification-gated slot claiming, op schedule on landing page |
 | **5. Attendance and stats** | Attendance sheet, member stats, inactivity overview |
 | **Later** | Discord bot (op announcements, reminders, role sync), calendar (.ics) export, after-action reports |
 
@@ -360,7 +360,7 @@ Slot requirements are attached to roles by default (e.g. every Medic slot needs 
 | 2 | Logo | Text wordmark only for v1 |
 | 3 | Wardogs | Not mentioned on the site |
 | 4 | Tone | Hybrid: PMC identity on the landing page, Ranger doctrine inside the tool |
-| 5 | Domain | Custom domain owned by the unit (**name to be supplied**); `*.vercel.app` until it is connected |
+| 5 | Domain | `ravenfallpmc.com`, on Vercel; `*.vercel.app` until DNS is connected |
 | 6 | Quals | Leaders propose, Admins approve |
 | 7 | Age | 18+ only |
 | 8 | Copy | Claude drafts About, ethos and FAQ; leadership edits |
@@ -368,4 +368,4 @@ Slot requirements are attached to roles by default (e.g. every Medic slot needs 
 
 ### Still open
 
-- The custom domain name, and access to its DNS settings to point it at Vercel.
+- Pointing `ravenfallpmc.com` DNS at Vercel (leadership, at the registrar; steps in the README).

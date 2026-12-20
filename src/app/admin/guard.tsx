@@ -21,7 +21,7 @@ export async function RequireTier({
     return (
       <div className="card p-6">
         <p className="display text-xl">Restricted</p>
-        <p className="mt-2 text-muted">This area is for platoon leadership.</p>
+        <p className="mt-2 text-muted">{min === "member" ? "This area is for Ravenfall members." : min === "admin" ? "This area is for the Platoon Leader and Platoon Sergeant." : "This area is for platoon leadership."}</p>
       </div>
     );
   }

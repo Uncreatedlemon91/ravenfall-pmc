@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { LocalTime } from "@/components/local-time";
 import { getUpcomingOps } from "@/lib/ops";
@@ -25,39 +26,52 @@ async function OpsList() {
       <div className="card flex flex-col items-start gap-2 p-8 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="display text-xl">No operations posted yet</p>
-          <p className="mt-1 text-sm text-muted">The next contract will appear here as soon as leadership publishes it.</p>
+          <p className="mt-1 text-sm text-muted">
+            The next contract will appear here as soon as leadership publishes it.
+          </p>
         </div>
         <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted">Standing by</span>
       </div>
     );
   }
   return (
-    <ol className="grid gap-4 md:grid-cols-3">
-      {ops.map((op, i) => (
-        <li key={op.id} className="card relative overflow-hidden p-6">
-          {i === 0 ? <span className="absolute inset-y-0 left-0 w-1 bg-accent" aria-hidden /> : null}
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
-            {i === 0 ? "Next up" : `Op ${i + 1}`}
-          </p>
-          <h3 className="display mt-3 text-2xl">{op.name}</h3>
-          <p className="mt-2 font-mono text-sm text-text">
-            <LocalTime iso={op.starts_at} />
-          </p>
-          <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
-            <div>
-              <dt className="text-muted">Map</dt>
-              <dd>{op.map ?? "TBA"}</dd>
-            </div>
-            <div>
-              <dt className="text-muted">Open slots</dt>
-              <dd className="font-mono">
-                {op.slots_open}/{op.slots_total}
-              </dd>
-            </div>
-          </dl>
-        </li>
-      ))}
-    </ol>
+    <>
+      <ol className="grid gap-4 md:grid-cols-3">
+        {ops.map((op, i) => (
+          <li key={op.id} className="card relative overflow-hidden p-6 transition hover:border-accent/60">
+            {i === 0 ? <span className="absolute inset-y-0 left-0 w-1 bg-accent" aria-hidden /> : null}
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+              {i === 0 ? "Next up" : `Op ${i + 1}`}
+            </p>
+            <h3 className="display mt-3 text-2xl">
+              <Link href={`/ops/${op.id}`} className="after:absolute after:inset-0">
+                {op.name}
+              </Link>
+            </h3>
+            <p className="mt-2 font-mono text-sm text-text">
+              <LocalTime iso={op.starts_at} />
+            </p>
+            <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
+              <div>
+                <dt className="text-muted">Map</dt>
+                <dd>{op.map ?? "TBA"}</dd>
+              </div>
+              <div>
+                <dt className="text-muted">Open slots</dt>
+                <dd className="font-mono">
+                  {op.slots_open}/{op.slots_total}
+                </dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-6">
+        <Link href="/ops" className="font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-text">
+          All operations →
+        </Link>
+      </p>
+    </>
   );
 }
 
