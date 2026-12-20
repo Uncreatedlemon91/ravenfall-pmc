@@ -60,7 +60,7 @@ begin; set local role authenticated; select set_config('request.jwt.claim.sub','
 insert into notes (member_id, body) values ('00000000-0000-0000-0000-00000000000c', 'Late to op');
 select pg_temp.expect_error($$insert into notes (member_id, body) values ('00000000-0000-0000-0000-00000000000b', 'x')$$, 'leader note about self');
 select pg_temp.expect_error($$insert into member_quals (member_id, qualification_id, status, proposed_by) values ('00000000-0000-0000-0000-00000000000c', (select id from qualifications where code='MED'), 'approved', auth.uid())$$, 'leader self-approves qual');
-insert into member_quals (member_id, qualification_id, proposed_by) values ('00000000-0000-0000-0000-00000000000c', (select id from qualifications where code='MED'), auth.uid());
+select propose_qual('00000000-0000-0000-0000-00000000000c', (select id from qualifications where code='MED'));
 insert into operations (name, starts_at, status) values ('Op Black Wing', now() + interval '3 days', 'published');
 insert into op_slots (op_id, unit_label, role_id, sort_order)
   select (select max(id) from operations), u.name, s.role_id, s.sort_order from slots s join units u on u.id = s.unit_id;
@@ -88,7 +88,7 @@ commit;
 
 -- Admin approves MED; member can now claim MED and leaves RFL
 begin; set local role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000a',true);
-update member_quals set status='approved', approved_by=auth.uid(), awarded_at=now();
+select decide_proposal('qual', (select id from member_quals where status='proposed'), true);
 select pg_temp.expect_count('select * from notes', 1, 'admin reads notes');
 select pg_temp.expect_count('select * from application_comments', 1, 'admin reads application comments');
 commit;

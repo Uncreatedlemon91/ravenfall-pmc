@@ -1,6 +1,6 @@
 # Ravenfall Platoon Site — Design Document
 
-**Status:** v0.4 — Phases 1–2 built
+**Status:** v0.5 — Phases 1–3 built
 **Game:** [Bellum](https://playbellum.com/)
 **Unit:** Ravenfall PMC (platoon)
 
@@ -345,7 +345,7 @@ Slot requirements are attached to roles by default (e.g. every Medic slot needs 
 |---|---|
 | **1. Foundation** ✅ | Project setup, Supabase schema and RLS, Discord login, design system, landing page with static content |
 | **2. Recruiting** ✅ | Application form, admin review, approve → Recruit flow |
-| **3. ORBAT and records** | ORBAT chart and editor, member records, ranks, quals, awards, promotions, notes |
+| **3. ORBAT and records** ✅ | ORBAT chart and editor, member records, ranks, quals, awards, promotions, notes |
 | **4. Ops** | OPORD editor, op ORBAT, qualification-gated slot claiming, op schedule on landing page |
 | **5. Attendance and stats** | Attendance sheet, member stats, inactivity overview |
 | **Later** | Discord bot (op announcements, reminders, role sync), calendar (.ics) export, after-action reports |

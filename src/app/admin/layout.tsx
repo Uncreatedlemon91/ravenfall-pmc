@@ -1,6 +1,11 @@
 import Link from "next/link";
 
-const nav = [{ href: "/admin/applications", label: "Applications" }];
+const nav = [
+  { href: "/admin/applications", label: "Applications" },
+  { href: "/admin/orbat", label: "ORBAT" },
+  { href: "/admin/approvals", label: "Approvals" },
+  { href: "/admin/catalogue", label: "Catalogue" },
+];
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
@@ -10,7 +15,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           <p className="eyebrow">Leadership console</p>
           <h1 className="display mt-2 text-3xl">Command</h1>
         </div>
-        <nav aria-label="Console" className="flex gap-2">
+        <nav aria-label="Console" className="flex flex-wrap gap-2">
           {nav.map((n) => (
             <Link key={n.href} href={n.href} className="btn-ghost px-4 py-2">
               {n.label}

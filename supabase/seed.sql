@@ -127,3 +127,13 @@ begin
     end loop;
   end loop;
 end $$;
+
+-- Starter awards (edit or replace in the console). Ribbons are drawn from
+-- the colour stripes, left to right.
+insert into public.awards (name, description, precedence, ribbon_colors) values
+  ('Raven''s Cross',          'Exceptional valour or decisive action that changed the outcome of an operation.', 10, '{#0a0a0b,#c8102e,#ededed,#c8102e,#0a0a0b}'),
+  ('Leadership Commendation', 'Sustained, outstanding leadership of a fireteam, squad or platoon.',                20, '{#c8102e,#d4a017,#c8102e}'),
+  ('Combat Medic Badge',      'Kept the unit in the fight: outstanding casualty care under fire.',                 30, '{#ededed,#c8102e,#ededed,#c8102e,#ededed}'),
+  ('Instructor Ribbon',       'Ran training that qualified other members.',                                        40, '{#1f4e79,#ededed,#1f4e79}'),
+  ('Recruiter Ribbon',        'Brought in members who completed selection.',                                        50, '{#2a2a2e,#d4a017,#2a2a2e}'),
+  ('Ravenfall Service Ribbon','Awarded on completing selection (RASP).',                                           90, '{#0a0a0b,#6b0f1a,#c8102e,#6b0f1a,#0a0a0b}');

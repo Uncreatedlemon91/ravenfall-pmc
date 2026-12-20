@@ -20,6 +20,16 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - Admins approve or deny. Approval makes the applicant a Recruit (RCT) member, using their in-game name as callsign. Every decision goes in the audit log.
 - Optional Discord webhook ping when a new application arrives.
 
+**Phase 3, ORBAT and records (done):**
+
+- `/orbat`: the live platoon chart, with rank insignia, status (active, leave, reserve) and vacant slots. The landing page preview uses the same data.
+- `/members` and `/members/[id]`: the member directory and personnel files: qualifications, ribbon rack, rank history, leave and slot.
+- Leaders propose qualifications, awards and rank changes from a member's file and write leadership notes. Admins' changes apply straight away.
+- `/admin/approvals`: admins approve or reject proposals. Promotions are refused until the member holds the rank's required qualifications (PVT needs RASP, and so on).
+- `/admin/orbat`: admins assign anyone and edit the structure (units and slots); leaders assign within their own squad. Holders missing a role's qualifications are flagged.
+- `/admin/catalogue` (admins): qualifications, awards with ribbon colours, and which qualifications each role and rank needs.
+- `/me`: members edit their callsign, time zone and bio, and log leave. Members on leave show as LOA on the ORBAT.
+
 The site runs without Supabase too: public pages render with their built-in text, and sign-in shows "not configured".
 
 ## Run locally
@@ -91,7 +101,7 @@ All permission rules are enforced in the database with Row-Level Security, so th
 |---|---|---|
 | guest | Signed in, not a member yet | Read own profile, submit one application (18+ only) |
 | member | Recruit and up | Read the roster and published ops, claim op slots they are qualified for, edit own callsign, time zone and bio |
-| leader | SL / FTL | Create ops, take attendance, write notes, propose quals, awards and promotions |
+| leader | SL / FTL | Assign slots in their own squad, create ops, take attendance, write notes, propose quals, awards and promotions |
 | admin | PL / PSG | Everything, including approving proposals and changing tier, rank and status |
 
 Members never see the leadership notes written about them. Op slots are claimed through the `claim_op_slot` database function, which refuses a slot when the member lacks an approved qualification for it.
@@ -112,10 +122,14 @@ Database permission tests (needs a local Postgres 15+ and `psql`):
 PGHOST=localhost PGUSER=postgres ./scripts/test-db.sh
 ```
 
-End-to-end recruiting test (needs local Supabase running, the site built and started against it, and Playwright with Chromium):
+End-to-end tests (need local Supabase running, the site built and started against it, and Playwright with Chromium). They create and reset their own test users:
 
 ```bash
 node tests/e2e/recruiting.cjs
+```
+
+```bash
+node tests/e2e/records.cjs
 ```
 
 ## Editing site text

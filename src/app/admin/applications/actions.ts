@@ -3,7 +3,8 @@
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
-export type ActionState = { error?: string; done?: string };
+export type { ActionState } from "@/lib/action-state";
+import type { ActionState } from "@/lib/action-state";
 
 export async function addComment(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const supabase = await createClient();
