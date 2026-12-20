@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
 import { PageShell } from "@/components/page-shell";
-import { getCurrentProfile } from "@/lib/auth";
+import { getCurrentProfile, hasTier } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "My profile" };
 
@@ -58,6 +58,9 @@ async function Profile() {
       ) : (
         <div className="card p-6 text-muted">
           Your qualifications, awards, op history and attendance will appear here as the roster tools come online.
+          {hasTier(profile, "leader") ? (
+            <Link href="/admin" className="btn-ghost mt-5 flex w-fit">Leadership console</Link>
+          ) : null}
         </div>
       )}
 

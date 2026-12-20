@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { isSupabaseConfigured, supabaseKey, supabaseUrl } from "./config";
 
@@ -11,6 +12,8 @@ import { isSupabaseConfigured, supabaseKey, supabaseUrl } from "./config";
 export async function createClient() {
   if (!isSupabaseConfigured) return null;
   const cookieStore = await cookies();
+  // supabase-js reads the clock (token expiry); keep that out of prerendering.
+  await io();
 
   return createServerClient(supabaseUrl, supabaseKey, {
     cookies: {

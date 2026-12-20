@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { UserNav } from "./user-nav";
+import { ApplyButton, UserNav } from "./user-nav";
 import { Wordmark } from "./wordmark";
 
 const links = [
@@ -28,12 +28,9 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <Suspense fallback={<span className="h-9 w-20" aria-hidden />}>
+          <Suspense fallback={<ApplyButton />}>
             <UserNav />
           </Suspense>
-          <Link href="/apply" className="btn-primary px-4 py-2">
-            Apply
-          </Link>
         </div>
       </div>
     </header>

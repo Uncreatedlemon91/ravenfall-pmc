@@ -7,11 +7,18 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Status
 
-Phase 1 (foundation) is done:
+**Phase 1, foundation (done):**
 
 - Landing page: hero, about, next operations, ORBAT preview, media, requirements and FAQ, apply call-to-action
-- Discord sign-in, profile page (`/me`), and an apply page placeholder until the Phase 2 form
+- Discord sign-in and a profile page (`/me`)
 - Full database schema with permission rules, Ranger roles, qualifications and the standing 22-slot ORBAT
+
+**Phase 2, recruiting (done):**
+
+- `/apply`: sign in with Discord, then a validated application form (18+ only). Applicants see their status, can withdraw, and see the decision note.
+- `/admin/applications` (leaders and admins): list by status, full application, leadership-only comments.
+- Admins approve or deny. Approval makes the applicant a Recruit (RCT) member, using their in-game name as callsign. Every decision goes in the audit log.
+- Optional Discord webhook ping when a new application arrives.
 
 The site runs without Supabase too: public pages render with their built-in text, and sign-in shows "not configured".
 
@@ -31,12 +38,22 @@ npm run dev
 
 Then open http://localhost:3000.
 
+### With a local database
+
+With Docker running, the Supabase CLI starts a full local stack and applies the migrations and seed:
+
+```bash
+npx supabase start
+```
+
+Put the printed `API_URL` and `PUBLISHABLE_KEY` into `.env.local` as `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Discord sign-in locally needs a Discord app; see the comments in `supabase/config.jsonc`.
+
 ## One-time setup
 
 ### 1. Supabase project
 
 1. Create a free project at supabase.com.
-2. In **SQL Editor**, run `supabase/migrations/20261220000000_init.sql`, then `supabase/seed.sql`. (With the Supabase CLI you can run `supabase db push` instead.)
+2. In **SQL Editor**, run each file in `supabase/migrations/` in name order, then `supabase/seed.sql`. (With the Supabase CLI you can run `npx supabase link` and `npx supabase db push` instead.)
 3. From **Project Settings → API**, copy the project URL and publishable key into `.env.local`.
 
 ### 2. Discord sign-in
@@ -93,6 +110,12 @@ Database permission tests (needs a local Postgres 15+ and `psql`):
 
 ```bash
 PGHOST=localhost PGUSER=postgres ./scripts/test-db.sh
+```
+
+End-to-end recruiting test (needs local Supabase running, the site built and started against it, and Playwright with Chromium):
+
+```bash
+node tests/e2e/recruiting.cjs
 ```
 
 ## Editing site text

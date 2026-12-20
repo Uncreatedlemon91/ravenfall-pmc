@@ -47,3 +47,9 @@ export async function getCurrentProfile(): Promise<CurrentProfile | null> {
     rankName: rank?.name ?? null,
   };
 }
+
+const tierRank: Record<Tier, number> = { guest: 0, member: 1, leader: 2, admin: 3 };
+
+export function hasTier(profile: Pick<CurrentProfile, "tier"> | null, min: Tier) {
+  return profile !== null && tierRank[profile.tier] >= tierRank[min];
+}
