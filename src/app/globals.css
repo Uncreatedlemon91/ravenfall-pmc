@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* Ravenfall design tokens (DESIGN.md §3): dark graphite base, one orange accent. */
+@theme {
+  --color-bg: #1b1c1f;
+  --color-surface: #24262a;
+  --color-surface-2: #2d3035;
+  --color-border: #3b3e45;
+  --color-text: #ececec;
+  --color-muted: #9b9ea6;
+  --color-accent: #f07a1a;
+  --color-accent-hover: #ff9442;
+  --color-ok: #3fb950;
+  --color-warn: #e6c34f;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --animate-fade-up: fade-up 220ms ease-out both;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-bg text-text font-sans antialiased;
+  }
+  ::selection {
+    @apply bg-accent text-bg;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@utility display {
+  @apply font-display font-semibold uppercase tracking-[0.08em];
+}
+@utility eyebrow {
+  @apply font-mono text-xs uppercase tracking-[0.25em] text-accent;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-sm px-5 py-2.5
+    font-display text-sm font-semibold uppercase tracking-[0.15em]
+    transition-colors duration-150;
+}
+@utility btn-primary {
+  @apply btn bg-accent text-bg hover:bg-accent-hover;
+}
+@utility btn-ghost {
+  @apply btn border border-border text-text hover:border-muted hover:bg-surface-2;
+}
+@utility card {
+  @apply rounded-sm border border-border bg-surface;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
