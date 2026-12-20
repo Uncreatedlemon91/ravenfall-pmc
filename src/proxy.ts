@@ -6,6 +6,16 @@ import { isSupabaseConfigured, supabaseKey, supabaseUrl } from "@/lib/supabase/c
 // Components always see a valid session. Authorization itself is enforced by
 // the database (Row-Level Security) and by each Server Action.
 export async function proxy(request: NextRequest) {
+  // If Supabase falls back to the Site URL, the one-time code arrives on the
+  // home page instead of the callback route; hand it on so sign-in completes.
+  const { pathname, searchParams } = request.nextUrl;
+  if (searchParams.has("code") && pathname !== "/auth/callback") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    if (!url.searchParams.has("next")) url.searchParams.set("next", "/me");
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
   if (!isSupabaseConfigured) return response;
 
