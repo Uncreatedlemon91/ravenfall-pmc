@@ -18,10 +18,10 @@ export function OpFields({ op }: { op?: Op }) {
       <Field label="Duration (minutes)" htmlFor="duration_min">
         <input id="duration_min" name="duration_min" type="number" min={15} max={720} step={15} defaultValue={op?.duration_min ?? 120} className={inputClass} />
       </Field>
-      <Field label="Map" htmlFor="map">
+      <Field label="Map (optional)" htmlFor="map">
         <input id="map" name="map" maxLength={80} defaultValue={op?.map ?? ""} className={inputClass} />
       </Field>
-      <Field label="Game mode" htmlFor="game_mode">
+      <Field label="Game mode (optional)" htmlFor="game_mode">
         <input id="game_mode" name="game_mode" maxLength={80} defaultValue={op?.game_mode ?? ""} className={inputClass} />
       </Field>
       <Field label="Sign-up closes (minutes before start)" htmlFor="cutoff_min">

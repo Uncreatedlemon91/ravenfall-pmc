@@ -8,7 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { LocalTime } from "@/components/local-time";
 import { OpStatusBadge } from "@/components/ops/op-status";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
-import { getOp, groupSlots, opordParagraphs, signupOpen, type OpDetail, type OpPerson, type OpSlot } from "@/lib/ops";
+import { getOp, groupSlots, signupOpen, type OpDetail, type OpPerson, type OpSlot } from "@/lib/ops";
 
 export const metadata: Metadata = { title: "Operation" };
 
@@ -46,7 +46,7 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
     <div className="space-y-10">
       <header className="flex flex-wrap items-start justify-between gap-6">
         <div>
-          <p className="eyebrow">Operation order</p>
+          <p className="eyebrow">Operation</p>
           <h1 className="display mt-3 text-4xl sm:text-5xl">{op.name}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <OpStatusBadge status={op.status} closed={!open} />
@@ -60,44 +60,33 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
                 {op.status === "published" ? "Take attendance" : "Attendance"}
               </Link>
             ) : null}
-            <Link href={`/ops/${op.id}/edit`} className="btn-ghost px-5 py-2.5">Edit order</Link>
+            <Link href={`/ops/${op.id}/edit`} className="btn-ghost px-5 py-2.5">Edit op</Link>
           </div>
         ) : null}
       </header>
 
-      <dl className="card grid gap-4 p-5 text-sm sm:grid-cols-5">
-        <Fact label="Map">{op.map ?? "TBA"}</Fact>
-        <Fact label="Mode">{op.game_mode ?? "TBA"}</Fact>
+      <dl className="card flex flex-wrap gap-x-12 gap-y-4 p-5 text-sm">
+        {op.map ? <Fact label="Map">{op.map}</Fact> : null}
+        {op.game_mode ? <Fact label="Mode">{op.game_mode}</Fact> : null}
         <Fact label="Duration">{Math.floor(op.duration_min / 60)}h {String(op.duration_min % 60).padStart(2, "0")}m</Fact>
         <Fact label="Sign-up closes">{op.signup_cutoff ? <LocalTime iso={op.signup_cutoff} withZone={false} /> : "At start"}</Fact>
         <Fact label="Slots filled"><span className="font-mono">{filled}/{slots.length}</span></Fact>
       </dl>
 
       {op.status === "draft" ? (
-        <p className="card border-warn/50 p-4 text-sm text-warn">Draft. Only leaders can see this order until it is published.</p>
+        <p className="card border-warn/50 p-4 text-sm text-warn">Draft. Only leaders can see this op until it is published.</p>
       ) : op.status === "cancelled" ? (
         <p className="card border-accent/60 p-4 text-sm text-accent-hover">This operation was cancelled.</p>
       ) : null}
 
       <YourSignup opId={op.id} open={open} mySlot={mySlot} myResponse={myResponse} published={op.status === "published"} />
 
-      <section aria-labelledby="opord">
-        <h2 id="opord" className="display text-2xl">Orders</h2>
-        <ol className="mt-4 space-y-4">
-          {opordParagraphs.map((p, i) => (
-            <li key={p.key} className="card p-5">
-              <h3 className="font-display text-lg uppercase tracking-[0.12em]">
-                <span className="text-accent">{i + 1}.</span> {p.title}
-              </h3>
-              {op[p.key] ? (
-                <p className="mt-3 whitespace-pre-line text-text/90">{op[p.key]}</p>
-              ) : (
-                <p className="mt-3 text-sm italic text-muted">Not written yet.</p>
-              )}
-            </li>
-          ))}
-        </ol>
-      </section>
+      {op.notes ? (
+        <section className="card p-5" aria-label="Notes">
+          <h2 className="font-display text-sm uppercase tracking-[0.18em] text-muted">Notes</h2>
+          <p className="mt-2 whitespace-pre-line">{op.notes}</p>
+        </section>
+      ) : null}
 
       <section aria-labelledby="slots">
         <div className="flex flex-wrap items-end justify-between gap-2">

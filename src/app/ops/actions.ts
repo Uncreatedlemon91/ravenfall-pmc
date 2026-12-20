@@ -98,14 +98,13 @@ export async function createOp(_s: ActionState, fd: FormData): Promise<ActionSta
   redirect(`/ops/${data}/edit`);
 }
 
-const paragraphs = ["situation", "mission", "execution", "sustainment", "command_signal"] as const;
-
 export async function updateOp(_s: ActionState, fd: FormData): Promise<ActionState> {
   const op = id(fd, "op_id");
   const d = parseDetails(fd);
   if (!op) return { error: "Invalid request." };
   if (typeof d === "string") return { error: d };
-  const orders = Object.fromEntries(paragraphs.map((p) => [p, text(fd, p).slice(0, 10000) || null]));
+  const notes = text(fd, "notes");
+  if (notes.length > 2000) return { error: "Keep notes under 2000 characters." };
   const { error } = await (await db())
     .from("operations")
     .update({
@@ -115,7 +114,7 @@ export async function updateOp(_s: ActionState, fd: FormData): Promise<ActionSta
       map: d.map,
       game_mode: d.game_mode,
       signup_cutoff: new Date(new Date(d.starts_at).getTime() - d.cutoff_min * 60_000).toISOString(),
-      ...orders,
+      notes: notes || null,
     })
     .eq("id", op);
   if (error) return { error: friendlyError(error) };

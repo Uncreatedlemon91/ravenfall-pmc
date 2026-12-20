@@ -23,7 +23,7 @@ export const about = {
   eyebrow: "The Company",
   title: "Who we are",
   paragraphs: [
-    "Ravenfall takes contracts that need professionals. Every operation is planned in advance with a written order, every slot has a qualified operator, and every operator knows the plan before boots hit the ground.",
+    "Ravenfall takes contracts that need professionals. Every operation is scheduled in advance, every slot has a qualified operator, and every operator knows their job before the round starts.",
     "In the field we fight as a Bellum Ranger platoon: platoon headquarters, rifle squads of nine, and fireteams of four. Comms are clean, leaders are trained, and nobody is left to figure it out alone.",
     "We are serious about the work and relaxed about everything else. Show up, communicate, and improve, and you will have a place here.",
   ],
@@ -67,7 +67,7 @@ export const faq = [
   },
   {
     q: "How often do you run operations?",
-    a: "The schedule is posted on this site. Operations are announced in advance with a full operation order, so you can plan around them.",
+    a: "The schedule is posted on this site. Operations are announced in advance and you sign up for your slot on the site, so you can plan around them.",
   },
   {
     q: "How do I get to play Medic, Grenadier or a leadership role?",

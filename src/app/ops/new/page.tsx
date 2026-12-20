@@ -14,11 +14,11 @@ export default function NewOpPage() {
       <Link href="/ops" className="font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-text">
         ← All operations
       </Link>
-      <p className="eyebrow mt-6">Operation order</p>
+      <p className="eyebrow mt-6">Operation</p>
       <h1 className="display mt-3 text-4xl">New operation</h1>
       <p className="mt-3 text-muted">
-        The op starts as a draft with a copy of the standing ORBAT as its slots. You write the order and adjust slots
-        next, then publish it for sign-up.
+        The op starts as a draft with a copy of the standing ORBAT as its slots. Adjust the slots next, then publish it
+        for sign-up.
       </p>
       <div className="mt-8">
         <Suspense fallback={<div className="card h-80 animate-pulse" />}>

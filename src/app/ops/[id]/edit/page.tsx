@@ -8,7 +8,7 @@ import { ActionForm, inputClass } from "@/components/action-form";
 import { Field, OpFields } from "@/components/ops/op-fields";
 import { OpStatusBadge } from "@/components/ops/op-status";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
-import { getOp, groupSlots, opordParagraphs, type Op, type OpSlot, type OpStatus } from "@/lib/ops";
+import { getOp, groupSlots, type Op, type OpSlot, type OpStatus } from "@/lib/ops";
 import { listMembers, type MemberSummary } from "@/lib/records";
 import { createClient } from "@/lib/supabase/server";
 
@@ -51,7 +51,7 @@ async function Editor({ params, viewer }: { params: PageProps<"/ops/[id]/edit">[
     <div className="space-y-10">
       <div>
         <Link href={`/ops/${op.id}`} className="font-mono text-xs uppercase tracking-[0.2em] text-muted hover:text-text">
-          ← View order
+          ← View op
         </Link>
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <h1 className="display text-4xl">{op.name}</h1>
@@ -62,15 +62,13 @@ async function Editor({ params, viewer }: { params: PageProps<"/ops/[id]/edit">[
       <StatusBar op={op} isAdmin={hasTier(viewer, "admin")} />
 
       <section className="card p-6" aria-labelledby="details">
-        <h2 id="details" className="display text-xl">Details and orders</h2>
-        <ActionForm action={updateOp} submitLabel="Save order" buttonClassName="btn-primary px-5 py-2.5" className="mt-5 !space-y-6">
+        <h2 id="details" className="display text-xl">Details</h2>
+        <ActionForm action={updateOp} submitLabel="Save" buttonClassName="btn-primary px-5 py-2.5" className="mt-5 !space-y-6">
           <input type="hidden" name="op_id" value={op.id} />
           <OpFields op={op} />
-          {opordParagraphs.map((p, i) => (
-            <Field key={p.key} label={`${i + 1}. ${p.title}`} htmlFor={p.key}>
-              <textarea id={p.key} name={p.key} rows={p.key === "execution" ? 8 : 4} maxLength={10000} defaultValue={op[p.key] ?? ""} placeholder={p.hint} className={inputClass} />
-            </Field>
-          ))}
+          <Field label="Notes (optional)" htmlFor="notes">
+            <textarea id="notes" name="notes" rows={3} maxLength={2000} defaultValue={op.notes ?? ""} placeholder="Muster time, server, comms channel" className={inputClass} />
+          </Field>
         </ActionForm>
       </section>
 
@@ -136,9 +134,9 @@ function StatusBar({ op, isAdmin }: { op: Op; isAdmin: boolean }) {
     <div className="card flex flex-wrap items-center gap-3 p-4">
       <p className="mr-auto text-sm text-muted">
         {op.status === "draft"
-          ? "Draft: only leaders can see it. Publish when the order is ready."
+          ? "Draft: only leaders can see it. Publish when the slots are ready."
           : op.status === "published"
-            ? "Published: members can read the order and sign up."
+            ? "Published: members can sign up."
             : op.status === "completed"
               ? "Completed."
               : "Cancelled."}

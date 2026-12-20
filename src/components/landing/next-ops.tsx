@@ -10,7 +10,7 @@ export function NextOps() {
       id="ops"
       eyebrow="Deployments"
       title="Next operations"
-      intro="Every operation runs from a written order. Times are shown in your time zone."
+      intro="Members claim their slot ahead of time. Times are shown in your time zone."
     >
       <Suspense fallback={<OpsSkeleton />}>
         <OpsList />
@@ -53,8 +53,10 @@ async function OpsList() {
             </p>
             <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
               <div>
-                <dt className="text-muted">Map</dt>
-                <dd>{op.map ?? "TBA"}</dd>
+                <dt className="text-muted">Duration</dt>
+                <dd>
+                  {Math.floor(op.duration_min / 60)}h {String(op.duration_min % 60).padStart(2, "0")}m
+                </dd>
               </div>
               <div>
                 <dt className="text-muted">Open slots</dt>

@@ -11,13 +11,13 @@
 The Ravenfall site does two jobs:
 
 1. **Recruiting landing page.** Tells a prospective player who Ravenfall is, shows upcoming ops and media, and takes applications.
-2. **Unit management tool.** Holds the platoon's ORBAT, member records, operation orders (OPORDs), slot sign-ups and attendance, replacing spreadsheets and pinned Discord messages.
+2. **Unit management tool.** Holds the platoon's ORBAT, member records, the op schedule, slot sign-ups and attendance, replacing spreadsheets and pinned Discord messages.
 
 ### Goals
 
 - A recruit can go from first visit to submitted application in under 3 minutes.
 - A member can find the next op and claim a slot in under 30 seconds.
-- Leadership can publish an OPORD with its slot list in one sitting, and take attendance in under a minute after an op.
+- Leadership can schedule an op with its slot list in one sitting, and take attendance in under a minute after an op.
 - Running cost: **$0/month** at platoon scale.
 
 ### Non-goals (v1)
@@ -35,8 +35,8 @@ Everyone signs in with **Discord**. There are no site passwords. Anyone who sign
 | Tier | Who | Can do |
 |---|---|---|
 | **Public** | Anyone, not signed in | View landing page, op schedule (titles and times only), media, ORBAT (names and ranks); submit an application |
-| **Member** | Approved members (Recruit and up) | Everything public, plus: full OPORDs, claim or leave slots they are qualified for, view own record, edit own profile (callsign, time zone, bio) |
-| **Leader** | SL, FTL (and anyone granted Leader) | Everything Member, plus: write and edit OPORDs, take attendance, edit their own squad's ORBAT slots, propose quals, awards and promotions for their squad, write disciplinary notes |
+| **Member** | Approved members (Recruit and up) | Everything public, plus: op details, claim or leave slots they are qualified for, view own record, edit own profile (callsign, time zone, bio) |
+| **Leader** | SL, FTL (and anyone granted Leader) | Everything Member, plus: create and edit ops, take attendance, edit their own squad's ORBAT slots, propose quals, awards and promotions for their squad, write disciplinary notes |
 | **Admin** | PL, PSG | Everything: all squads, ranks, roles, quals, awards, approve applications, approve promotions, grant tiers, read all disciplinary notes, site content |
 
 The permission tier is stored separately from rank, so a Corporal can act as an FTL without a rank change. Permissions are enforced in the database (Supabase Row-Level Security), not just hidden in the UI.
@@ -61,7 +61,7 @@ The permission tier is stored separately from rank, so a Corporal can act as an 
 
 - **Typography:** a condensed, uppercase display face for headings (e.g. *Oswald* or *Barlow Condensed*) and a clean sans for body (*Inter*). Monospace (*JetBrains Mono*) for callsigns, times and grid references.
 - **Imagery:** full-bleed, darkened Bellum screenshots in the hero, with a subtle orange glow. No emblem for v1: the brand is a **RAVENFALL** text wordmark (condensed uppercase, wide letter-spacing, orange rule beneath). An emblem can be swapped in later.
-- **Voice (hybrid):** the public landing page speaks as a private military company ("Ravenfall PMC", contracts, operators, deployments). Inside the tool, language follows Ranger doctrine: platoon, squads, ranks, OPORDs, slots.
+- **Voice (hybrid):** the public landing page speaks as a private military company ("Ravenfall PMC", contracts, operators, deployments). Inside the tool, language follows Ranger doctrine: platoon, squads, ranks, slots.
 - **Motion:** short fades and slides only (150–250 ms). No parallax-heavy effects; the roster tool must feel fast.
 - **Layout:** desktop-first for the management tool, fully responsive. Op schedule, slot claim and profile must work well on phones.
 - **Rank insignia:** small US Army chevron and bar icons next to names everywhere a member appears.
@@ -74,7 +74,7 @@ The permission tier is stored separately from rank, so a Corporal can act as an 
 /                       Landing (public)
 ├── /about              Ethos, how we play, standards
 ├── /ops                Op schedule (public list; details for members)
-│   └── /ops/[id]       OPORD + slot sign-up
+│   └── /ops/[id]       op details + slot sign-up
 ├── /orbat              Standing ORBAT chart
 ├── /media              Gallery
 ├── /apply              Application form
@@ -85,7 +85,7 @@ The permission tier is stored separately from rank, so a Corporal can act as an 
     ├── applications
     ├── members         ranks, tiers, status
     ├── orbat           edit structure and slots
-    ├── ops             create and edit OPORDs, attendance
+    ├── ops             create and edit ops, attendance
     ├── quals           qualification catalogue
     ├── awards          award catalogue
     └── content         landing text, media
@@ -235,27 +235,22 @@ Members can set their own callsign, time zone, short bio and LOA dates (with a r
 
 ---
 
-## 9. Operations (OPORD) and slot sign-up
+## 9. Operations and slot sign-up
 
 ### Creating an op
 
 A Leader or Admin creates an op with:
 
-- Name, date and time (stored in UTC and shown in each viewer's time zone), duration, game mode or map.
-- An **OPORD in five-paragraph format**, each paragraph a rich-text field:
-  1. **Situation:** enemy forces, friendly forces, terrain
-  2. **Mission:** who, what, when, where, why
-  3. **Execution:** commander's intent, concept of operations, tasks to units
-  4. **Sustainment:** resupply, medical, reinforcement
-  5. **Command and Signal:** chain of command, radio frequencies or channels, signals
-- Optional map image or attachments. *(Not in v1: orders are plain text with line breaks; post maps in Discord for now.)*
+- Name, date and time (stored in UTC and shown in each viewer's time zone), duration, and optionally map and game mode.
+- Optional short notes for practical details: muster time, server, comms channel.
+- **No OPORD.** Bellum is round-based, so the situation, objectives and plan aren't known until the round starts. Leaders brief in game.
 - **Op ORBAT:** a copy of the standing ORBAT made when the op is created, which can then be edited for that op only (add, remove or retitle slots).
 - Status: Draft → Published → Completed / Cancelled.
 
 ### Slot sign-up (claim a slot, gated by qualifications)
 
 - Each slot has a role and a set of **required qualifications**.
-- When the OPORD is published, members open the op page and **claim an open slot**.
+- When the op is published, members open the op page and **claim an open slot**.
 - A slot is **locked** for a member who lacks any of its required qualifications. A locked slot shows a lock icon and lists what is missing (e.g. "Requires: Medic qualification").
 - One slot per member per op. A member can leave a slot until a cut-off set by leadership (e.g. 2 hours before start).
 - Leaders can always assign or remove anyone, including overriding a qualification lock (recorded in the log).
@@ -307,7 +302,7 @@ Each role carries its required quals by default; a slot can override them. **Rif
 | Hosting | **Vercel** free tier | Free, deploys on each push to `main` |
 | Database | **Supabase** Postgres (free tier) | Free, includes auth and storage; Row-Level Security for permissions |
 | Auth | Supabase Auth with **Discord OAuth** | Members already use Discord |
-| File storage | Supabase Storage | Media gallery, ribbon images, OPORD maps |
+| File storage | Supabase Storage | Media gallery, ribbon images |
 | Time zones | Store UTC; display with the viewer's browser time zone | |
 
 ### Data model (first pass)
@@ -327,8 +322,8 @@ awards              id, name, description, ribbon_url, precedence
 member_awards       id, member_id, award_id, citation, awarded_at, awarded_by
 promotions          id, member_id, from_rank_id, to_rank_id, date, proposed_by, approved_by, status
 notes               id, member_id, author_id, body, severity, created_at   -- leader/admin only
-operations          id, name, starts_at, duration_min, map, status, created_by,
-                    situation, mission, execution, sustainment, command_signal, signup_cutoff
+operations          id, name, starts_at, duration_min, map, game_mode, status, created_by,
+                    notes, signup_cutoff
 op_slots            id, op_id, unit_label, role_id, title, sort_order, member_id
 op_responses        op_id, member_id, response (reserve|absent)
 attendance          op_id, member_id, state (present|late|absent|excused), recorded_by
@@ -348,7 +343,7 @@ Slot requirements are attached to roles by default (e.g. every Medic slot needs 
 | **1. Foundation** ✅ | Project setup, Supabase schema and RLS, Discord login, design system, landing page with static content |
 | **2. Recruiting** ✅ | Application form, admin review, approve → Recruit flow |
 | **3. ORBAT and records** ✅ | ORBAT chart and editor, member records, ranks, quals, awards, promotions, notes |
-| **4. Ops** ✅ | OPORD editor, op ORBAT, qualification-gated slot claiming, op schedule on landing page |
+| **4. Ops** ✅ | Op editor, op ORBAT, qualification-gated slot claiming, op schedule on landing page |
 | **5. Attendance and stats** ✅ | Attendance sheet, member stats, inactivity overview |
 | **Later** | Discord bot (op announcements, reminders, role sync), calendar (.ics) export, after-action reports |
 
@@ -368,6 +363,7 @@ Slot requirements are attached to roles by default (e.g. every Medic slot needs 
 | 8 | Copy | Claude drafts About, ethos and FAQ; leadership edits |
 | 9 | Fan-unit disclaimer | None |
 | 10 | Colours | Dark graphite grey with an orange accent (replaced the original near-black and crimson) |
+| 11 | OPORD | Dropped: Bellum is round-based, so situation and plan can't be written in advance. Ops keep optional notes |
 
 ### Still open
 

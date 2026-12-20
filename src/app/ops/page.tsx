@@ -38,7 +38,7 @@ async function Ops() {
           <p className="eyebrow">Deployments</p>
           <h1 className="display mt-3 text-4xl sm:text-5xl">Operations</h1>
           <p className="mt-3 max-w-2xl text-muted">
-            Every operation runs from a written five-paragraph order. Times are shown in your time zone.
+            Members sign up for a slot ahead of time; slots that need training are locked until you&apos;re qualified. Times are shown in your time zone.
           </p>
         </div>
         {isLeader ? (
@@ -65,14 +65,14 @@ async function PublicOps({ signedIn }: { signedIn: boolean }) {
                 <p className="mt-1 font-mono text-sm"><LocalTime iso={op.starts_at} /></p>
               </div>
               <p className="text-sm text-muted">
-                {[op.map, op.game_mode].filter(Boolean).join(" · ") || "Map TBA"} · <span className="font-mono">{op.slots_open}/{op.slots_total}</span> slots open
+                {[op.map, op.game_mode].filter(Boolean).map((x) => `${x} · `).join("")}<span className="font-mono">{op.slots_open}/{op.slots_total}</span> slots open
               </p>
             </li>
           ))}
         </ol>
       )}
       <p className="text-sm text-muted">
-        Orders and sign-up are for members.{" "}
+        Slot sign-up is for members.{" "}
         {signedIn ? (
           <Link href="/apply" className="text-accent hover:text-accent-hover">Apply to join</Link>
         ) : (
@@ -133,7 +133,7 @@ function OpRow({ op, viewerId, now }: { op: OpSummary; viewerId: string; now: nu
           </div>
           <p className="mt-1 font-mono text-sm"><LocalTime iso={op.starts_at} /></p>
         </div>
-        <p className="text-sm text-muted">{[op.map, op.game_mode].filter(Boolean).join(" · ") || "Map TBA"}</p>
+        <p className="text-sm text-muted">{[op.map, op.game_mode].filter(Boolean).join(" · ")}</p>
         <p className="w-28 text-sm">
           <span className="font-mono">{filled}/{op.slots.length}</span> <span className="text-muted">filled</span>
         </p>

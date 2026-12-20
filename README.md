@@ -33,11 +33,11 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 **Phase 4, operations (done):**
 
 - `/ops`: upcoming and past operations. Visitors see the public schedule; members see everything published, leaders also see drafts.
-- `/ops/new` and `/ops/[id]/edit` (leaders): name, start time (entered in your own time zone, stored in UTC), duration, map, mode, sign-up cut-off, and the five-paragraph order. A new op starts as a draft with a copy of the standing ORBAT; leaders add, remove or retitle slots for that op only.
+- `/ops/new` and `/ops/[id]/edit` (leaders): name, start time (entered in your own time zone, stored in UTC), duration, map, mode, sign-up cut-off and optional notes (muster time, server). Map and mode are optional too: Bellum is round-based, so there is no written order. A new op starts as a draft with a copy of the standing ORBAT; leaders add, remove or retitle slots for that op only.
 - Draft → Published → Completed, or Cancelled. Only admins reopen a finished op or delete one.
-- `/ops/[id]`: the order and the op ORBAT. Members claim one open slot; slots they lack the qualifications for show a lock and what is missing. Members can leave, attend as reserve or mark absent until the cut-off.
+- `/ops/[id]`: the op details and the op ORBAT. Members claim one open slot; slots they lack the qualifications for show a lock and what is missing. Members can leave, attend as reserve or mark absent until the cut-off.
 - Leaders can place anyone in any slot at any time. Placing someone without the slot's qualifications is allowed, marked "override" and written to the audit log.
-- The landing page's next operations link to their orders.
+- The landing page's next operations link to their op pages.
 
 **Phase 5, attendance and stats (done):**
 

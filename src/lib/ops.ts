@@ -55,11 +55,7 @@ export type OpSummary = {
 };
 
 export type Op = Omit<OpSummary, "slots"> & {
-  situation: string | null;
-  mission: string | null;
-  execution: string | null;
-  sustainment: string | null;
-  command_signal: string | null;
+  notes: string | null;
   created_by: string | null;
 };
 
@@ -102,14 +98,14 @@ export async function listOps(): Promise<{ ops: OpSummary[]; now: number }> {
   return { ops: data ?? [], now: Date.now() };
 }
 
-/** One op with its OPORD, op ORBAT, the viewer's locks and responses. */
+/** One op with its notes, op ORBAT, the viewer's locks and responses. */
 export async function getOp(id: number): Promise<OpDetail | null> {
   const supabase = await createClient();
   if (!supabase) return null;
   const [op, slots, locks, responses, roster] = await Promise.all([
     supabase
       .from("operations")
-      .select("id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, situation, mission, execution, sustainment, command_signal, created_by")
+      .select("id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, notes, created_by")
       .eq("id", id)
       .maybeSingle<Op>(),
     supabase
@@ -145,12 +141,3 @@ export function groupSlots(slots: OpSlot[]) {
 export function signupOpen(op: Pick<Op, "status" | "starts_at" | "signup_cutoff">, now: number) {
   return op.status === "published" && now < new Date(op.signup_cutoff ?? op.starts_at).getTime();
 }
-
-/** The five paragraphs of an OPORD, in order. */
-export const opordParagraphs = [
-  { key: "situation", title: "Situation", hint: "Enemy forces, friendly forces, terrain and weather." },
-  { key: "mission", title: "Mission", hint: "Who, what, when, where and why, in one or two sentences." },
-  { key: "execution", title: "Execution", hint: "Commander's intent, concept of operations, tasks to each element." },
-  { key: "sustainment", title: "Sustainment", hint: "Resupply, medical and casualty plan, reinforcements." },
-  { key: "command_signal", title: "Command and Signal", hint: "Chain of command, radio channels, signals and code words." },
-] as const;

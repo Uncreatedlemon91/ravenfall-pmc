@@ -1,4 +1,4 @@
-// End-to-end test of Phase 4: a leader writes and publishes an OPORD, members
+// End-to-end test of Phase 4: a leader creates and publishes an op, members
 // claim slots (locked without the right qualifications), mark reserve, a
 // leader overrides a lock, sign-up closes at the cut-off, and an admin
 // deletes the op.
@@ -53,13 +53,11 @@ const users = [
   check(sql(`select count(*) from op_slots where op_id=${opId}`) === '22', 'draft created with the 22 standing slots');
   check(sql(`select to_char(starts_at at time zone 'UTC', 'HH24:MI') || ' ' || (starts_at - signup_cutoff) from operations where id=${opId}`) === '20:00 01:30:00', 'start time and cut-off stored in UTC');
 
-  // Leader writes the order
-  await l.fill('#situation', 'Enemy holds the church and the crossroads east of town.');
-  await l.fill('#mission', 'Ravenfall seizes the crossroads NLT H+40 to open the MSR for armour.');
-  await l.fill('#execution', '1-1 assaults from the south. 1-2 provides support by fire from the orchard.');
-  await l.getByRole('button', { name: 'Save order' }).click();
+  // Leader adds practical notes
+  await l.fill('#notes', 'Muster in the Ravenfall Discord at 19:45. Server name in #ops.');
+  await l.getByRole('button', { name: 'Save', exact: true }).click();
   await l.getByText('Saved.').waitFor();
-  check(sql(`select mission from operations where id=${opId}`).startsWith('Ravenfall seizes'), 'order saved');
+  check(sql(`select notes from operations where id=${opId}`).startsWith('Muster in'), 'notes saved');
 
   // Members cannot see the draft
   const f = await page('fresh@test.local', 2);
@@ -69,14 +67,14 @@ const users = [
 
   // Publish
   await l.getByRole('button', { name: 'Publish for sign-up' }).click();
-  await l.getByText('Published: members can read the order and sign up.').waitFor();
+  await l.getByText('Published: members can sign up.').waitFor();
   check(true, 'leader published the op');
 
   // Fresh member: MED locked, claims rifleman, then switches to reserve
   await f.goto(APP + '/ops', { waitUntil: 'load' });
   await f.getByText(OP).click();
   await f.getByRole('heading', { name: OP }).waitFor();
-  check(await f.getByText('Ravenfall seizes the crossroads').isVisible(), 'member reads the order');
+  check(await f.getByText('Muster in the Ravenfall Discord').isVisible(), 'member reads the notes');
   check(await row(f, '1-1 / Alpha', 'MED').getByRole('img', { name: 'Locked' }).isVisible(), 'MED slot locked for member without MED');
   check(!(await row(f, '1-1 / Alpha', 'MED').getByRole('button', { name: 'Claim' }).count()), 'no claim button on locked slot');
   await row(f, '1-1 / Bravo', 'RFL').getByRole('button', { name: 'Claim' }).click();
