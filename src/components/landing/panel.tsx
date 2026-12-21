@@ -1,7 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
-import { wallpaperSrc, type Wallpaper } from "@/lib/wallpapers";
-
-const SLATS = 7;
+import type { ReactNode } from "react";
+import { Slats } from "@/components/slats";
+import type { Wallpaper } from "@/lib/wallpapers";
 
 /**
  * One full-screen panel of the landing page. On desktop the panels sit side
@@ -22,28 +21,7 @@ export function Panel({
 }) {
   return (
     <section data-panel data-label={label} aria-label={label} className={`relative isolate ${fill ? "panel-fill" : ""}`}>
-      {wallpaper ? (
-        <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
-          {Array.from({ length: SLATS }, (_, i) => (
-            <span
-              key={i}
-              className="shutter-slat"
-              style={{ "--i": i, left: `${(i * 100) / SLATS}%`, width: `${100 / SLATS}%` } as CSSProperties}
-            >
-              <span
-                style={{
-                  left: `${-i * 100}%`,
-                  width: `${SLATS * 100}%`,
-                  backgroundImage: `url(${wallpaperSrc(wallpaper)})`,
-                }}
-              />
-            </span>
-          ))}
-          {/* Darken the art so the copy stays readable */}
-          <span className="absolute inset-0 bg-gradient-to-r from-bg via-bg/85 to-bg/55" />
-          <span className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-bg" />
-        </div>
-      ) : null}
+      {wallpaper ? <Slats wallpaper={wallpaper} /> : null}
       <div className="panel-scroll">
         <div className="panel-inner">{children}</div>
       </div>

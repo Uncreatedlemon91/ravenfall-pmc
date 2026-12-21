@@ -4,12 +4,9 @@ import { NextOps } from "@/components/landing/next-ops";
 import { Panel } from "@/components/landing/panel";
 import { ApplyCta, RequirementsFaq } from "@/components/landing/requirements-faq";
 import { Shutters } from "@/components/landing/shutters";
-import { wallpapers, type Wallpaper } from "@/lib/wallpapers";
+import { wallpaperNamed } from "@/lib/wallpapers";
 
-/** A backdrop by name, falling back to the list order if it was removed. */
-function art(name: string, fallback: number): Wallpaper | null {
-  return wallpapers.find((w) => w.file === `${name}.webp`) ?? wallpapers[fallback % Math.max(wallpapers.length, 1)] ?? null;
-}
+const art = wallpaperNamed;
 
 // Desktop: four panels moved between sideways. Phones: the usual long page.
 // Kept short on purpose: the ORBAT, media and the rest have their own pages.

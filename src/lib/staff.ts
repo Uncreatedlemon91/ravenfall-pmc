@@ -5,11 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 // (submit_request, decide_request) holds the same list and enforces it.
 
 export type Shop = "s1" | "s3" | "s6";
-export const shops: Record<Shop, { code: string; name: string; blurb: string }> = {
-  s1: { code: "S1", name: "Personnel", blurb: "Slots and transfers, reserve and separation, promotion reviews and your service record." },
-  s3: { code: "S3", name: "Operations & Training", blurb: "Courses, qualification check rides and ideas for operations." },
-  s6: { code: "S6", name: "Communications", blurb: "Discord roles and channels, problems with this site, and suggestions." },
+/** `art` names the shop's wallpaper (public/wallpapers/<art>.webp). */
+export const shops: Record<Shop, { code: string; name: string; blurb: string; art: string }> = {
+  s1: { code: "S1", name: "Personnel", art: "handshake", blurb: "Slots and transfers, reserve and separation, promotion reviews and your service record." },
+  s3: { code: "S3", name: "Operations & Training", art: "bunker", blurb: "Courses, qualification check rides and ideas for operations." },
+  s6: { code: "S6", name: "Communications", art: "smoke", blurb: "Discord roles and channels, problems with this site, and suggestions." },
 };
+export const hqArt = "rays";
 export const shopOrder: Shop[] = ["s1", "s3", "s6"];
 export const isShop = (v: unknown): v is Shop => v === "s1" || v === "s3" || v === "s6";
 

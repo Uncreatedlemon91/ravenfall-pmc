@@ -32,11 +32,6 @@ export async function UserNav() {
   const isLeader = hasTier(profile, "leader");
   return (
     <>
-      {isMember ? (
-        <NavLink href="/hq" className={`hidden md:inline ${navLink}`}>
-          HQ
-        </NavLink>
-      ) : null}
       {isLeader ? (
         <NavLink href="/admin" className={`hidden md:inline ${navLink}`}>
           Console
