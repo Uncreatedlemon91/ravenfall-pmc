@@ -10,6 +10,7 @@ import { BannerSkeleton, PageBanner } from "@/components/page-banner";
 import { Debrief } from "@/components/ops/debrief";
 import { LocalTime } from "@/components/local-time";
 import { OpStatusBadge } from "@/components/ops/op-status";
+import { SectionHeading } from "@/components/section-heading";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
 import { coverFor } from "@/lib/wallpapers";
 import { getOp, groupSlots, signupOpen, type OpDetail, type OpPerson, type OpSlot } from "@/lib/ops";
@@ -38,6 +39,9 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
   const mySlot = slots.find((s) => s.member_id === viewer.id);
   const myResponse = responses.find((r) => r.member_id === viewer.id)?.response;
   const filled = slots.filter((s) => s.member_id).length;
+  // Sections are numbered in order; the ones an op lacks are skipped.
+  let section = op.status === "published" ? 1 : 0;
+  const next = () => ++section;
 
   return (
     <>
@@ -79,46 +83,80 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
           </a>
         ) : null}
       </PageBanner>
-      <div className="mx-auto max-w-6xl space-y-10 px-5 py-12">
+      <div className="mx-auto max-w-6xl space-y-12 px-5 py-12">
         {op.status === "draft" ? (
-          <p className="card border-warn/50 p-4 text-sm text-warn">Draft. Only leaders can see this op until it is published.</p>
+          <p className="rounded-sm border border-warn/50 bg-warn/5 p-4 text-sm text-warn">Draft. Only leaders can see this op until it is published.</p>
         ) : op.status === "cancelled" ? (
-          <p className="card border-accent/60 p-4 text-sm text-accent-hover">This operation was cancelled.</p>
+          <p className="rounded-sm border border-accent/60 bg-accent/5 p-4 text-sm text-accent-hover">This operation was cancelled.</p>
         ) : null}
 
         <YourSignup opId={op.id} open={open} mySlot={mySlot} myResponse={myResponse} published={op.status === "published"} />
 
         {op.notes ? (
-          <section className="card p-5" aria-label="Notes">
-            <h2 className="font-display text-sm uppercase tracking-[0.18em] text-muted">Notes</h2>
-            <p className="mt-2 whitespace-pre-line">{op.notes}</p>
+          <section aria-labelledby="briefing" className="space-y-5">
+            <SectionHeading id="briefing" n={next()}>Briefing</SectionHeading>
+            <div className="relative max-w-3xl rounded-sm border border-border bg-surface/40 p-6">
+              <span className="absolute inset-y-0 left-0 w-0.5 bg-accent/60" aria-hidden />
+              <p className="whitespace-pre-line leading-relaxed">{op.notes}</p>
+            </div>
           </section>
         ) : null}
 
-        <section aria-labelledby="slots">
-          <div className="flex flex-wrap items-end justify-between gap-2">
-            <h2 id="slots" className="display text-2xl">Op ORBAT</h2>
-            <p className="text-sm text-muted">
-              {open ? "Claim one open slot. Locked slots need qualifications you don't hold yet." : "Sign-up is closed. Ask a leader for changes."}
-            </p>
-          </div>
-          <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {groupSlots(slots).map((g) => (
-              <div key={g.label} className="card p-4" role="group" aria-label={g.label}>
-                <h3 className="font-display text-sm uppercase tracking-[0.18em] text-muted">{g.label}</h3>
-                <ul className="mt-2 divide-y divide-border/60">
-                  {g.items.map((s) => (
-                    <SlotRow key={s.id} slot={s} holder={s.member_id ? people.get(s.member_id) : undefined} viewerId={viewer.id} open={open} isLeader={isLeader} />
-                  ))}
-                </ul>
-              </div>
-            ))}
+        <section aria-labelledby="slots" className="space-y-5">
+          <SectionHeading
+            id="slots"
+            n={next()}
+            aside={
+              <p className="text-sm text-muted">
+                {open ? "Claim one open slot. Locked slots need qualifications you don't hold yet." : "Sign-up is closed. Ask a leader for changes."}
+              </p>
+            }
+          >
+            Op ORBAT
+          </SectionHeading>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {groupSlots(slots).map((g) => {
+              const held = g.items.filter((s) => s.member_id).length;
+              const pct = g.items.length ? (held / g.items.length) * 100 : 0;
+              return (
+                <div
+                  key={g.label}
+                  role="group"
+                  aria-label={g.label}
+                  className="group relative overflow-hidden rounded-sm border border-border bg-surface/40 transition-colors hover:border-muted/60"
+                >
+                  <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-500 group-hover:scale-x-100" />
+                  <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+                    <h3 className="label-mono text-text">{g.label}</h3>
+                    <div className="w-16 text-right" title={`${held} of ${g.items.length} slots filled`}>
+                      <p className="font-mono text-xs">
+                        {held}
+                        <span className="text-muted">/{g.items.length}</span>
+                      </p>
+                      <div className="mt-1 h-0.5 bg-surface-2" aria-hidden>
+                        <div className="h-0.5 bg-accent" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  </header>
+                  <ul className="divide-y divide-border/60 px-4 py-1">
+                    {g.items.map((s) => (
+                      <SlotRow key={s.id} slot={s} holder={s.member_id ? people.get(s.member_id) : undefined} viewerId={viewer.id} open={open} isLeader={isLeader} />
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
           </div>
         </section>
 
-        <Responses responses={responses} people={people} />
+        {responses.length > 0 ? (
+          <section aria-labelledby="responses" className="space-y-5">
+            <SectionHeading id="responses" n={next()}>Not in a slot</SectionHeading>
+            <Responses responses={responses} people={people} />
+          </section>
+        ) : null}
 
-        {op.status === "completed" ? <Debrief op={op} viewer={viewer} people={people} now={now} /> : null}
+        {op.status === "completed" ? <Debrief op={op} viewer={viewer} people={people} now={now} n={next()} /> : null}
       </div>
     </>
   );
@@ -146,36 +184,43 @@ function YourSignup({
         ? "You've marked yourself absent."
         : "You haven't signed up yet.";
   return (
-    <section className="card flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-accent p-5" aria-label="Your sign-up">
-      <div>
-        <p className="eyebrow">Your sign-up</p>
-        <p className="mt-2 text-lg">{status}</p>
-      </div>
-      {open ? (
-        <div className="flex flex-wrap gap-2">
-          {mySlot ? (
-            <ActionForm action={leaveSlot} submitLabel="Leave slot" className="!space-y-0" toast>
-              <input type="hidden" name="op_id" value={opId} />
-            </ActionForm>
-          ) : null}
-          {(["reserve", "absent"] as const)
-            .filter((r) => r !== myResponse)
-            .map((r) => (
-              <ActionForm key={r} action={respond} submitLabel={r === "reserve" ? "Attend as reserve" : "Mark absent"} className="!space-y-0" toast>
-                <input type="hidden" name="op_id" value={opId} />
-                <input type="hidden" name="response" value={r} />
-              </ActionForm>
-            ))}
-          {myResponse ? (
-            <ActionForm action={respond} submitLabel="Clear response" buttonClassName="px-3 py-2 text-sm text-muted hover:text-text" className="!space-y-0" toast>
-              <input type="hidden" name="op_id" value={opId} />
-              <input type="hidden" name="response" value="" />
-            </ActionForm>
-          ) : null}
+    <section className="space-y-5" aria-label="Your sign-up">
+      <SectionHeading n={1}>Your sign-up</SectionHeading>
+      <div className="relative flex flex-wrap items-center justify-between gap-4 rounded-sm border border-accent/40 bg-surface/50 p-5">
+        <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" aria-hidden />
+        <div className="flex items-center gap-4">
+          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${mySlot ? "bg-ok" : myResponse === "reserve" ? "bg-warn" : "bg-muted"}`} aria-hidden />
+          <div>
+            <p className="text-lg">{status}</p>
+            {mySlot ? <p className="label-mono mt-1 text-muted">{mySlot.unit_label} · {mySlot.role.code}</p> : null}
+          </div>
         </div>
-      ) : (
-        <p className="text-sm text-muted">Sign-up closed.</p>
-      )}
+        {open ? (
+          <div className="flex flex-wrap gap-2">
+            {mySlot ? (
+              <ActionForm action={leaveSlot} submitLabel="Leave slot" className="!space-y-0" toast>
+                <input type="hidden" name="op_id" value={opId} />
+              </ActionForm>
+            ) : null}
+            {(["reserve", "absent"] as const)
+              .filter((r) => r !== myResponse)
+              .map((r) => (
+                <ActionForm key={r} action={respond} submitLabel={r === "reserve" ? "Attend as reserve" : "Mark absent"} className="!space-y-0" toast>
+                  <input type="hidden" name="op_id" value={opId} />
+                  <input type="hidden" name="response" value={r} />
+                </ActionForm>
+              ))}
+            {myResponse ? (
+              <ActionForm action={respond} submitLabel="Clear response" buttonClassName="px-3 py-2 text-sm text-muted hover:text-text" className="!space-y-0" toast>
+                <input type="hidden" name="op_id" value={opId} />
+                <input type="hidden" name="response" value="" />
+              </ActionForm>
+            ) : null}
+          </div>
+        ) : (
+          <p className="label-mono text-muted">Sign-up closed</p>
+        )}
+      </div>
     </section>
   );
 }
@@ -255,24 +300,24 @@ function LockIcon() {
 }
 
 function Responses({ responses, people }: { responses: OpDetail["responses"]; people: OpDetail["people"] }) {
-  if (responses.length === 0) return null;
   const name = (id: string) => {
     const p = people.get(id);
     return p ? `${p.rank_code ?? ""} ${p.callsign ?? p.discord_name}`.trim() : "Member";
   };
   return (
-    <section className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border sm:grid-cols-2">
       {(["reserve", "absent"] as const).map((r) => {
         const list = responses.filter((x) => x.response === r);
         return (
-          <div key={r} className="card p-4">
-            <h3 className="font-display text-sm uppercase tracking-[0.18em] text-muted">
-              {r === "reserve" ? "Reserve" : "Absent"} ({list.length})
-            </h3>
-            <p className="mt-2 text-sm">{list.length ? list.map((x) => name(x.member_id)).join(", ") : "None"}</p>
+          <div key={r} className="bg-bg/80 p-5">
+            <p className="flex items-baseline justify-between gap-2">
+              <span className="label-mono text-text">{r === "reserve" ? "Reserve" : "Absent"}</span>
+              <span className="font-display text-2xl font-bold text-accent">{list.length}</span>
+            </p>
+            <p className="mt-2 text-sm text-muted">{list.length ? list.map((x) => name(x.member_id)).join(", ") : "None"}</p>
           </div>
         );
       })}
-    </section>
+    </div>
   );
 }

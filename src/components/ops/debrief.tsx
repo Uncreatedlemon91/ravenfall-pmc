@@ -4,6 +4,7 @@ import { ActionForm, inputClass } from "@/components/action-form";
 import { LocalTime } from "@/components/local-time";
 import { MediaGrid } from "@/components/media-grid";
 import { MediaSubmit } from "@/components/media-submit";
+import { SectionHeading } from "@/components/section-heading";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
 import type { Op, OpPerson } from "@/lib/ops";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +20,7 @@ type Feedback = { member_id: string; rating: number; comment: string | null };
  * Everything after a completed op: the after-action report, commendations,
  * the post-op survey, comments and footage.
  */
-export async function Debrief({ op, viewer, people, now }: { op: Op; viewer: CurrentProfile; people: Map<string, OpPerson>; now: number }) {
+export async function Debrief({ op, viewer, people, now, n }: { op: Op; viewer: CurrentProfile; people: Map<string, OpPerson>; now: number; n?: number }) {
   const supabase = await createClient();
   if (!supabase) return null;
   const isLeader = hasTier(viewer, "leader");
@@ -48,13 +49,9 @@ export async function Debrief({ op, viewer, people, now }: { op: Op; viewer: Cur
 
   return (
     <section aria-labelledby="debrief" className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-2 border-t border-border pt-10">
-        <div>
-          <p className="eyebrow">Debrief</p>
-          <h2 id="debrief" className="display mt-2 text-3xl">After action</h2>
-        </div>
-        {present.size > 0 ? <p className="text-sm text-muted">{present.size} attended</p> : null}
-      </div>
+      <SectionHeading id="debrief" n={n} aside={present.size > 0 ? <span className="label-mono text-muted">{present.size} attended</span> : null}>
+        After action
+      </SectionHeading>
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">

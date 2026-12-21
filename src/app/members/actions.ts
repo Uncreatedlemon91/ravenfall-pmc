@@ -1,7 +1,9 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { after } from "next/server";
 import { friendlyError, type ActionState } from "@/lib/action-state";
+import { flushNotices } from "@/lib/notifier";
 import { createClient } from "@/lib/supabase/server";
 
 const uuid = /^[0-9a-f-]{36}$/i;
@@ -12,6 +14,8 @@ async function rpc(fn: string, args: Record<string, unknown>, done: (result: unk
   const { data, error } = await supabase.rpc(fn, args);
   if (error) return { error: friendlyError(error) };
   if (orbat) updateTag("orbat");
+  // Post any record-change notices this queued (promotions, slots…).
+  after(flushNotices);
   refresh();
   return { done: done(data) };
 }
