@@ -59,6 +59,7 @@ async function Profile() {
 
       <nav aria-label="Shortcuts" className="flex flex-wrap gap-2">
         {squad ? <Link href={`/squads/${squad.id}`} className="btn-ghost px-4 py-2">My squad: {squad.callsign ?? squad.name}</Link> : null}
+        <Link href="/hq" className="btn-ghost px-4 py-2">HQ: requests</Link>
         <Link href="/career" className="btn-ghost px-4 py-2">Career path</Link>
         <Link href="/handbook" className="btn-ghost px-4 py-2">Handbook</Link>
         <Link href="/media" className="btn-ghost px-4 py-2">Media</Link>

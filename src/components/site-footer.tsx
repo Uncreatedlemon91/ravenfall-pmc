@@ -12,6 +12,8 @@ export function SiteFooter() {
         <nav aria-label="Footer" className="flex flex-wrap gap-6 text-sm text-muted">
           <Link href="/apply" className="hover:text-text">Apply</Link>
           <Link href="/ops" className="hover:text-text">Operations</Link>
+          <Link href="/media" className="hover:text-text">Media</Link>
+          <Link href="/#faq" className="hover:text-text">FAQ</Link>
           <Link href="/login" className="hover:text-text">Member sign-in</Link>
           {site.discordInviteUrl ? (
             <a href={site.discordInviteUrl} className="hover:text-text" rel="noopener noreferrer" target="_blank">

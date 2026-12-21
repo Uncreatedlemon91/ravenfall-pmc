@@ -95,8 +95,3 @@ export const enlistmentSteps = [
   { title: "Join as Recruit", body: "Once approved you are on the roster as a Recruit (RCT), with your in-game name as callsign." },
   { title: "Deploy and train", body: "Claim a Rifleman slot from day one, and pass Selection (RASP) to earn Private." },
 ];
-
-// Quotes from current operators, shown on the landing page once there is at
-// least one. Use real members' words, with their permission. Example:
-//   { quote: "First unit where the plan survives contact.", name: "Viper", role: "Fireteam Leader, 1-1" },
-export const testimonials: { quote: string; name: string; role: string }[] = [];

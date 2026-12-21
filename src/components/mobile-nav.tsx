@@ -31,11 +31,7 @@ export function MobileNav({ account = { signedIn: false, isMember: false, isLead
     ? [
         { href: "/me", label: "Dashboard" },
         ...(account.isMember
-          ? [
-              { href: "/members", label: "Members" },
-              { href: "/squads", label: "Squads" },
-              { href: "/handbook", label: "Handbook" },
-            ]
+          ? [{ href: "/hq", label: "HQ" }]
           : []),
         ...(account.isLeader ? [{ href: "/admin", label: "Console" }] : []),
       ]
