@@ -4,56 +4,54 @@ import { Suspense } from "react";
 import { Countdown } from "@/components/countdown";
 import { LocalTime } from "@/components/local-time";
 import { CoverImage } from "@/components/cover-image";
+import { PageBanner } from "@/components/page-banner";
+import { pageArt } from "@/content/nav";
 import { OpStatusBadge } from "@/components/ops/op-status";
 import { getCurrentProfile, hasTier, type CurrentProfile } from "@/lib/auth";
 import { getUpcomingOps, listOps, signupOpen, type OpSummary } from "@/lib/ops";
-import { coverFor } from "@/lib/wallpapers";
+import { coverFor, wallpaperNamed } from "@/lib/wallpapers";
 
 export const metadata: Metadata = { title: "Operations" };
 
 export default function OpsPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-16">
-      <Suspense fallback={<Skeleton />}>
-        <Ops />
-      </Suspense>
-    </div>
+    <>
+      <PageBanner
+        wallpaper={wallpaperNamed(pageArt.ops)}
+        eyebrow="Field · Deployments"
+        title="Operations"
+        aside={
+          <Suspense fallback={null}>
+            <LeaderActions />
+          </Suspense>
+        }
+      >
+        <p className="text-lg text-muted">
+          Members sign up for a slot ahead of time; slots that need training are locked until you&apos;re qualified. Times are shown in your time zone.
+        </p>
+      </PageBanner>
+      <div className="mx-auto max-w-6xl px-5 py-12">
+        <Suspense fallback={<div className="card h-64 animate-pulse" />}>
+          <Ops />
+        </Suspense>
+      </div>
+    </>
   );
 }
 
-function Skeleton() {
+async function LeaderActions() {
+  if (!hasTier(await getCurrentProfile(), "leader")) return null;
   return (
-    <>
-      <p className="eyebrow">Deployments</p>
-      <h1 className="display mt-3 text-4xl sm:text-5xl">Operations</h1>
-      <div className="card mt-10 h-64 animate-pulse" />
-    </>
+    <div className="flex flex-wrap gap-2">
+      <Link href="/ops/new/training" className="btn-ghost bg-bg/60 px-5 py-2.5">New training</Link>
+      <Link href="/ops/new" className="btn-primary px-5 py-2.5">New operation</Link>
+    </div>
   );
 }
 
 async function Ops() {
   const viewer = await getCurrentProfile();
-  const isLeader = hasTier(viewer, "leader");
-  return (
-    <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Deployments</p>
-          <h1 className="display mt-3 text-4xl sm:text-5xl">Operations</h1>
-          <p className="mt-3 max-w-2xl text-muted">
-            Members sign up for a slot ahead of time; slots that need training are locked until you&apos;re qualified. Times are shown in your time zone.
-          </p>
-        </div>
-        {isLeader ? (
-          <div className="flex flex-wrap gap-2">
-            <Link href="/ops/new/training" className="btn-ghost px-5 py-2.5">New training</Link>
-            <Link href="/ops/new" className="btn-primary px-5 py-2.5">New operation</Link>
-          </div>
-        ) : null}
-      </div>
-      <div className="mt-10">{hasTier(viewer, "member") ? <MemberOps viewer={viewer!} /> : <PublicOps signedIn={!!viewer} />}</div>
-    </>
-  );
+  return hasTier(viewer, "member") ? <MemberOps viewer={viewer!} /> : <PublicOps signedIn={!!viewer} />;
 }
 
 async function PublicOps({ signedIn }: { signedIn: boolean }) {

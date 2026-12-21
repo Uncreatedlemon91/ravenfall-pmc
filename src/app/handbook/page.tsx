@@ -2,28 +2,31 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
+import { PageBanner } from "@/components/page-banner";
+import { pageArt } from "@/content/nav";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
 import { listArticles, type ArticleSummary } from "@/lib/handbook";
+import { wallpaperNamed } from "@/lib/wallpapers";
 
 export const metadata: Metadata = { title: "Handbook" };
 
 export default function HandbookPage() {
   return (
-    <div className="mx-auto max-w-4xl px-5 py-12">
-      <p className="eyebrow">Knowledge base</p>
-      <h1 className="display mt-3 text-4xl">Handbook</h1>
-      <p className="mt-3 max-w-2xl text-muted">
-        How we operate: SOPs, guides and the standard. Some articles have a short quiz; passing it can earn the
-        qualification it covers.
-      </p>
-      <div className="mt-8">
+    <>
+      <PageBanner wallpaper={wallpaperNamed(pageArt.handbook)} eyebrow="Unit · Knowledge base" title="Handbook">
+        <p className="text-lg text-muted">
+          How we operate: SOPs, guides and the standard. Some articles have a short quiz; passing it can earn the
+          qualification it covers.
+        </p>
+      </PageBanner>
+      <div className="mx-auto max-w-4xl px-5 py-12">
         <Suspense fallback={<div className="card h-80 animate-pulse" />}>
           <RequireTier min="member" next="/handbook">
             {(viewer) => <Articles viewer={viewer} />}
           </RequireTier>
         </Suspense>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -48,9 +51,12 @@ async function Articles({ viewer }: { viewer: CurrentProfile }) {
         </div>
       ) : null}
       {articles.length === 0 ? <p className="card p-6 text-muted">Nothing here yet.</p> : null}
-      {categories.map((c) => (
+      {categories.map((c, i) => (
         <section key={c} aria-label={c}>
-          <h2 className="font-display text-sm uppercase tracking-[0.18em] text-muted">{c}</h2>
+          <h2 className="flex items-baseline gap-3 border-b border-border pb-2 font-display text-sm uppercase tracking-[0.18em] text-muted">
+            <span className="font-mono text-[11px] tracking-normal text-accent">{String(i + 1).padStart(2, "0")}</span>
+            {c}
+          </h2>
           <ul className="mt-3 space-y-2">
             {articles.filter((a) => a.category === c).map((a) => (
               <ArticleRow key={a.id} a={a} />

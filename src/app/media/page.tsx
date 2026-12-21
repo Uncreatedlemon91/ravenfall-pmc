@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MediaGrid } from "@/components/media-grid";
 import { MediaSubmit } from "@/components/media-submit";
+import { PageBanner } from "@/components/page-banner";
+import { pageArt } from "@/content/nav";
 import { getCurrentProfile, hasTier } from "@/lib/auth";
 import { getPublicMedia } from "@/lib/media";
+import { wallpaperNamed } from "@/lib/wallpapers";
 
 export const metadata: Metadata = {
   title: "Media",
@@ -12,17 +15,17 @@ export const metadata: Metadata = {
 
 export default function MediaPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12">
-      <p className="eyebrow">Field footage</p>
-      <h1 className="display mt-3 text-4xl">Media</h1>
-      <p className="mt-3 max-w-2xl text-muted">Screenshots and clips from our operations, shot by the platoon.</p>
-      <Suspense fallback={null}>
-        <Submit />
-      </Suspense>
-      <div className="mt-10">
+    <>
+      <PageBanner wallpaper={wallpaperNamed(pageArt.media)} eyebrow="Unit · Field footage" title="Media">
+        <p className="text-lg text-muted">Screenshots and clips from our operations, shot by the platoon.</p>
+      </PageBanner>
+      <div className="mx-auto max-w-6xl px-5 py-12">
+        <Suspense fallback={null}>
+          <Submit />
+        </Suspense>
         <Gallery />
       </div>
-    </div>
+    </>
   );
 }
 
@@ -38,7 +41,7 @@ async function Submit() {
   const profile = await getCurrentProfile();
   if (!hasTier(profile, "member") || !profile) return null;
   return (
-    <details className="card mt-8 max-w-xl p-5">
+    <details className="card mb-10 max-w-xl p-5">
       <summary className="cursor-pointer font-display text-sm uppercase tracking-[0.18em]">Submit footage</summary>
       <div className="mt-4">
         <MediaSubmit userId={profile.id} />

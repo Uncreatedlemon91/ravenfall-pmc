@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { setStaff } from "@/app/hq/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
-import { HqBanner } from "@/components/hq/banner";
+import { PageBanner } from "@/components/page-banner";
 import { getStaff, hqArt, personName, shopOrder, shops } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
 import { wallpaperNamed } from "@/lib/wallpapers";
@@ -13,12 +13,12 @@ export const metadata: Metadata = { title: "Staff posts" };
 export default function StaffPage() {
   return (
     <>
-      <HqBanner wallpaper={wallpaperNamed(hqArt)} eyebrow="Command" title="Staff posts" back={{ href: "/hq", label: "HQ" }}>
+      <PageBanner wallpaper={wallpaperNamed(hqArt)} eyebrow="Command" title="Staff posts" back={{ href: "/hq", label: "HQ" }}>
         <p className="text-lg text-muted">
           Staff work their shop&apos;s queue: they reply, take requests and approve transfers. Status changes, promotions and
           qualifications still need an admin. Leaders work every shop without a post.
         </p>
-      </HqBanner>
+      </PageBanner>
       <div className="mx-auto max-w-4xl px-5 py-12">
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
           <RequireTier min="admin" next="/hq/staff">

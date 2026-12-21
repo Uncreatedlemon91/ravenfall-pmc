@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { submitRequest } from "@/app/hq/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
-import { BannerSkeleton, HqBanner } from "@/components/hq/banner";
+import { BannerSkeleton, PageBanner } from "@/components/page-banner";
 import type { CurrentProfile } from "@/lib/auth";
 import { getOrbat, slotIndex } from "@/lib/roster";
 import { isKind, kinds, shops, type Kind } from "@/lib/staff";
@@ -33,7 +33,7 @@ async function Form({ params, viewer }: { params: PageProps<"/hq/new/[kind]">["p
 
   return (
     <>
-      <HqBanner
+      <PageBanner
         wallpaper={wallpaperNamed(shop.art)}
         eyebrow={<>{shop.code} · {shop.name}</>}
         title={k.label}
@@ -41,7 +41,7 @@ async function Form({ params, viewer }: { params: PageProps<"/hq/new/[kind]">["p
       >
         <p className="text-lg text-muted">{k.help}</p>
         {k.effect ? <p className="mt-2 text-sm text-text/80">{k.effect}</p> : null}
-      </HqBanner>
+      </PageBanner>
       <div className="mx-auto max-w-2xl px-5 py-12">
         <ActionForm action={submitRequest} submitLabel={`Send to ${shop.code}`} buttonClassName="btn-primary px-6 py-2.5" className="card space-y-5 p-6">
           <input type="hidden" name="kind" value={kind} />

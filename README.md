@@ -23,7 +23,7 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 **Phase 3, ORBAT and records (done):**
 
 - `/orbat`: the live platoon chart, with rank insignia, status (active, leave, reserve) and vacant slots. The landing page preview uses the same data.
-- `/members` and `/members/[id]`: the member directory and personnel files: qualifications, ribbon rack, rank history, leave and slot.
+- `/members` and `/members/[id]`: the member directory and personnel files. A file opens with the member's rank, portrait, status, slot and time in service over artwork, then numbered sections (qualifications, awards, rank history, attendance, commendations, mentor, leave, and leadership's notes and tools) with an index that follows the reader down the page.
 - Leaders propose qualifications, awards and rank changes from a member's file and write leadership notes. Admins' changes apply straight away.
 - `/admin/approvals`: admins approve or reject proposals. Promotions are refused until the member holds the rank's required qualifications (PVT needs RASP, and so on).
 - `/admin/orbat`: admins assign anyone and edit the structure (units and slots); leaders assign within their own squad. Holders missing a role's qualifications are flagged.
@@ -235,7 +235,7 @@ Three things in `src/content/site.ts` make the biggest difference once filled in
 
 ## Wallpapers and op covers
 
-The artwork in `public/wallpapers/` (listed in `src/content/wallpapers.json`) is used for the landing-page hero, the share image shown when the site is linked, and op covers. Every new op or training gets a random wallpaper as its cover; it shows on the op cards, the op page banner, the dashboard and the Discord announcement. Leaders can shuffle it or pick another on the op's edit page.
+The artwork in `public/wallpapers/` (listed in `src/content/wallpapers.json`) is used for the landing-page hero, the share image shown when the site is linked, and op covers. Every new op or training gets a random wallpaper as its cover; it shows on the op cards, the op page banner, the dashboard and the Discord announcement. Leaders can shuffle it or pick another on the op's edit page. The pages in the HQ menu (Ops, ORBAT, Squads, Members, Handbook, Media, Career) open with a banner of fixed artwork, set in `pageArt` in `src/content/nav.ts`.
 
 To add more images (any size; they're converted to WebP at 1920 px and 800 px):
 

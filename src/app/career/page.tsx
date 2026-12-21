@@ -2,30 +2,33 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
+import { PageBanner } from "@/components/page-banner";
+import { pageArt } from "@/content/nav";
 import { RankInsignia } from "@/components/insignia";
 import type { CurrentProfile } from "@/lib/auth";
 import { getCatalogue, getMemberRecord } from "@/lib/records";
 import { createClient } from "@/lib/supabase/server";
+import { wallpaperNamed } from "@/lib/wallpapers";
 
 export const metadata: Metadata = { title: "Career path" };
 
 export default function CareerPage() {
   return (
-    <div className="mx-auto max-w-5xl px-5 py-12">
-      <p className="eyebrow">Progression</p>
-      <h1 className="display mt-3 text-4xl">Career path</h1>
-      <p className="mt-3 max-w-2xl text-muted">
-        Every rank and the qualifications it needs. Earn qualifications at training sessions or by passing handbook
-        quizzes; leadership promotes when you&apos;re ready.
-      </p>
-      <div className="mt-10">
+    <>
+      <PageBanner wallpaper={wallpaperNamed(pageArt.career)} eyebrow="Unit · Progression" title="Career path">
+        <p className="text-lg text-muted">
+          Every rank and the qualifications it needs. Earn qualifications at training sessions or by passing handbook
+          quizzes; leadership promotes when you&apos;re ready.
+        </p>
+      </PageBanner>
+      <div className="mx-auto max-w-6xl px-5 py-12">
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
           <RequireTier min="member" next="/career">
             {(viewer) => <Ladder viewer={viewer} />}
           </RequireTier>
         </Suspense>
       </div>
-    </div>
+    </>
   );
 }
 
