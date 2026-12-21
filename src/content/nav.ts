@@ -52,4 +52,5 @@ export const pageArt = {
   career: "gustaf",
   console: "fire",
   dashboard: "weapons",
+  notifications: "school",
 } as const;

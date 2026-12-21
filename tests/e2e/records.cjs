@@ -28,6 +28,7 @@ const slotId = (squad, team, role) =>
     sql(`update slots set member_id=null where member_id=${who}`);
     for (const t of ['member_quals', 'member_awards', 'promotions', 'notes', 'leaves']) sql(`delete from ${t} where member_id=${who}`);
     sql(`update profiles set tier='${tier}', status='active', rank_id=(select id from ranks where code='${rank}'), callsign='${callsign}', bio=null, joined_at=coalesce(joined_at, now()) where id=${who}`);
+    sql(`delete from member_notices where member_id=${who}`); // the reset above queues some of its own
   }
   const sl11 = slotId('1-1', null, 'SL');
   const sl12 = slotId('1-2', null, 'SL');
@@ -120,6 +121,29 @@ const slotId = (squad, team, role) =>
   await w.locator('main').getByText('PVT Wren').first().waitFor();
   check(!(await w.getByText('Missed two ops without notice').count()), 'member cannot see leadership notes');
   check(await w.locator('main').getByText('1-1').first().isVisible(), 'member sees their slot');
+
+  // Notifications: the slot, the qualification and the promotion reached the inbox.
+  const bell = w.getByRole('link', { name: /^Notifications, \d+ unread$/ });
+  await bell.waitFor();
+  const unreadOf = async () => Number((await w.getByRole('link', { name: /^Notifications/ }).getAttribute('aria-label')).match(/\d+/)?.[0] ?? 0);
+  const before = await unreadOf();
+  check(before >= 3, `bell shows unread notifications (${before})`);
+  await bell.click();
+  await w.getByRole('heading', { name: 'Notifications' }).waitFor();
+  const inbox = w.locator('main');
+  check(await inbox.getByText('Promoted to Private').isVisible(), 'inbox lists the promotion');
+  check(await inbox.getByText('Qualified: Combat Medic').isVisible(), 'inbox lists the qualification');
+  check(await inbox.getByText(/You're slotted as Medic/).isVisible(), 'inbox lists the slot');
+  await inbox.getByText('Promoted to Private').click();
+  await w.waitForURL(/\/me#rank-history$/);
+  check((await unreadOf()) === before - 1, 'opening a notification marks it read');
+  await w.goto(APP + '/notifications', { waitUntil: 'load' });
+  await w.getByRole('button', { name: 'Mark all as read' }).click();
+  await w.getByText(/all caught up/).waitFor();
+  await w.getByRole('link', { name: 'Notifications', exact: true }).waitFor();
+  check(sql(`select count(*) from member_notices where member_id='${ids.Wren}' and read_at is null`) === '0', 'mark all as read clears the inbox');
+  await w.goto(APP + '/me', { waitUntil: 'load' });
+  await w.locator('main').getByText('PVT Wren').first().waitFor();
   await w.fill('input[name=callsign]', 'Wren-Doc');
   await w.fill('textarea[name=bio]', 'Medic. EU evenings.');
   await w.getByRole('button', { name: 'Save profile' }).click();
