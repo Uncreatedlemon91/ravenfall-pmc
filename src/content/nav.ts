@@ -53,4 +53,6 @@ export const pageArt = {
   console: "fire",
   dashboard: "weapons",
   notifications: "school",
+  apply: "gun-team",
+  login: "trench",
 } as const;
