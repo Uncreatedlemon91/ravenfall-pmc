@@ -19,18 +19,23 @@ function chunks(content: string): string[] {
   return parts;
 }
 
-async function post(url: string | undefined, content: string, mentionUsers: string[] = []) {
+async function post(url: string | undefined, content: string, mentionUsers: string[] = [], imageUrl?: string) {
   if (!url) return;
-  for (const part of chunks(content)) await send(url, part, mentionUsers);
+  const parts = chunks(content);
+  for (const [i, part] of parts.entries()) await send(url, part, mentionUsers, i === parts.length - 1 ? imageUrl : undefined);
 }
 
-async function send(url: string, content: string, mentionUsers: string[]) {
+async function send(url: string, content: string, mentionUsers: string[], imageUrl?: string) {
   try {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       // Only the members named in mentionUsers are pinged; never @everyone or roles.
-      body: JSON.stringify({ content, allowed_mentions: { parse: [], users: mentionUsers } }),
+      body: JSON.stringify({
+        content,
+        allowed_mentions: { parse: [], users: mentionUsers },
+        ...(imageUrl ? { embeds: [{ image: { url: imageUrl }, color: 0xf07a1a }] } : {}),
+      }),
     });
     if (!res.ok) console.error("Discord webhook failed:", res.status);
   } catch (err) {
@@ -50,10 +55,11 @@ export async function notifyLeadership(message: string, mention: string[] = []) 
 /**
  * Posts to the members' operations channel (DISCORD_OPS_WEBHOOK_URL), if
  * configured: ops published, slot placements and sign-up reminders.
- * `mention` lists Discord user ids that may be pinged by this message.
+ * `mention` lists Discord user ids that may be pinged by this message;
+ * `imageUrl` (absolute) shows as a picture under it.
  */
-export async function notifyMembers(message: string, mention: string[] = []) {
-  await post(process.env.DISCORD_OPS_WEBHOOK_URL, message, mention);
+export async function notifyMembers(message: string, mention: string[] = [], imageUrl?: string) {
+  await post(process.env.DISCORD_OPS_WEBHOOK_URL, message, mention, imageUrl);
 }
 
 /** Discord renders <t:…> in each reader's own time zone. */

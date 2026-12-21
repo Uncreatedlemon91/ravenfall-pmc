@@ -27,7 +27,7 @@ const sql = (q) => execSync(`psql "${DB}" -tAc "${q}"`).toString().trim();
 const check = (cond, label) => { if (!cond) throw new Error('FAIL ' + label); console.log('PASS', label); };
 const shot = async (p, name) => {
   if (!OUT) return;
-  await p.addStyleTag({ content: 'header{position:static!important}' });
+  await p.addStyleTag({ content: 'header.sticky{position:static!important}' });
   await p.screenshot({ path: `${OUT}/${name}.png`, fullPage: true });
 };
 

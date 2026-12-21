@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Countdown } from "@/components/countdown";
+import { CoverImage } from "@/components/cover-image";
 import { LocalTime } from "@/components/local-time";
 import type { CurrentProfile } from "@/lib/auth";
 import { listOps, signupOpen } from "@/lib/ops";
 import type { MemberRecord } from "@/lib/records";
 import { createClient } from "@/lib/supabase/server";
+import { coverFor } from "@/lib/wallpapers";
 
 type Rank = { id: number; code: string; name: string; sort_order: number };
 
@@ -52,7 +54,13 @@ export async function MemberDashboard({
 
   return (
     <section aria-label="Dashboard" className="grid gap-4 lg:grid-cols-[1.4fr_1fr_1fr]">
-      <div className="card relative overflow-hidden p-6">
+      <div className="card relative isolate overflow-hidden p-6">
+        {nextOp && coverFor(nextOp) ? (
+          <>
+            <CoverImage wallpaper={coverFor(nextOp)!} sizes="(min-width: 1024px) 480px, 100vw" className="-z-20 opacity-30" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-surface via-surface/85 to-surface/40" aria-hidden />
+          </>
+        ) : null}
         <span className="absolute inset-y-0 left-0 w-1 bg-accent" aria-hidden />
         <p className="eyebrow">Next operation</p>
         {nextOp ? (

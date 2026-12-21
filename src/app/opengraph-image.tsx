@@ -9,10 +9,13 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const fonts = join(process.cwd(), "assets/fonts");
-const [bold, medium] = await Promise.all([
+const [bold, medium, backdrop] = await Promise.all([
   readFile(join(fonts, "BarlowCondensed-Bold.ttf")),
   readFile(join(fonts, "BarlowCondensed-Medium.ttf")),
+  // The hero wallpaper, written by scripts/add-wallpapers.mjs. Optional.
+  readFile(join(process.cwd(), "assets/share-background.jpg")).catch(() => null),
 ]);
+const backdropSrc = backdrop ? `data:image/jpeg;base64,${backdrop.toString("base64")}` : null;
 
 /** The card Discord, X and others show when a link to the site is shared. Rendered at build time. */
 export default function OpengraphImage() {
@@ -26,11 +29,18 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "0 88px",
+          position: "relative",
           background: "radial-gradient(ellipse 70% 80% at 85% 15%, rgba(240,122,26,0.35), transparent 60%), #1b1c1f",
           color: "#ececec",
           fontFamily: "Barlow Condensed",
         }}
       >
+        {backdropSrc ? (
+          <img src={backdropSrc} alt="" width={1200} height={630} style={{ position: "absolute", top: 0, left: 0, width: 1200, height: 630, objectFit: "cover" }} />
+        ) : null}
+        {backdropSrc ? (
+          <div style={{ position: "absolute", top: 0, left: 0, width: 1200, height: 630, display: "flex", background: "linear-gradient(90deg, rgba(27,28,31,0.97) 0%, rgba(27,28,31,0.85) 50%, rgba(27,28,31,0.35) 100%)" }} />
+        ) : null}
         <div style={{ display: "flex", alignItems: "center", gap: 20, color: "#f07a1a", fontSize: 30, fontWeight: 500, letterSpacing: 8, textTransform: "uppercase" }}>
           <svg viewBox="0 0 32 32" width="56" height="56">
             {markPaths.map((d) => (

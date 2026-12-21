@@ -206,6 +206,10 @@ node tests/e2e/ops.cjs
 node tests/e2e/attendance.cjs
 ```
 
+```bash
+node tests/e2e/landing.cjs
+```
+
 The engagement test also needs Supabase Storage (start without excluding `storage-api`) and the site started with `SUPABASE_SECRET_KEY`, `CRON_SECRET=local-test-cron` and the two Discord webhook variables pointing at a local listener:
 
 ```bash
@@ -221,6 +225,20 @@ Three things in `src/content/site.ts` make the biggest difference once filled in
 - **`heroImage`**: put a darkened Bellum screenshot at `public/media/hero.jpg` and set `heroImage: "/media/hero.jpg"`.
 - **`media`**: extra screenshots or YouTube clips, shown after the footage members submit and leaders approve. The landing-page Media section stays hidden until there is some.
 - **`testimonials`**: short quotes from current members, with their permission. The section stays hidden while the list is empty.
+
+## Wallpapers and op covers
+
+The artwork in `public/wallpapers/` (listed in `src/content/wallpapers.json`) is used for the landing-page hero, the share image shown when the site is linked, and op covers. Every new op or training gets a random wallpaper as its cover; it shows on the op cards, the op page banner, the dashboard and the Discord announcement. Leaders can shuffle it or pick another on the op's edit page.
+
+To add more images (any size; they're converted to WebP at 1920 px and 800 px):
+
+```bash
+node scripts/add-wallpapers.mjs path/to/folder-or-images
+```
+
+Edit the `alt` descriptions in `src/content/wallpapers.json` afterwards. To change the hero and share image, set `"hero": true` on one entry, then run `node scripts/add-wallpapers.mjs --share`.
+
+The landing page is a row of panels on desktop (`src/app/page.tsx`): visitors move sideways with the wheel, arrow keys, a trackpad swipe or the section bar, and each panel's wallpaper opens like a set of shutters. Pick a panel's backdrop with `art("<file name>", …)` there. Phones, and browsers without JavaScript, get the usual long page; reduced-motion settings skip the animation.
 
 ## Discord notifications
 
