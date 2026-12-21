@@ -31,9 +31,17 @@ export function SectionNav({ items, label = "Sections" }: { items: SectionLink[]
     return () => observer.disconnect();
   }, [ids]);
 
-  // Keep the current item in view in the phone strip.
+  // Keep the current item in view in the phone strip. Scroll only the strip,
+  // sideways: scrollIntoView would also move the page, fighting the reader's
+  // own scroll and pulling them back up.
   useEffect(() => {
-    document.querySelector(`[data-section-link="${active}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const link = document.querySelector<HTMLElement>(`[data-section-link="${active}"]`);
+    const strip = link?.closest("ol");
+    if (!link || !strip || strip.scrollWidth <= strip.clientWidth) return;
+    const left = link.offsetLeft - strip.offsetLeft;
+    const right = left + link.offsetWidth;
+    if (left < strip.scrollLeft) strip.scrollTo({ left: left - 16 });
+    else if (right > strip.scrollLeft + strip.clientWidth) strip.scrollTo({ left: right - strip.clientWidth + 16 });
   }, [active]);
 
   return (
