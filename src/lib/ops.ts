@@ -119,9 +119,16 @@ export type OpDetail = {
   swaps: OpSwap[];
   /** The viewer's place on the reserve list (1 = next in), if on it. */
   reservePosition: number | null;
+  /** Leaders' messages to the op, newest first. */
+  messages: OpMessage[];
+  /** Leaders only: active members who haven't taken a slot or answered. */
+  silent: SilentMember[];
   /** When this was read, for deciding whether sign-up is open. */
   now: number;
 };
+
+export type OpMessage = { id: number; body: string; created_at: string; author: { callsign: string | null; discord_name: string } | null };
+export type SilentMember = { id: string; callsign: string | null; discord_name: string; rank_code: string | null; on_leave: boolean };
 
 export type OpSwap = { id: number; from_id: string; to_id: string; created_at: string };
 
@@ -147,7 +154,7 @@ export async function listOps(): Promise<{ ops: OpSummary[]; now: number }> {
 export async function getOp(id: number): Promise<OpDetail | null> {
   const supabase = await createClient();
   if (!supabase) return null;
-  const [op, slots, locks, responses, roster, swaps, position] = await Promise.all([
+  const [op, slots, locks, responses, roster, swaps, position, messages, silent] = await Promise.all([
     supabase
       .from("operations")
       .select(
@@ -166,6 +173,14 @@ export async function getOp(id: number): Promise<OpDetail | null> {
     supabase.from("public_roster").select("id, callsign, discord_name, rank_code, status"),
     supabase.from("op_swaps").select("id, from_id, to_id, created_at").eq("op_id", id).eq("status", "pending").order("created_at"),
     supabase.rpc("reserve_position", { p_op_id: id }),
+    supabase
+      .from("op_messages")
+      .select("id, body, created_at, author:profiles(callsign, discord_name)")
+      .eq("op_id", id)
+      .order("created_at", { ascending: false })
+      .limit(20)
+      .overrideTypes<OpMessage[], { merge: false }>(),
+    supabase.rpc("op_silent_members", { p_op_id: id }),
   ]);
   if (op.error || !op.data) return null;
   const lockBy = new Map(
@@ -177,6 +192,8 @@ export async function getOp(id: number): Promise<OpDetail | null> {
     responses: (responses.data ?? []) as OpDetail["responses"],
     swaps: (swaps.data ?? []) as OpSwap[],
     reservePosition: typeof position.data === "number" ? position.data : null,
+    messages: messages.data ?? [],
+    silent: (silent.data ?? []) as SilentMember[],
     now: Date.now(),
     people: new Map(((roster.data ?? []) as OpPerson[]).map((p) => [p.id, p])),
   };

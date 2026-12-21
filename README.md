@@ -78,6 +78,12 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - **Op sign-up extras.** The op page shows the five-part briefing (situation, mission, execution, sustainment, command and signal; leaders fill in whichever they need on the edit page, plus other notes) and, under Your sign-up, the kit list for your role (admins edit loadouts in Console → Catalogue). The **reserve list is a waitlist**: members see their place in line, and when someone leaves a slot of an upcoming op, the first reserve qualified for it is moved in and notified. **Swaps**: while sign-up is open, a slotted member can ask another slotted member to trade slots (both must hold each other's qualifications); the other accepts or declines from the op page.
 - **Your ops and This week** on `/me`: the ops you're slotted in or on reserve for, the ones you attended with your role, and a strip with ops this week, how many you're in, sign-ups closing within 48 hours and unread notices.
 - **Calendar feed**: each member has a private link on `/me` (`/calendar/<token>.ics`) to subscribe to in Google, Apple or Outlook calendars. It lists ops from the last 30 days on with your slot, and cancellations follow. "Make a new link" replaces it if it leaks.
+- **Leader tools.**
+  - *Inbox for leadership:* leaders and admins hear about new applications; admins about proposals waiting for sign-off (one notice per batch); a shop's staff about new requests (admins when the shop has no staff); and the leader who made an op when its attendance sheet is still open an hour after it ended (scheduled job).
+  - *On the op page (leaders):* **Not answered** lists active members with no slot or answer, flagging logged leave, with **Remind them** (an inbox nudge to those not on leave, at most every 6 hours). **Updates** lets leaders message everyone slotted or on reserve; the messages stay on the op page.
+  - *Planning:* the edit page flags members on leave in the slot pickers, shows the availability heatmap, and can **duplicate** an op as drafts for the next 1–12 weeks (details, briefing, cover and slots, not people). The attendance sheet marks members on leave so they can be excused.
+  - *Console → Readiness:* the promotion board (next rank, what's still missing, time in rank, ops in rank, with Propose/Promote) and qualification coverage (holders against standing slots that need each qualification, people slotted without it, courses scheduled).
+  - *Console → Log* (admins): the change history, filterable, including every rank change and op-slot qualification overrides.
 - **Nudges** (scheduled job): "op starts within the hour" pings mentioning the slotted members, a welcome back when leave ends, and a leadership report of recruits with no op after 14 days (pinging their mentor) and members with no op for 21 days.
 
 The site runs without Supabase too: public pages render with their built-in text, and sign-in shows "not configured".
@@ -234,6 +240,12 @@ Member tools (op notices, briefing, swaps, the reserve waitlist, calendar feed, 
 
 ```bash
 node tests/e2e/members.cjs
+```
+
+Leader tools (leadership notices, not answered and reminders, op messages, leave in planning, duplicating, readiness, the log):
+
+```bash
+node tests/e2e/leaders.cjs
 ```
 
 ## Editing site text

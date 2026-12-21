@@ -154,6 +154,36 @@ export async function updateOp(_s: ActionState, fd: FormData): Promise<ActionSta
   return finish("Saved.");
 }
 
+export async function messageOp(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const op = id(fd, "op_id");
+  const body = text(fd, "body");
+  if (!op) return { error: "Invalid request." };
+  if (body.length < 2 || body.length > 500) return { error: "Write 2 to 500 characters." };
+  const { error } = await (await db()).rpc("post_op_message", { p_op_id: op, p_body: body });
+  if (error) return { error: friendlyError(error) };
+  return finish("Sent to everyone slotted or on reserve.");
+}
+
+export async function nudgeOp(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const op = id(fd, "op_id");
+  if (!op) return { error: "Invalid request." };
+  const { data, error } = await (await db()).rpc("nudge_op", { p_op_id: op });
+  if (error) return { error: friendlyError(error) };
+  const n = Number(data ?? 0);
+  return finish(n ? `Reminder sent to ${n} member${n === 1 ? "" : "s"}.` : "Nobody to remind.");
+}
+
+export async function duplicateOp(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const op = id(fd, "op_id");
+  const weeks = id(fd, "weeks");
+  if (!op || weeks < 1 || weeks > 12) return { error: "Choose 1 to 12 weeks." };
+  const { data, error } = await (await db()).rpc("duplicate_operation", { p_op_id: op, p_weeks: weeks });
+  if (error) return { error: friendlyError(error) };
+  const ids = (data ?? []) as number[];
+  updateTag("ops");
+  redirect(ids.length ? `/ops/${ids[0]}/edit` : "/ops");
+}
+
 export async function setOpStatus(_s: ActionState, fd: FormData): Promise<ActionState> {
   const op = id(fd, "op_id");
   const status = text(fd, "status");

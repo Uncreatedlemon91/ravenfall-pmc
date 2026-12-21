@@ -2,7 +2,7 @@ import { AvailabilityHeatmap } from "@/components/week-grid";
 import { createClient } from "@/lib/supabase/server";
 
 /** Leaders: when members say they can play, to pick a good start time. */
-export async function AvailabilityPanel() {
+export async function AvailabilityPanel({ open = true }: { open?: boolean }) {
   const supabase = await createClient();
   if (!supabase) return null;
   const [{ data }, { count }] = await Promise.all([
@@ -12,7 +12,7 @@ export async function AvailabilityPanel() {
   const counts = Array.from({ length: 168 }, () => 0);
   for (const row of (data ?? []) as { hour: number; members: number }[]) counts[row.hour] = row.members;
   return (
-    <details className="card p-5" open>
+    <details className="card p-5" open={open}>
       <summary className="cursor-pointer font-display text-sm uppercase tracking-[0.18em] text-muted">
         When the platoon is free
       </summary>

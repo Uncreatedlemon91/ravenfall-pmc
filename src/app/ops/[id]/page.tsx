@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { answerSwap, claimSlot, leaveSlot, requestSwap, respond } from "@/app/ops/actions";
-import { ActionForm } from "@/components/action-form";
+import { answerSwap, claimSlot, leaveSlot, messageOp, nudgeOp, requestSwap, respond } from "@/app/ops/actions";
+import { ActionForm, inputClass } from "@/components/action-form";
 import { Countdown } from "@/components/countdown";
 import { BannerSkeleton, PageBanner } from "@/components/page-banner";
 import { Debrief } from "@/components/ops/debrief";
@@ -137,7 +137,7 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
   if (!Number.isInteger(id) || id <= 0) notFound();
   const detail = await getOp(id);
   if (!detail) notFound();
-  const { op, slots, responses, people, now, swaps, reservePosition } = detail;
+  const { op, slots, responses, people, now, swaps, reservePosition, messages, silent } = detail;
   const briefing = briefingFields.filter((f) => op[f.key]);
   const open = signupOpen(op, now);
   const started = new Date(op.starts_at).getTime() <= now;
@@ -208,6 +208,41 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
           slots={slots}
           people={people}
         />
+
+        {messages.length || (isLeader && op.status === "published") ? (
+          <section aria-labelledby="updates" className="space-y-5">
+            <SectionHeading id="updates" n={next()}>Updates</SectionHeading>
+            {isLeader && op.status === "published" ? (
+              <ActionForm action={messageOp} submitLabel="Send to the op" buttonClassName="btn-primary px-4 py-2 text-sm" className="max-w-3xl" toast>
+                <input type="hidden" name="op_id" value={op.id} />
+                <textarea
+                  name="body"
+                  rows={2}
+                  minLength={2}
+                  maxLength={500}
+                  required
+                  aria-label="Message to everyone in this op"
+                  placeholder="Server changed to EU-2; muster 15 minutes early…"
+                  className={inputClass}
+                />
+                <p className="text-xs text-muted">Goes to the inbox of everyone slotted or on reserve, and stays here.</p>
+              </ActionForm>
+            ) : null}
+            {messages.length ? (
+              <ul className="max-w-3xl space-y-2">
+                {messages.map((m) => (
+                  <li key={m.id} className="relative rounded-sm border border-border bg-surface/40 p-4 pl-5">
+                    <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" aria-hidden />
+                    <p className="whitespace-pre-line text-sm leading-relaxed">{m.body}</p>
+                    <p className="mt-1.5 text-xs text-muted">
+                      {m.author ? (m.author.callsign ?? m.author.discord_name) : "Leadership"} · <LocalTime iso={m.created_at} withZone={false} />
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ) : null}
 
         {briefing.length || op.notes ? (
           <section aria-labelledby="briefing" className="space-y-5">
@@ -287,6 +322,46 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
             })}
           </div>
         </section>
+
+        {isLeader && op.status === "published" && !started ? (
+          <section aria-labelledby="silent" className="space-y-5">
+            <SectionHeading
+              id="silent"
+              n={next()}
+              aside={
+                open && silent.some((m) => !m.on_leave) ? (
+                  <ActionForm action={nudgeOp} submitLabel="Remind them" buttonClassName="btn-ghost px-4 py-2 text-sm" className="!space-y-0" toast>
+                    <input type="hidden" name="op_id" value={op.id} />
+                  </ActionForm>
+                ) : null
+              }
+            >
+              Not answered <span className="text-muted">({silent.length})</span>
+            </SectionHeading>
+            {silent.length ? (
+              <>
+                <ul className="flex flex-wrap gap-2" aria-label="Members who haven't answered">
+                  {silent.map((m) => (
+                    <li key={m.id}>
+                      <Link
+                        href={`/members/${m.id}`}
+                        className={`inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-sm hover:border-accent/60 ${m.on_leave ? "border-border text-muted" : "border-border"}`}
+                      >
+                        <span className="font-mono text-xs text-muted">{m.rank_code}</span> {m.callsign ?? m.discord_name}
+                        {m.on_leave ? <span className="label-mono text-warn">Leave</span> : null}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs text-muted">
+                  Leaders only. &ldquo;Remind them&rdquo; sends an inbox notice to everyone here not on leave, at most every 6 hours.
+                </p>
+              </>
+            ) : (
+              <p className="text-sm text-muted">Everyone has answered.</p>
+            )}
+          </section>
+        ) : null}
 
         {responses.length > 0 ? (
           <section aria-labelledby="responses" className="space-y-5">
