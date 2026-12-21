@@ -51,11 +51,13 @@ export type OpSummary = {
   game_mode: string | null;
   status: OpStatus;
   signup_cutoff: string | null;
+  kind: "operation" | "training";
   slots: { id: number; member_id: string | null; unit_label: string; role: { code: string } }[];
 };
 
 export type Op = Omit<OpSummary, "slots"> & {
   notes: string | null;
+  qualification_id: number | null;
   created_by: string | null;
 };
 
@@ -88,7 +90,7 @@ export async function listOps(): Promise<{ ops: OpSummary[]; now: number }> {
   if (!supabase) return { ops: [], now: Date.now() };
   const { data, error } = await supabase
     .from("operations")
-    .select("id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, slots:op_slots(id, member_id, unit_label, role:roles(code))")
+    .select("id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, kind, slots:op_slots(id, member_id, unit_label, role:roles(code))")
     .order("starts_at")
     .overrideTypes<OpSummary[], { merge: false }>();
   if (error) {
@@ -105,7 +107,7 @@ export async function getOp(id: number): Promise<OpDetail | null> {
   const [op, slots, locks, responses, roster] = await Promise.all([
     supabase
       .from("operations")
-      .select("id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, notes, created_by")
+      .select("id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, kind, qualification_id, notes, created_by")
       .eq("id", id)
       .maybeSingle<Op>(),
     supabase

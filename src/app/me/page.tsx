@@ -4,11 +4,17 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { signOut } from "@/app/auth/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
+import { ActivityFeed } from "@/components/activity-feed";
 import { MemberDashboard } from "@/components/member-dashboard";
 import { MemberRecordView, Panel } from "@/components/member-record";
+import { Onboarding } from "@/components/onboarding";
+import { AvailabilityEditor } from "@/components/week-grid";
+import { getMemberActivity } from "@/lib/activity";
 import { getCurrentProfile, hasTier, type CurrentProfile } from "@/lib/auth";
 import { getCatalogue, getMemberRecord } from "@/lib/records";
 import { getOrbat, slotIndex } from "@/lib/roster";
+import { squadOf } from "@/lib/squads";
+import { createClient } from "@/lib/supabase/server";
 import { addLeave, deleteLeave, updateProfile } from "./actions";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -32,15 +38,43 @@ async function Profile() {
   if (!profile) redirect("/login?next=/me");
   if (profile.tier === "guest") return <GuestView profile={profile} />;
 
-  const [record, catalogue, orbat] = await Promise.all([getMemberRecord(profile.id), getCatalogue(), getOrbat()]);
+  const supabase = await createClient();
+  const [record, catalogue, orbat, activity, availability] = await Promise.all([
+    getMemberRecord(profile.id),
+    getCatalogue(),
+    getOrbat(),
+    getMemberActivity(12),
+    supabase?.from("availability").select("hours").eq("member_id", profile.id).maybeSingle<{ hours: number[] }>(),
+  ]);
   if (!record) return <GuestView profile={profile} />;
   const slot = orbat ? slotIndex(orbat).byMember.get(record.id) : undefined;
+  const squad = orbat ? squadOf(orbat, record.id) : undefined;
   const today = new Date().toISOString().slice(0, 10);
   const zones = ["UTC", ...Intl.supportedValuesOf("timeZone")];
 
   return (
     <div className="space-y-8">
+      <Onboarding record={record} viewer={profile} />
       <MemberDashboard record={record} viewer={profile} ranks={catalogue.ranks} />
+
+      <nav aria-label="Shortcuts" className="flex flex-wrap gap-2">
+        {squad ? <Link href={`/squads/${squad.id}`} className="btn-ghost px-4 py-2">My squad: {squad.callsign ?? squad.name}</Link> : null}
+        <Link href="/career" className="btn-ghost px-4 py-2">Career path</Link>
+        <Link href="/handbook" className="btn-ghost px-4 py-2">Handbook</Link>
+        <Link href="/media" className="btn-ghost px-4 py-2">Media</Link>
+      </nav>
+
+      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <div id="availability" className="scroll-mt-24">
+          <Panel title="When can you play?" subtitle="Your usual week. Leaders see the platoon total when picking op times.">
+            <AvailabilityEditor initial={availability?.data?.hours ?? []} />
+          </Panel>
+        </div>
+        <Panel title="Unit activity">
+          <ActivityFeed items={activity} links />
+        </Panel>
+      </div>
+
       <MemberRecordView
         record={record}
         viewer={profile}
@@ -49,6 +83,7 @@ async function Profile() {
       />
 
       <div className="grid gap-8 lg:grid-cols-2">
+        <div id="edit-profile" className="scroll-mt-24">
         <Panel title="Edit profile">
           <ActionForm action={updateProfile} submitLabel="Save profile" buttonClassName="btn-primary px-4 py-2">
             <label className="block space-y-1 text-sm">
@@ -70,6 +105,7 @@ async function Profile() {
             </label>
           </ActionForm>
         </Panel>
+        </div>
 
         <Panel title="Leave of absence" subtitle="Dates and reason are visible to you and leadership only.">
           <ul className="mb-5 space-y-2 text-sm">

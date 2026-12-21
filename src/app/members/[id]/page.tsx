@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
+import { MemberExtras } from "@/components/member-extras";
 import { MemberRecordView } from "@/components/member-record";
 import type { CurrentProfile } from "@/lib/auth";
 import { getCatalogue, getMemberRecord } from "@/lib/records";
@@ -35,11 +36,14 @@ async function Record({ params, viewer }: { params: PageProps<"/members/[id]">["
   if (!record) notFound();
   const slot = orbat ? slotIndex(orbat).byMember.get(record.id) : undefined;
   return (
-    <MemberRecordView
-      record={record}
-      viewer={viewer}
-      catalogue={catalogue}
-      slotLabel={slot ? `${slot.label} · ${slot.slot.roleCode}` : null}
-    />
+    <div className="space-y-8">
+      <MemberRecordView
+        record={record}
+        viewer={viewer}
+        catalogue={catalogue}
+        slotLabel={slot ? `${slot.label} · ${slot.slot.roleCode}` : null}
+      />
+      <MemberExtras memberId={record.id} viewer={viewer} />
+    </div>
   );
 }

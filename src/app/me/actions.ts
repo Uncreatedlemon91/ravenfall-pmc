@@ -63,3 +63,35 @@ export async function deleteLeave(_s: ActionState, fd: FormData): Promise<Action
   refresh();
   return { done: "Removed." };
 }
+
+export async function saveAvailability(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const session = await me();
+  if (!session) return { error: "Please sign in again." };
+  let hours: unknown;
+  try {
+    hours = JSON.parse(String(fd.get("hours") ?? "[]"));
+  } catch {
+    return { error: "Invalid request." };
+  }
+  if (!Array.isArray(hours) || hours.length > 168 || !hours.every((h) => Number.isInteger(h) && h >= 0 && h <= 167)) {
+    return { error: "Invalid request." };
+  }
+  const { error } = await session.supabase
+    .from("availability")
+    .upsert({ member_id: session.id, hours: [...new Set(hours as number[])], updated_at: new Date().toISOString() });
+  if (error) return { error: friendlyError(error) };
+  refresh();
+  return { done: "Availability saved." };
+}
+
+export async function markArticleRead(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const session = await me();
+  const article = Number(fd.get("article_id"));
+  if (!session || !article) return { error: "Invalid request." };
+  const { error } = await session.supabase
+    .from("article_reads")
+    .upsert({ member_id: session.id, article_id: article }, { onConflict: "member_id,article_id", ignoreDuplicates: true });
+  if (error) return { error: friendlyError(error) };
+  refresh();
+  return { done: "Marked as read." };
+}

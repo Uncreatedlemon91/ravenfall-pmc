@@ -6,6 +6,7 @@ import { RequireTier } from "@/app/admin/guard";
 import { claimSlot, leaveSlot, respond } from "@/app/ops/actions";
 import { ActionForm } from "@/components/action-form";
 import { Countdown } from "@/components/countdown";
+import { Debrief } from "@/components/ops/debrief";
 import { LocalTime } from "@/components/local-time";
 import { OpStatusBadge } from "@/components/ops/op-status";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
@@ -47,7 +48,7 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
     <div className="space-y-10">
       <header className="flex flex-wrap items-start justify-between gap-6">
         <div>
-          <p className="eyebrow">Operation</p>
+          <p className="eyebrow">{op.kind === "training" ? "Training" : "Operation"}</p>
           <h1 className="display mt-3 text-4xl sm:text-5xl">{op.name}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <OpStatusBadge status={op.status} closed={!open} />
@@ -119,6 +120,8 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
       </section>
 
       <Responses responses={responses} people={people} />
+
+      {op.status === "completed" ? <Debrief op={op} viewer={viewer} people={people} now={now} /> : null}
     </div>
   );
 }

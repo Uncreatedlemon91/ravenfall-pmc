@@ -2,13 +2,15 @@
 
 import { NavLink } from "@/components/nav-link";
 
-export type ConsoleCounts = Partial<Record<"applications" | "approvals" | "attendance", number>>;
+export type ConsoleCounts = Partial<Record<"applications" | "approvals" | "attendance" | "media", number>>;
 
 const nav = [
   { href: "/admin/applications", label: "Applications", count: "applications" },
   { href: "/admin/orbat", label: "ORBAT" },
   { href: "/admin/approvals", label: "Approvals", count: "approvals" },
   { href: "/admin/attendance", label: "Attendance", count: "attendance" },
+  { href: "/admin/media", label: "Media", count: "media" },
+  { href: "/admin/handbook", label: "Handbook" },
   { href: "/admin/catalogue", label: "Catalogue" },
 ] as const;
 

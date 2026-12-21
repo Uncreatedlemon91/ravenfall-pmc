@@ -258,3 +258,28 @@ async function pingPlacement(supabase: Db, slotId: number, memberId: string) {
     [person.discord_id],
   );
 }
+
+export async function createTraining(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const name = text(fd, "name");
+  const starts = new Date(text(fd, "starts_at"));
+  const duration = Number(fd.get("duration_min"));
+  const capacity = Number(fd.get("capacity"));
+  const cutoff = Number(fd.get("cutoff_min"));
+  const qual = id(fd, "qualification_id");
+  if (name.length < 3 || name.length > 80) return { error: "Name must be 3–80 characters." };
+  if (Number.isNaN(starts.getTime())) return { error: "Choose a start date and time." };
+  if (!Number.isInteger(duration) || duration < 15 || duration > 720) return { error: "Duration: 15–720 minutes." };
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 40) return { error: "Trainees: 1–40." };
+  if (!Number.isInteger(cutoff) || cutoff < 0 || cutoff > 2880) return { error: "Sign-up cut-off: 0–2880 minutes before start." };
+  const { data, error } = await (await db()).rpc("create_training", {
+    p_name: name,
+    p_starts_at: starts.toISOString(),
+    p_duration_min: duration,
+    p_qualification_id: qual || null,
+    p_capacity: capacity,
+    p_cutoff_min: cutoff,
+  });
+  if (error) return { error: friendlyError(error) };
+  updateTag("ops");
+  redirect(`/ops/${data}/edit`);
+}

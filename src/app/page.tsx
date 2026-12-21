@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { About } from "@/components/landing/about";
+import { RecentActivity } from "@/components/landing/activity";
 import { Hero } from "@/components/landing/hero";
 import { Media } from "@/components/landing/media";
 import { NextOps } from "@/components/landing/next-ops";
@@ -19,7 +20,12 @@ export default function Home() {
       <NextOps />
       <Structure />
       <Testimonials />
-      <Media />
+      <Suspense fallback={null}>
+        <RecentActivity />
+      </Suspense>
+      <Suspense fallback={null}>
+        <Media />
+      </Suspense>
       <RequirementsFaq />
       <ApplyCta />
     </>

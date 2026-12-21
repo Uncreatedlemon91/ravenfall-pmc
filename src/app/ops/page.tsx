@@ -43,7 +43,10 @@ async function Ops() {
           </p>
         </div>
         {isLeader ? (
-          <Link href="/ops/new" className="btn-primary px-5 py-2.5">New operation</Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/ops/new/training" className="btn-ghost px-5 py-2.5">New training</Link>
+            <Link href="/ops/new" className="btn-primary px-5 py-2.5">New operation</Link>
+          </div>
         ) : null}
       </div>
       <div className="mt-10">{hasTier(viewer, "member") ? <MemberOps viewer={viewer!} /> : <PublicOps signedIn={!!viewer} />}</div>
@@ -138,6 +141,9 @@ function OpRow({ op, viewerId, now }: { op: OpSummary; viewerId: string; now: nu
         <div className="w-full sm:w-auto sm:min-w-56 sm:flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <p className="display text-xl">{op.name}</p>
+            {op.kind === "training" ? (
+              <span className="rounded-sm border border-ok/50 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-ok">Training</span>
+            ) : null}
             <OpStatusBadge status={op.status} closed={!signupOpen(op, now)} />
           </div>
           <p className="mt-1 flex flex-wrap gap-x-3 font-mono text-sm">

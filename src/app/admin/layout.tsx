@@ -27,18 +27,20 @@ async function CountedNav() {
   if (!supabase || !hasTier(profile, "leader")) return <ConsoleNav />;
 
   const head = { count: "exact" as const, head: true };
-  const [apps, quals, awards, promotions, attendance] = await Promise.all([
+  const [apps, quals, awards, promotions, attendance, media] = await Promise.all([
     supabase.from("applications").select("id", head).eq("status", "pending"),
     supabase.from("member_quals").select("id", head).eq("status", "proposed"),
     supabase.from("member_awards").select("id", head).eq("status", "proposed"),
     supabase.from("promotions").select("id", head).eq("status", "proposed"),
     supabase.from("operations").select("id", head).eq("status", "published").lte("starts_at", new Date().toISOString()),
+    supabase.from("media").select("id", head).eq("status", "proposed"),
   ]);
   const counts: ConsoleCounts = {
     applications: apps.count ?? 0,
     // Only admins can approve, so leaders aren't nagged about proposals they can't act on.
     approvals: hasTier(profile, "admin") ? (quals.count ?? 0) + (awards.count ?? 0) + (promotions.count ?? 0) : 0,
     attendance: attendance.count ?? 0,
+    media: media.count ?? 0,
   };
   return <ConsoleNav counts={counts} />;
 }

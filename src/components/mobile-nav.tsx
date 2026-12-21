@@ -30,7 +30,13 @@ export function MobileNav({ account = { signedIn: false, isMember: false, isLead
   const accountLinks = account.signedIn
     ? [
         { href: "/me", label: "Dashboard" },
-        ...(account.isMember ? [{ href: "/members", label: "Members" }] : []),
+        ...(account.isMember
+          ? [
+              { href: "/members", label: "Members" },
+              { href: "/squads", label: "Squads" },
+              { href: "/handbook", label: "Handbook" },
+            ]
+          : []),
         ...(account.isLeader ? [{ href: "/admin", label: "Console" }] : []),
       ]
     : [{ href: "/login", label: "Sign in" }];

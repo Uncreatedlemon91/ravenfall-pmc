@@ -72,8 +72,11 @@ const { APP, sql, check, shot, launch, ensureUser } = require('./helpers.cjs');
   check(await r.getByText('Welcome to Ravenfall, Recruit').isVisible(), 'applicant sees welcome');
   check(!(await r.getByText('Good comms in the interview').count()), 'applicant cannot see leadership comment');
   await r.goto(APP + '/me', { waitUntil: 'load' });
-  await r.locator('main').getByText('RCT Corvus').waitFor();
-  check(await r.locator('main').getByText('RCT Corvus').isVisible(), 'profile shows RCT rank and callsign from IGN');
+  // The name shows in the record and again in the activity feed ("joined").
+  await r.locator('main').getByText('RCT Corvus').first().waitFor();
+  check(await r.locator('main').getByText('RCT Corvus').first().isVisible(), 'profile shows RCT rank and callsign from IGN');
+  check(await r.getByRole('heading', { name: 'Welcome to Ravenfall, Corvus.' }).isVisible(), 'new recruit sees the welcome card');
+  check(await r.getByText('Claim a slot in your first op').isVisible(), 'new recruit sees the onboarding checklist');
   check(!(await r.getByRole('link', { name: 'Console' }).count()), 'recruit has no console link');
   check(!(await r.locator('header').getByRole('link', { name: 'Apply' }).count()), 'member does not see Apply in header');
   await r.goto(APP + '/admin/applications', { waitUntil: 'load' });
