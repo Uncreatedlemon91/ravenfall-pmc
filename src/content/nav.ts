@@ -1,8 +1,8 @@
-/** Main navigation, shared by the desktop header and the mobile menu. */
+/**
+ * Main navigation, shared by the desktop header and the mobile menu. Kept to
+ * the essentials: members get HQ (requests, directory, handbook) beside it.
+ */
 export const mainNav = [
-  { href: "/#about", label: "About" },
   { href: "/ops", label: "Ops" },
   { href: "/orbat", label: "ORBAT" },
-  { href: "/media", label: "Media" },
-  { href: "/#faq", label: "FAQ" },
 ];

@@ -65,11 +65,12 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - **Career path** (`/career`): every rank, the qualifications it needs, what you hold, and where to earn the rest (next course, handbook quiz).
 - **Automatic awards**: Operations Ribbon at 10/25/50 ops, Perfect Month, and six months' and one year's service are proposed automatically for an admin to approve (Approvals tab). Edit names or thresholds in the `awards` table.
 - **Debrief on completed ops**: after-action report (leaders write it), comments, one commendation per member per op (within 14 days, attendees only), a 1–5 survey only leaders see, and footage.
-- **Media**: members submit screenshots (uploaded to the `media` storage bucket, 8 MB max) or YouTube links; leaders approve and feature them under Console → Media. Approved items appear on `/media` and the landing page.
+- **Media**: members submit screenshots (uploaded to the `media` storage bucket, 8 MB max) or YouTube links; leaders approve and feature them under Console → Media. Approved items appear on `/media`.
 - **Availability**: members paint their usual week on `/me`; leaders see a heatmap when creating ops and training (stored in UTC, shown in each viewer's time zone).
 - **Handbook** (`/handbook`): SOPs and guides with read tracking and optional quizzes; passing a quiz can propose a qualification. Admins edit articles and quizzes under Console → Handbook (a safe Markdown subset). Quiz answers never reach members' browsers.
 - **Squads** (`/squads`): roster, 30-day attendance, upcoming ops and commendations per squad.
-- **Activity feed**: promotions, qualifications, awards, new members and completed ops on `/me` and the landing page (commendations for members only).
+- **Activity feed**: promotions, qualifications, awards, new members and completed ops on `/me` (commendations for members only).
+- **HQ** (`/hq`): the unit's staff shops. **S1 Personnel** (slot change or transfer, reserve/return/separation, promotion review, record correction), **S3 Operations & Training** (training request, qualification check ride, operation idea) and **S6 Communications** (Discord access, website problem, suggestion). Members open a request and follow the thread; the shop's staff (assigned by an admin under HQ → Staff posts), leaders and admins work the queue: take it, reply or leave staff-only notes, send it to command, approve or close. Approving a transfer moves the member into the slot if they hold its qualifications; status changes need an admin; promotion reviews and check rides become proposals an admin signs off (or apply at once when an admin approves). New requests are posted to the leadership Discord channel, pinging the shop's staff. HQ also links the member directory, squads, handbook, media and career pages, which keeps the header to Ops, ORBAT, HQ and Console.
 - **Nudges** (scheduled job): "op starts within the hour" pings mentioning the slotted members, a welcome back when leave ends, and a leadership report of recruits with no op after 14 days (pinging their mentor) and members with no op for 21 days.
 
 The site runs without Supabase too: public pages render with their built-in text, and sign-in shows "not configured".
@@ -170,6 +171,8 @@ All permission rules are enforced in the database with Row-Level Security, so th
 | leader | SL / FTL | Assign slots in their own squad, create ops, take attendance, write notes, propose quals, awards and promotions |
 | admin | PL / PSG | Everything, including approving proposals and changing tier, rank and status |
 
+Staff posts sit beside tiers: a member on S1, S3 or S6 staff can read and work that shop's requests (not others), but approving still follows the rules above. Requests and their threads are visible only to the requester and the shop's staff; staff-only notes are hidden from the requester.
+
 Members never see the leadership notes written about them. Op slots are claimed through the `claim_op_slot` database function, which refuses a slot when the member lacks an approved qualification for it.
 
 ## Tests
@@ -210,6 +213,10 @@ node tests/e2e/attendance.cjs
 node tests/e2e/landing.cjs
 ```
 
+```bash
+node tests/e2e/hq.cjs
+```
+
 The engagement test also needs Supabase Storage (start without excluding `storage-api`) and the site started with `SUPABASE_SECRET_KEY`, `CRON_SECRET=local-test-cron` and the two Discord webhook variables pointing at a local listener:
 
 ```bash
@@ -238,7 +245,7 @@ node scripts/add-wallpapers.mjs path/to/folder-or-images
 
 Edit the `alt` descriptions in `src/content/wallpapers.json` afterwards. To change the hero and share image, set `"hero": true` on one entry, then run `node scripts/add-wallpapers.mjs --share`.
 
-The landing page is a row of panels on desktop (`src/app/page.tsx`): visitors move sideways with the wheel, arrow keys, a trackpad swipe or the section bar, and each panel's wallpaper opens like a set of shutters. Pick a panel's backdrop with `art("<file name>", …)` there. Phones, and browsers without JavaScript, get the usual long page; reduced-motion settings skip the animation.
+The landing page is four panels on desktop (the unit's intro, about, next operations, and requirements with the apply button) (`src/app/page.tsx`): visitors move sideways with the wheel, arrow keys, a trackpad swipe or the section bar, and each panel's wallpaper opens like a set of shutters. Pick a panel's backdrop with `art("<file name>", …)` there. Phones, and browsers without JavaScript, get the usual long page; reduced-motion settings skip the animation.
 
 ## Discord notifications
 

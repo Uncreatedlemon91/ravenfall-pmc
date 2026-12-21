@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { EnlistmentSteps } from "@/components/enlistment-steps";
 import { faq, requirements } from "@/content/site";
 import { Section } from "./section";
 
@@ -38,7 +37,7 @@ export function RequirementsFaq() {
 
 export function ApplyCta() {
   return (
-    <section className="relative isolate overflow-hidden border-t border-border py-24">
+    <section className="relative isolate overflow-hidden py-16">
       <div
         aria-hidden
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_80%_at_50%_100%,rgba(240,122,26,0.22),transparent_70%)]"
@@ -47,17 +46,11 @@ export function ApplyCta() {
         <p className="eyebrow">Contract open</p>
         <h2 className="display mt-3 text-4xl sm:text-5xl">Ready to deploy?</h2>
         <p className="mx-auto mt-4 max-w-xl text-muted">
-          Sign in with Discord, tell us about yourself, and leadership will review your application.
+          Sign in with Discord and tell us about yourself. It takes about five minutes; leadership reviews every application.
         </p>
         <Link href="/apply" className="btn-primary mt-8 px-8 py-3 text-base">
           Apply to Ravenfall
         </Link>
-        <div className="mt-16">
-          <p className="label-mono text-muted">What happens next</p>
-          <div className="mt-6">
-            <EnlistmentSteps />
-          </div>
-        </div>
       </div>
     </section>
   );

@@ -35,7 +35,7 @@ const flick = async (p, dy = 400) => {
   await wait(p);
 
   const labels = await p.locator('nav[aria-label="Landing page sections"] ol li').allTextContents();
-  check(labels.length >= 5, `desktop shows a section bar (${labels.length} panels)`);
+  check(labels.length === 4, `desktop shows a section bar (${labels.length} panels)`);
   check((await state(p)).panel === 0, 'starts on the first panel');
   check(await p.locator('footer').last().evaluate((f) => f.getBoundingClientRect().top >= innerHeight), 'footer is below the panels');
 

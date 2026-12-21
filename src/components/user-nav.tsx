@@ -33,14 +33,9 @@ export async function UserNav() {
   return (
     <>
       {isMember ? (
-        <>
-          <NavLink href="/handbook" className={`hidden xl:inline ${navLink}`}>
-            Handbook
-          </NavLink>
-          <NavLink href="/members" className={`hidden lg:inline ${navLink}`}>
-            Members
-          </NavLink>
-        </>
+        <NavLink href="/hq" className={`hidden md:inline ${navLink}`}>
+          HQ
+        </NavLink>
       ) : null}
       {isLeader ? (
         <NavLink href="/admin" className={`hidden md:inline ${navLink}`}>
