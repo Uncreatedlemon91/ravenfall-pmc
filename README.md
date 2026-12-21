@@ -206,6 +206,10 @@ node tests/e2e/ops.cjs
 node tests/e2e/attendance.cjs
 ```
 
+```bash
+node tests/e2e/landing.cjs
+```
+
 The engagement test also needs Supabase Storage (start without excluding `storage-api`) and the site started with `SUPABASE_SECRET_KEY`, `CRON_SECRET=local-test-cron` and the two Discord webhook variables pointing at a local listener:
 
 ```bash
@@ -233,6 +237,8 @@ node scripts/add-wallpapers.mjs path/to/folder-or-images
 ```
 
 Edit the `alt` descriptions in `src/content/wallpapers.json` afterwards. To change the hero and share image, set `"hero": true` on one entry, then run `node scripts/add-wallpapers.mjs --share`.
+
+The landing page is a row of panels on desktop (`src/app/page.tsx`): visitors move sideways with the wheel, arrow keys, a trackpad swipe or the section bar, and each panel's wallpaper opens like a set of shutters. Pick a panel's backdrop with `art("<file name>", …)` there. Phones, and browsers without JavaScript, get the usual long page; reduced-motion settings skip the animation.
 
 ## Discord notifications
 

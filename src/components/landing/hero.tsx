@@ -9,7 +9,7 @@ import { heroWallpaper } from "@/lib/wallpapers";
 
 export function Hero() {
   return (
-    <section className="relative isolate overflow-hidden">
+    <section className="relative isolate flex flex-col overflow-hidden">
       {site.heroImage ? (
         // eslint-disable-next-line @next/next/no-img-element -- decorative full-bleed background
         <img src={site.heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-35" />
@@ -31,7 +31,7 @@ export function Hero() {
       />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-bg" />
 
-      <div className="mx-auto flex min-h-[78vh] max-w-6xl flex-col justify-center px-5 py-20 sm:py-24">
+      <div className="mx-auto flex min-h-[78vh] w-full flex-1 max-w-6xl flex-col justify-center px-5 py-20 sm:py-24">
         <p className="eyebrow animate-fade-up">{hero.eyebrow}</p>
         <h1 className="mt-6 animate-fade-up [animation-delay:60ms]">
           <Wordmark size="lg" />

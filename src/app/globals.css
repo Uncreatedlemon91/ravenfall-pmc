@@ -75,3 +75,120 @@
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Landing page shutters ----------
+   Panels sit side by side on desktop; on phones they stack like any page.
+   Each backdrop is cut into vertical slats that open one after another
+   when its panel comes into view. */
+.shutter-slat {
+  position: absolute;
+  inset-block: 0;
+  overflow: hidden;
+  transform-origin: left center;
+}
+.shutter-slat > span {
+  position: absolute;
+  inset-block: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.55;
+}
+
+@media (min-width: 1024px) {
+  .shutters {
+    display: flex;
+    height: calc(100dvh - var(--shutters-top, 4rem));
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .shutters::-webkit-scrollbar {
+    display: none;
+  }
+  .shutters > [data-panel] {
+    flex: 0 0 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    overflow: hidden;
+  }
+  .panel-scroll {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-y: auto;
+  }
+  /* Short panels are centred; tall ones scroll from the top. */
+  .panel-inner {
+    margin-block: auto;
+    width: 100%;
+    padding-bottom: 3.5rem; /* room for the section bar */
+  }
+  .panel-fill .panel-inner {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-block: 0;
+    padding-bottom: 0;
+  }
+  .panel-fill .panel-inner > * {
+    flex: 1;
+  }
+  .shutters .panel-inner > section {
+    border-top: 0;
+  }
+
+  .shutters-nav {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 3rem;
+    border-top: 1px solid var(--color-border);
+    background: color-mix(in oklab, var(--color-bg) 82%, transparent);
+    backdrop-filter: blur(8px);
+  }
+  .shutters-arrow {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--color-border);
+    border-radius: 2px;
+    color: var(--color-text);
+    transition: border-color 150ms, opacity 150ms;
+  }
+  .shutters-arrow:hover:not(:disabled) {
+    border-color: var(--color-accent);
+  }
+  .shutters-arrow:disabled {
+    opacity: 0.3;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .shutters[data-ready] .shutter-slat {
+    transform: scaleX(0);
+    transition: transform 520ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 55ms);
+  }
+  .shutters[data-ready] [data-active] .shutter-slat {
+    transform: scaleX(1);
+  }
+  .shutters[data-ready] .panel-inner {
+    opacity: 0;
+    transform: translateX(3rem);
+    transition:
+      opacity 450ms ease 200ms,
+      transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms;
+  }
+  .shutters[data-ready] [data-active] .panel-inner {
+    opacity: 1;
+    transform: none;
+  }
+}
