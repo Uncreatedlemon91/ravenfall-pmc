@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Ravenfall design tokens (DESIGN.md §3): dark graphite base, one orange accent. */
+/* Ravenfall design tokens: dark graphite base, one orange accent. */
 @theme {
   --color-bg: #1b1c1f;
   --color-surface: #24262a;
@@ -199,4 +199,72 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* ---------- Header ----------
+   Links carry a mono number like the landing page's section bar. On hover a
+   slat wipes in behind them; the current page gets an accent bar at the
+   header's bottom edge. */
+.nav-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 4rem;
+  padding-inline: 0.875rem;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  transition: color 150ms;
+}
+.nav-item::before {
+  content: "";
+  position: absolute;
+  inset: 0.875rem 0;
+  z-index: -1;
+  border-radius: 2px;
+  background: var(--color-surface-2);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 260ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.nav-item::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.875rem;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transition: transform 260ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.nav-item:hover,
+.nav-item[aria-current="page"],
+.nav-item[aria-expanded="true"],
+.nav-item[data-current] {
+  color: var(--color-text);
+}
+.nav-item:hover::before,
+.nav-item[aria-expanded="true"]::before {
+  transform: scaleX(1);
+}
+.nav-item[aria-current="page"]::after,
+.nav-item[data-current]::after {
+  transform: scaleX(1);
+}
+.nav-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  transition: color 150ms;
+}
+.nav-item:hover .nav-num,
+.nav-item[aria-current="page"] .nav-num,
+.nav-item[aria-expanded="true"] .nav-num,
+.nav-item[data-current] .nav-num {
+  color: var(--color-accent);
 }

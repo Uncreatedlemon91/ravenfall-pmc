@@ -45,13 +45,13 @@ export function MobileNav({ account = { signedIn: false, isMember: false, isLead
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? "Close menu" : "Open menu"}
-        className="-mr-2 flex h-11 w-11 items-center justify-center rounded-sm text-text hover:bg-surface-2"
+        className="flex h-10 w-10 items-center justify-center rounded-sm border border-border/80 text-text transition-colors hover:border-accent/60 aria-expanded:border-accent"
       >
-        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
+        <svg width="18" height="18" viewBox="0 0 22 22" aria-hidden>
           {open ? (
             <path d="M5 5l12 12M17 5L5 17" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
           ) : (
-            <path d="M3 6h16M3 11h16M3 16h10" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
+            <path d="M5 3v16M11 3v16M17 3v10" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
           )}
         </svg>
       </button>

@@ -4,25 +4,37 @@ import { wallpaperNamed } from "@/lib/wallpapers";
 import { HqMenu } from "./hq-menu";
 import { NavLink } from "./nav-link";
 
-const link = "relative py-1 font-display text-sm font-medium uppercase tracking-[0.18em] transition-colors";
-const active = "text-text after:absolute after:inset-x-0 after:-bottom-[21px] after:h-0.5 after:bg-accent";
+const num = (n: number) => String(n).padStart(2, "0");
+
+/** A numbered header link, styled by .nav-item in globals.css. */
+function HeaderLink({ href, n, label }: { href: string; n: number; label: string }) {
+  return (
+    <NavLink href={href} className="nav-item" activeClassName="" inactiveClassName="">
+      <span className="nav-num" aria-hidden>{num(n)}</span>
+      {label}
+    </NavLink>
+  );
+}
 
 /** Visitors' links: Ops and ORBAT. Also the fallback while the session loads. */
 export function PublicNav() {
   return (
     <>
-      {mainNav.map((l) => (
-        <NavLink key={l.href} href={l.href} className={link} activeClassName={active}>
-          {l.label}
-        </NavLink>
+      {mainNav.map((l, i) => (
+        <HeaderLink key={l.href} href={l.href} n={i + 1} label={l.label} />
       ))}
     </>
   );
 }
 
-/** Members get the HQ menu (Ops, ORBAT, staff shops and unit pages) in their place. */
+/** Members get the HQ menu (Ops, ORBAT, shops, unit pages); leaders also get the console. */
 export async function MainNav() {
   const profile = await getCurrentProfile();
   if (!hasTier(profile, "member")) return <PublicNav />;
-  return <HqMenu wallpaper={wallpaperNamed("weapons")} />;
+  return (
+    <>
+      <HqMenu wallpaper={wallpaperNamed("weapons")} />
+      {hasTier(profile, "leader") ? <HeaderLink href="/admin" n={2} label="Console" /> : null}
+    </>
+  );
 }

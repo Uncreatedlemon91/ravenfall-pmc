@@ -36,6 +36,7 @@ const seen = async (locator) => (await locator.first().waitFor({ timeout: 10000 
   await anon.goto(APP + '/ops', { waitUntil: 'load' });
   await anon.locator('header').getByRole('link', { name: 'Sign in' }).waitFor();
   const anonNav = await anon.locator('header nav[aria-label="Main"] a').allTextContents();
+  for (let i = 0; i < anonNav.length; i++) anonNav[i] = anonNav[i].replace(/^\d+/, '');
   check(anonNav.join(',') === 'Ops,ORBAT', `visitors' menu is just Ops and ORBAT (${anonNav.join(', ')})`);
 
   // Member opens a transfer request
@@ -71,6 +72,8 @@ const seen = async (locator) => (await locator.first().waitFor({ timeout: 10000 
   // Admin puts the clerk on S1's staff
   const a = await page('pl@test.local');
   await a.goto(APP + '/hq/staff', { waitUntil: 'load' });
+  check(await seen(a.locator('header nav[aria-label="Main"]').getByRole('link', { name: 'Console' })), 'leaders get Console beside HQ');
+  await shot(a, 'header-leader');
   const s1 = a.locator('section', { has: a.getByRole('heading', { name: /S1\s+Personnel/ }) });
   await s1.locator('select[name="member_id"]').selectOption(ids.Quill);
   await s1.locator('input[name="title"]').fill('S1 Clerk');
