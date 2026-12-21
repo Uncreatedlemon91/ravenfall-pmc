@@ -1,7 +1,30 @@
 import "server-only";
 
+const LIMIT = 1900; // Discord rejects messages over 2000 characters.
+
+/** Splits a long message on line breaks so each part fits in one post. */
+function chunks(content: string): string[] {
+  const parts: string[] = [];
+  let current = "";
+  for (const line of content.split("\n")) {
+    const piece = line.length > LIMIT ? `${line.slice(0, LIMIT - 1)}…` : line;
+    if (current && current.length + 1 + piece.length > LIMIT) {
+      parts.push(current);
+      current = piece;
+    } else {
+      current = current ? `${current}\n${piece}` : piece;
+    }
+  }
+  if (current) parts.push(current);
+  return parts;
+}
+
 async function post(url: string | undefined, content: string, mentionUsers: string[] = []) {
   if (!url) return;
+  for (const part of chunks(content)) await send(url, part, mentionUsers);
+}
+
+async function send(url: string, content: string, mentionUsers: string[]) {
   try {
     const res = await fetch(url, {
       method: "POST",
@@ -20,8 +43,8 @@ async function post(url: string | undefined, content: string, mentionUsers: stri
  * (DISCORD_APPLICATIONS_WEBHOOK_URL, server-side only). Failures are logged,
  * never shown to the visitor.
  */
-export async function notifyLeadership(message: string) {
-  await post(process.env.DISCORD_APPLICATIONS_WEBHOOK_URL, message);
+export async function notifyLeadership(message: string, mention: string[] = []) {
+  await post(process.env.DISCORD_APPLICATIONS_WEBHOOK_URL, message, mention);
 }
 
 /**

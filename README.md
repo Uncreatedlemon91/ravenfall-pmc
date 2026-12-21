@@ -55,8 +55,22 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - `/me` is now a dashboard for members: next op and your slot, attendance streak, and what your next rank needs.
 - Signed-in applicants see a banner until they finish applying, and then where their application stands.
 - `/members`: search, and filters by squad, qualification and status. Console tabs show counts of work waiting.
-- Discord pings to the members' channel: op published, placed in a slot (mentions only that member) and a daily "sign-up closes soon" reminder (`/api/cron/op-reminders`, scheduled in `vercel.json`).
+- Discord pings to the members' channel: op published, placed in a slot (mentions only that member) and "sign-up closes soon" reminders (see [Discord notifications](#discord-notifications)).
 - Themed error pages. The ORBAT page shows the standing structure when live data is unavailable.
+
+### Unit life (engagement)
+
+- **Recruit onboarding.** New members get a welcome card on `/me` with their mentor and a checklist (callsign, time zone, availability, required handbook reading, first slot, first op). It disappears once done, or after 60 days. Leaders assign mentors on a member's record. Approval posts a welcome in the members' Discord channel.
+- **Training sessions** (`/ops/new/training`): an Instructor slot plus trainee seats. Completing attendance proposes the chosen qualification for everyone marked present. Training doesn't count towards attendance rates.
+- **Career path** (`/career`): every rank, the qualifications it needs, what you hold, and where to earn the rest (next course, handbook quiz).
+- **Automatic awards**: Operations Ribbon at 10/25/50 ops, Perfect Month, and six months' and one year's service are proposed automatically for an admin to approve (Approvals tab). Edit names or thresholds in the `awards` table.
+- **Debrief on completed ops**: after-action report (leaders write it), comments, one commendation per member per op (within 14 days, attendees only), a 1–5 survey only leaders see, and footage.
+- **Media**: members submit screenshots (uploaded to the `media` storage bucket, 8 MB max) or YouTube links; leaders approve and feature them under Console → Media. Approved items appear on `/media` and the landing page.
+- **Availability**: members paint their usual week on `/me`; leaders see a heatmap when creating ops and training (stored in UTC, shown in each viewer's time zone).
+- **Handbook** (`/handbook`): SOPs and guides with read tracking and optional quizzes; passing a quiz can propose a qualification. Admins edit articles and quizzes under Console → Handbook (a safe Markdown subset). Quiz answers never reach members' browsers.
+- **Squads** (`/squads`): roster, 30-day attendance, upcoming ops and commendations per squad.
+- **Activity feed**: promotions, qualifications, awards, new members and completed ops on `/me` and the landing page (commendations for members only).
+- **Nudges** (scheduled job): "op starts within the hour" pings mentioning the slotted members, a welcome back when leave ends, and a leadership report of recruits with no op after 14 days (pinging their mentor) and members with no op for 21 days.
 
 The site runs without Supabase too: public pages render with their built-in text, and sign-in shows "not configured".
 
@@ -192,6 +206,12 @@ node tests/e2e/ops.cjs
 node tests/e2e/attendance.cjs
 ```
 
+The engagement test also needs Supabase Storage (start without excluding `storage-api`) and the site started with `SUPABASE_SECRET_KEY`, `CRON_SECRET=local-test-cron` and the two Discord webhook variables pointing at a local listener:
+
+```bash
+node tests/e2e/engagement.cjs
+```
+
 ## Editing site text
 
 Landing page text lives in `src/content/site.ts`, and the ORBAT preview in `src/content/orbat.ts`. An admin content screen comes in a later phase.
@@ -199,9 +219,16 @@ Landing page text lives in `src/content/site.ts`, and the ORBAT preview in `src/
 Three things in `src/content/site.ts` make the biggest difference once filled in:
 
 - **`heroImage`**: put a darkened Bellum screenshot at `public/media/hero.jpg` and set `heroImage: "/media/hero.jpg"`.
-- **`media`**: screenshots or YouTube clips. The Media section and its menu link stay hidden until there is at least one.
+- **`media`**: extra screenshots or YouTube clips, shown after the footage members submit and leaders approve. The landing-page Media section stays hidden until there is some.
 - **`testimonials`**: short quotes from current members, with their permission. The section stays hidden while the list is empty.
 
 ## Discord notifications
 
-Set `DISCORD_OPS_WEBHOOK_URL` (Channel → Edit → Integrations → Webhooks, on your members' ops channel) and `CRON_SECRET` in Vercel. The reminder runs once a day at 16:00 UTC (Vercel's free plan allows daily jobs) and covers ops whose sign-up closes in the next 24 hours. To change the time, edit the schedule in `vercel.json`. Placement pings mention the member, so they need a Discord ID on their profile, which Discord sign-in fills in.
+Set these in Vercel (Project → Settings → Environment Variables):
+
+- `DISCORD_OPS_WEBHOOK_URL`: a webhook on your members' ops channel (Channel → Edit → Integrations → Webhooks). Op announcements, slot placements, the welcome post for new recruits, sign-up reminders, "starts within the hour" pings and welcome-backs.
+- `DISCORD_APPLICATIONS_WEBHOOK_URL`: a webhook on a leadership channel. New applications and the check-in report.
+- `CRON_SECRET`: any long random string. Scheduled calls must send it.
+- `SUPABASE_SECRET_KEY`: Supabase → Project Settings → API Keys → secret key. Server-only; the scheduled job uses it to dedupe notices and read attendance. Without it only the daily sign-up reminder runs.
+
+The scheduled jobs live at `/api/cron/tick`. Vercel's free plan runs crons once a day, so `vercel.json` calls it daily at 16:00 UTC as a fallback, and `.github/workflows/tick.yml` calls it every 10 minutes (needed for the one-hour pings). For the GitHub workflow, add two repository secrets (GitHub → Settings → Secrets and variables → Actions): `SITE_URL` (e.g. `https://ravenfallpmc.com`) and `CRON_SECRET` (the same value as in Vercel). Until both are set the workflow skips quietly. Each notice is sent once (logged in `notification_log`). Mentions need a Discord ID on the profile, which Discord sign-in fills in.

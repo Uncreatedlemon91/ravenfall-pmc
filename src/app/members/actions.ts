@@ -81,3 +81,10 @@ export async function deleteNote(_s: ActionState, fd: FormData): Promise<ActionS
   refresh();
   return { done: "Note deleted." };
 }
+
+export async function setMentor(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const member = String(fd.get("member_id"));
+  const mentor = String(fd.get("mentor_id") ?? "");
+  if (!uuid.test(member) || (mentor && !uuid.test(mentor))) return { error: "Invalid request." };
+  return rpc("set_mentor", { p_member_id: member, p_mentor_id: mentor || null }, () => (mentor ? "Mentor assigned." : "Mentor removed."));
+}

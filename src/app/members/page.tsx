@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { listMembers } from "@/lib/records";
@@ -12,7 +13,10 @@ export default function MembersPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-16">
       <p className="eyebrow">Personnel</p>
-      <h1 className="display mt-3 text-4xl sm:text-5xl">Members</h1>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+        <h1 className="display text-4xl sm:text-5xl">Members</h1>
+        <Link href="/squads" className="btn-ghost px-4 py-2">Squads</Link>
+      </div>
       <div className="mt-10">
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
           <RequireTier min="member" next="/members">
