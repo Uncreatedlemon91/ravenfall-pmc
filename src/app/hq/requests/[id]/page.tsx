@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { commentRequest, decideRequest, triageRequest, withdrawRequest } from "@/app/hq/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
-import { BannerSkeleton, HqBanner } from "@/components/hq/banner";
+import { BannerSkeleton, PageBanner } from "@/components/page-banner";
 import { LocalTime } from "@/components/local-time";
 import { RequestBadge } from "@/components/request-badge";
 import type { CurrentProfile } from "@/lib/auth";
@@ -43,7 +43,7 @@ async function Request({
   const fromQueue = isStaff && !isRequester;
   return (
     <>
-      <HqBanner
+      <PageBanner
         wallpaper={wallpaperNamed(shop.art)}
         eyebrow={<>{shop.code} · {kinds[r.kind].label} · #{r.id}</>}
         title={r.subject}
@@ -54,7 +54,7 @@ async function Request({
           {personName(r.requester)} · opened <LocalTime iso={r.created_at} withZone={false} />
           {r.assignee ? <> · handled by {personName(r.assignee)}</> : null}
         </p>
-      </HqBanner>
+      </PageBanner>
       <div className="mx-auto max-w-3xl px-5 py-10">
         {sent ? (
           <p role="status" className="mb-6 rounded-sm border border-ok/40 bg-ok/10 px-4 py-3 text-sm">

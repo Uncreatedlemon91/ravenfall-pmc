@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { CoverImage } from "@/components/cover-image";
-import { HqBanner } from "@/components/hq/banner";
+import { PageBanner } from "@/components/page-banner";
 import { RequestList } from "@/components/request-list";
 import type { CurrentProfile } from "@/lib/auth";
 import {
@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "HQ" };
 export default function HqPage() {
   return (
     <>
-      <HqBanner wallpaper={wallpaperNamed(hqArt)} eyebrow="Staff shops" title="HQ">
+      <PageBanner wallpaper={wallpaperNamed(hqArt)} eyebrow="Staff shops" title="HQ">
         <p className="text-lg text-muted">
           Personnel, training and communications in one place. Open a request with the right shop and follow it here.
         </p>
@@ -32,7 +32,7 @@ export default function HqPage() {
             Your requests
           </a>
         </nav>
-      </HqBanner>
+      </PageBanner>
       <div className="mx-auto max-w-6xl px-5 py-12">
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
           <RequireTier min="member" next="/hq">

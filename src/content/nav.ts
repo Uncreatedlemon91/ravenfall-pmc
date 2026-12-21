@@ -40,3 +40,14 @@ export const hqMenu: { title: string; items: MenuItem[] }[] = [
 
 /** Paths the HQ menu covers, so its button can show as current. */
 export const hqPaths = ["/hq", ...hqMenu.flatMap((g) => g.items.map((i) => i.href.split("#")[0]))];
+
+/** Banner artwork for each page in the HQ menu (names in src/content/wallpapers.json). */
+export const pageArt = {
+  ops: "rangers",
+  orbat: "weapons-squad",
+  squads: "buddy-team",
+  members: "sunset-2",
+  handbook: "m249",
+  media: "sunset",
+  career: "gustaf",
+} as const;

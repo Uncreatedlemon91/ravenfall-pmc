@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { RequireTier } from "@/app/admin/guard";
-import { BannerSkeleton, HqBanner } from "@/components/hq/banner";
+import { BannerSkeleton, PageBanner } from "@/components/page-banner";
 import { RequestList } from "@/components/request-list";
 import type { CurrentProfile } from "@/lib/auth";
 import { getQueue, getStaff, isShop, shops, staffShops } from "@/lib/staff";
@@ -31,9 +31,9 @@ async function Queue({
   const view = rawView === "closed" ? "closed" : "open";
   const staff = await getStaff();
   const banner = (children?: ReactNode) => (
-    <HqBanner wallpaper={wallpaperNamed(shops[shop].art)} eyebrow={`${shops[shop].code} queue`} title={shops[shop].name} back={{ href: "/hq", label: "HQ" }}>
+    <PageBanner wallpaper={wallpaperNamed(shops[shop].art)} eyebrow={`${shops[shop].code} queue`} title={shops[shop].name} back={{ href: "/hq", label: "HQ" }}>
       {children}
-    </HqBanner>
+    </PageBanner>
   );
   if (!staffShops(viewer, staff).includes(shop)) {
     return (

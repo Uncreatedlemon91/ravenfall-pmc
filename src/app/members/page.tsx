@@ -2,29 +2,35 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
+import { PageBanner } from "@/components/page-banner";
+import { pageArt } from "@/content/nav";
 import { listMembers } from "@/lib/records";
 import { getOrbat, slotIndex } from "@/lib/roster";
 import { createClient } from "@/lib/supabase/server";
+import { wallpaperNamed } from "@/lib/wallpapers";
 import { MemberDirectory, type DirectoryRow } from "./member-directory";
 
 export const metadata: Metadata = { title: "Members" };
 
 export default function MembersPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-16">
-      <p className="eyebrow">Personnel</p>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="display text-4xl sm:text-5xl">Members</h1>
-        <Link href="/squads" className="btn-ghost px-4 py-2">Squads</Link>
-      </div>
-      <div className="mt-10">
+    <>
+      <PageBanner
+        wallpaper={wallpaperNamed(pageArt.members)}
+        eyebrow="Unit · Personnel"
+        title="Members"
+        aside={<Link href="/squads" className="btn-ghost bg-bg/60 px-4 py-2">Squads</Link>}
+      >
+        <p className="text-lg text-muted">Everyone in Ravenfall: rank, slot and qualifications.</p>
+      </PageBanner>
+      <div className="mx-auto max-w-6xl px-5 py-12">
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
           <RequireTier min="member" next="/members">
             {() => <Directory />}
           </RequireTier>
         </Suspense>
       </div>
-    </div>
+    </>
   );
 }
 

@@ -6,7 +6,7 @@ import { RequireTier } from "@/app/admin/guard";
 import { claimSlot, leaveSlot, respond } from "@/app/ops/actions";
 import { ActionForm } from "@/components/action-form";
 import { Countdown } from "@/components/countdown";
-import { CoverImage } from "@/components/cover-image";
+import { BannerSkeleton, PageBanner } from "@/components/page-banner";
 import { Debrief } from "@/components/ops/debrief";
 import { LocalTime } from "@/components/local-time";
 import { OpStatusBadge } from "@/components/ops/op-status";
@@ -18,18 +18,11 @@ export const metadata: Metadata = { title: "Operation" };
 
 export default function OpPage({ params }: PageProps<"/ops/[id]">) {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12">
-      <Link href="/ops" className="label-mono text-muted hover:text-text">
-        ← All operations
-      </Link>
-      <div className="mt-6">
-        <Suspense fallback={<div className="card h-96 animate-pulse" />}>
-          <RequireTier min="member" next="/ops">
-            {(viewer) => <Operation params={params} viewer={viewer} />}
-          </RequireTier>
-        </Suspense>
-      </div>
-    </div>
+    <Suspense fallback={<BannerSkeleton wide />}>
+      <RequireTier min="member" next="/ops">
+        {(viewer) => <Operation params={params} viewer={viewer} />}
+      </RequireTier>
+    </Suspense>
   );
 }
 
@@ -45,102 +38,89 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
   const mySlot = slots.find((s) => s.member_id === viewer.id);
   const myResponse = responses.find((r) => r.member_id === viewer.id)?.response;
   const filled = slots.filter((s) => s.member_id).length;
-  const cover = coverFor(op);
 
   return (
-    <div className="space-y-10">
-      <header className="relative isolate flex min-h-64 flex-wrap items-end justify-between gap-6 overflow-hidden rounded-sm border border-border p-6 sm:min-h-80 sm:p-8">
-        {cover ? (
-          <>
-            <CoverImage wallpaper={cover} sizes="(min-width: 1152px) 1104px, 100vw" priority className="-z-20 object-[50%_30%]" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-bg via-bg/75 to-bg/20" aria-hidden />
-          </>
-        ) : null}
-        <div>
-          <p className="eyebrow">{op.kind === "training" ? "Training" : "Operation"}</p>
-          <h1 className="display mt-3 text-4xl sm:text-5xl">{op.name}</h1>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <OpStatusBadge status={op.status} closed={!open} />
-            <span className="font-mono text-sm"><LocalTime iso={op.starts_at} /></span>
-            {op.status === "published" && !started ? (
-              <Countdown iso={op.starts_at} durationMin={op.duration_min} className="font-mono text-sm text-accent" />
-            ) : null}
-          </div>
+    <>
+      <PageBanner
+        wallpaper={coverFor(op)}
+        eyebrow={op.kind === "training" ? "Field · Training" : "Field · Operation"}
+        title={op.name}
+        back={{ href: "/ops", label: "All operations" }}
+        aside={
+          isLeader ? (
+            <div className="flex flex-wrap gap-2">
+              {started && (op.status === "published" || op.status === "completed") ? (
+                <Link href={`/ops/${op.id}/attendance`} className={op.status === "published" ? "btn-primary px-5 py-2.5" : "btn-ghost bg-bg/60 px-5 py-2.5"}>
+                  {op.status === "published" ? "Take attendance" : "Attendance"}
+                </Link>
+              ) : null}
+              <Link href={`/ops/${op.id}/edit`} className="btn-ghost bg-bg/60 px-5 py-2.5">Edit op</Link>
+            </div>
+          ) : null
+        }
+        stats={[
+          ...(op.map ? [{ label: "Map", value: op.map }] : []),
+          ...(op.game_mode ? [{ label: "Mode", value: op.game_mode }] : []),
+          { label: "Duration", value: `${Math.floor(op.duration_min / 60)}h ${String(op.duration_min % 60).padStart(2, "0")}m` },
+          { label: "Sign-up closes", value: op.signup_cutoff ? <LocalTime iso={op.signup_cutoff} withZone={false} /> : "At start" },
+          { label: "Slots filled", value: <>{filled}<span className="text-muted">/{slots.length}</span></> },
+        ]}
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <OpStatusBadge status={op.status} closed={!open} />
+          <span className="font-mono text-sm"><LocalTime iso={op.starts_at} /></span>
           {op.status === "published" && !started ? (
-            <a href={`/ops/${op.id}/calendar`} className="mt-4 inline-flex items-center gap-2 text-sm text-muted hover:text-text" download>
-              <CalendarIcon /> Add to calendar
-            </a>
+            <Countdown iso={op.starts_at} durationMin={op.duration_min} className="font-mono text-sm text-accent" />
           ) : null}
         </div>
-        {isLeader ? (
-          <div className="flex flex-wrap gap-2">
-            {started && (op.status === "published" || op.status === "completed") ? (
-              <Link href={`/ops/${op.id}/attendance`} className={op.status === "published" ? "btn-primary px-5 py-2.5" : "btn-ghost px-5 py-2.5"}>
-                {op.status === "published" ? "Take attendance" : "Attendance"}
-              </Link>
-            ) : null}
-            <Link href={`/ops/${op.id}/edit`} className="btn-ghost px-5 py-2.5">Edit op</Link>
-          </div>
+        {op.status === "published" && !started ? (
+          <a href={`/ops/${op.id}/calendar`} className="mt-4 inline-flex items-center gap-2 text-sm text-muted hover:text-text" download>
+            <CalendarIcon /> Add to calendar
+          </a>
         ) : null}
-      </header>
+      </PageBanner>
+      <div className="mx-auto max-w-6xl space-y-10 px-5 py-12">
+        {op.status === "draft" ? (
+          <p className="card border-warn/50 p-4 text-sm text-warn">Draft. Only leaders can see this op until it is published.</p>
+        ) : op.status === "cancelled" ? (
+          <p className="card border-accent/60 p-4 text-sm text-accent-hover">This operation was cancelled.</p>
+        ) : null}
 
-      <dl className="card flex flex-wrap gap-x-12 gap-y-4 p-5 text-sm">
-        {op.map ? <Fact label="Map">{op.map}</Fact> : null}
-        {op.game_mode ? <Fact label="Mode">{op.game_mode}</Fact> : null}
-        <Fact label="Duration">{Math.floor(op.duration_min / 60)}h {String(op.duration_min % 60).padStart(2, "0")}m</Fact>
-        <Fact label="Sign-up closes">{op.signup_cutoff ? <LocalTime iso={op.signup_cutoff} withZone={false} /> : "At start"}</Fact>
-        <Fact label="Slots filled"><span className="font-mono">{filled}/{slots.length}</span></Fact>
-      </dl>
+        <YourSignup opId={op.id} open={open} mySlot={mySlot} myResponse={myResponse} published={op.status === "published"} />
 
-      {op.status === "draft" ? (
-        <p className="card border-warn/50 p-4 text-sm text-warn">Draft. Only leaders can see this op until it is published.</p>
-      ) : op.status === "cancelled" ? (
-        <p className="card border-accent/60 p-4 text-sm text-accent-hover">This operation was cancelled.</p>
-      ) : null}
+        {op.notes ? (
+          <section className="card p-5" aria-label="Notes">
+            <h2 className="font-display text-sm uppercase tracking-[0.18em] text-muted">Notes</h2>
+            <p className="mt-2 whitespace-pre-line">{op.notes}</p>
+          </section>
+        ) : null}
 
-      <YourSignup opId={op.id} open={open} mySlot={mySlot} myResponse={myResponse} published={op.status === "published"} />
-
-      {op.notes ? (
-        <section className="card p-5" aria-label="Notes">
-          <h2 className="font-display text-sm uppercase tracking-[0.18em] text-muted">Notes</h2>
-          <p className="mt-2 whitespace-pre-line">{op.notes}</p>
+        <section aria-labelledby="slots">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <h2 id="slots" className="display text-2xl">Op ORBAT</h2>
+            <p className="text-sm text-muted">
+              {open ? "Claim one open slot. Locked slots need qualifications you don't hold yet." : "Sign-up is closed. Ask a leader for changes."}
+            </p>
+          </div>
+          <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {groupSlots(slots).map((g) => (
+              <div key={g.label} className="card p-4" role="group" aria-label={g.label}>
+                <h3 className="font-display text-sm uppercase tracking-[0.18em] text-muted">{g.label}</h3>
+                <ul className="mt-2 divide-y divide-border/60">
+                  {g.items.map((s) => (
+                    <SlotRow key={s.id} slot={s} holder={s.member_id ? people.get(s.member_id) : undefined} viewerId={viewer.id} open={open} isLeader={isLeader} />
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </section>
-      ) : null}
 
-      <section aria-labelledby="slots">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 id="slots" className="display text-2xl">Op ORBAT</h2>
-          <p className="text-sm text-muted">
-            {open ? "Claim one open slot. Locked slots need qualifications you don't hold yet." : "Sign-up is closed. Ask a leader for changes."}
-          </p>
-        </div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {groupSlots(slots).map((g) => (
-            <div key={g.label} className="card p-4" role="group" aria-label={g.label}>
-              <h3 className="font-display text-sm uppercase tracking-[0.18em] text-muted">{g.label}</h3>
-              <ul className="mt-2 divide-y divide-border/60">
-                {g.items.map((s) => (
-                  <SlotRow key={s.id} slot={s} holder={s.member_id ? people.get(s.member_id) : undefined} viewerId={viewer.id} open={open} isLeader={isLeader} />
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
+        <Responses responses={responses} people={people} />
 
-      <Responses responses={responses} people={people} />
-
-      {op.status === "completed" ? <Debrief op={op} viewer={viewer} people={people} now={now} /> : null}
-    </div>
-  );
-}
-
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-muted">{label}</dt>
-      <dd className="mt-1">{children}</dd>
-    </div>
+        {op.status === "completed" ? <Debrief op={op} viewer={viewer} people={people} now={now} /> : null}
+      </div>
+    </>
   );
 }
 
