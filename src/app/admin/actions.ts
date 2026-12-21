@@ -1,9 +1,7 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
-import { after } from "next/server";
 import { friendlyError, type ActionState } from "@/lib/action-state";
-import { flushNotices } from "@/lib/notifier";
 import { createClient } from "@/lib/supabase/server";
 
 const uuid = /^[0-9a-f-]{36}$/i;
@@ -17,8 +15,6 @@ async function db() {
 
 function finish(message: string, orbat = true): ActionState {
   if (orbat) updateTag("orbat");
-  // Post any record-change notices this queued (promotions, slots…).
-  after(flushNotices);
   refresh();
   return { done: message };
 }

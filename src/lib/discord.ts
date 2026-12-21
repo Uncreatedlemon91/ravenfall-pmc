@@ -62,19 +62,6 @@ export async function notifyMembers(message: string, mention: string[] = [], ima
   await post(process.env.DISCORD_OPS_WEBHOOK_URL, message, mention, imageUrl);
 }
 
-/**
- * Posts record-change notices (promotions, slots, qualifications…) to
- * DISCORD_PERSONNEL_WEBHOOK_URL, or to the operations channel when that is
- * not set. personnelWebhook() is undefined when neither is configured.
- */
-export function personnelWebhook() {
-  return process.env.DISCORD_PERSONNEL_WEBHOOK_URL || process.env.DISCORD_OPS_WEBHOOK_URL || undefined;
-}
-
-export async function notifyPersonnel(message: string, mention: string[] = []) {
-  await post(personnelWebhook(), message, mention);
-}
-
 /** Discord renders <t:…> in each reader's own time zone. */
 export function discordTime(iso: string, style: "F" | "R" | "f" = "F") {
   return `<t:${Math.floor(new Date(iso).getTime() / 1000)}:${style}>`;

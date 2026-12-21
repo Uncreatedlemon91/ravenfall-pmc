@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCurrentProfile, hasTier } from "@/lib/auth";
+import { unreadCount } from "@/lib/notifications";
 import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
 
@@ -28,8 +29,10 @@ export async function UserNav() {
   const label = profile.callsign ?? profile.discordName;
   const isMember = hasTier(profile, "member");
   const isLeader = hasTier(profile, "leader");
+  const unread = await unreadCount();
   return (
     <>
+      <Bell unread={unread} />
       <Link
         href="/me"
         aria-label="My profile"
@@ -49,5 +52,29 @@ export async function UserNav() {
       {profile.tier === "guest" ? <ApplyButton /> : null}
       <MobileNav account={{ signedIn: true, isMember, isLeader }} />
     </>
+  );
+}
+
+/** The inbox link, with the number of unread notifications. */
+function Bell({ unread }: { unread: number }) {
+  return (
+    <Link
+      href="/notifications"
+      aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+      className="relative flex h-10 w-10 items-center justify-center rounded-sm border border-border/80 bg-surface/50 text-muted transition-colors hover:border-accent/60 hover:text-text"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+      </svg>
+      {unread ? (
+        <span
+          aria-hidden
+          className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold text-bg ring-2 ring-bg"
+        >
+          {unread > 99 ? "99+" : unread}
+        </span>
+      ) : null}
+    </Link>
   );
 }

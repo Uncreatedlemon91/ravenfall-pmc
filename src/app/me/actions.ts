@@ -30,7 +30,6 @@ export async function updateProfile(_s: ActionState, fd: FormData): Promise<Acti
       callsign: callsign || null,
       timezone: timezone || null,
       bio: bio || null,
-      discord_pings: fd.get("discord_pings") === "on",
     })
     .eq("id", session.id);
   if (error) return { error: friendlyError(error) };

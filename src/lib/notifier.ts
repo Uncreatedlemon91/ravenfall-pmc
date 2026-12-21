@@ -1,8 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { discordTime, notifyLeadership, notifyMembers, notifyPersonnel, personnelWebhook, siteLink } from "@/lib/discord";
-import { kinds, shops, isShop, type Kind } from "@/lib/staff";
-import { createServiceClient } from "@/lib/supabase/service";
+import { discordTime, notifyLeadership, notifyMembers, siteLink } from "@/lib/discord";
 
 // Scheduled Discord notices, run by /api/cron/tick every ~10 minutes.
 // Each notice is claimed in notification_log before it is sent, so a notice
@@ -214,122 +212,6 @@ async function driftReport(db: Db, now: number) {
   return recruits.length + quiet.length;
 }
 
-type Notice = {
-  id: number;
-  member_id: string;
-  kind: "rank" | "tier" | "status" | "slot" | "qual" | "award" | "staff" | "request";
-  detail: Record<string, string | boolean | number | null>;
-  created_at: string;
-  discord_id: string | null;
-  name: string;
-  pings: boolean;
-};
-
-/** Notices older than this are dropped rather than posted late. */
-const NOTICE_MAX_AGE = 3 * DAY;
-
-/** Keeps names and labels from breaking Discord formatting. */
-const plain = (v: unknown) => String(v ?? "").replace(/[*_~`|>\\]/g, "").trim();
-
-const statusLine: Record<string, string> = {
-  active: "🟢 Back on active duty",
-  loa: "🌙 Marked on leave of absence",
-  reserve: "📦 Moved to the reserve",
-};
-const tierLine: Record<string, string> = {
-  member: "Unit access changed to member",
-  leader: "🎖️ Joined the unit's leadership",
-  admin: "🛡️ Given command (admin) access",
-};
-
-function noticeLine(n: Notice): string | null {
-  const d = n.detail ?? {};
-  switch (n.kind) {
-    case "rank":
-      return d.up
-        ? `⬆️ Promoted to **${plain(d.to_name)}** (${plain(d.to)})`
-        : `Rank changed to **${plain(d.to_name)}** (${plain(d.to)})`;
-    case "tier":
-      return tierLine[String(d.to)] ?? null;
-    case "status":
-      return statusLine[String(d.to)] ?? null;
-    case "slot": {
-      const unit = plain(d.unit_callsign || d.unit);
-      const parent = d.parent && d.parent !== d.unit ? `, ${plain(d.parent)}` : "";
-      return `🪖 Slotted as **${plain(d.role_name)}**${unit ? ` in ${unit}${parent}` : ""}`;
-    }
-    case "qual":
-      return `✅ Qualified: **${plain(d.name)}**${d.code ? ` (${plain(d.code)})` : ""}`;
-    case "award":
-      return `🏅 Awarded the **${plain(d.name)}**`;
-    case "staff": {
-      const shop = isShop(d.shop) ? shops[d.shop] : null;
-      if (!shop) return null;
-      return `🗂️ Posted to ${shop.code} ${shop.name}${d.title ? ` as ${plain(d.title)}` : ""}`;
-    }
-    case "request": {
-      const shop = isShop(d.shop) ? shops[d.shop].code : "HQ";
-      const kind = kinds[String(d.kind) as Kind]?.title;
-      return `📨 ${shop} answered your request${kind ? ` (${kind})` : ""}: <${siteLink(`/hq/requests/${Number(d.id)}`)}>`;
-    }
-  }
-  return null;
-}
-
-/**
- * Record changes (rank, slot, qualifications, awards, staff posts, answered
- * requests), queued by database triggers in member_notices. One message per
- * member, @mentioning them unless they turned pings off on their dashboard.
- */
-async function memberNotices(db: Db, now: number) {
-  if (!personnelWebhook()) return 0;
-  let sent = 0;
-  for (let batch = 0; batch < 5; batch++) {
-    const { data, error } = await db.rpc("claim_member_notices", { p_limit: 50 });
-    if (error) throw new Error(`claim_member_notices: ${error.message}`);
-    const notices = (data ?? []) as Notice[];
-    if (!notices.length) break;
-
-    const byMember = new Map<string, Notice[]>();
-    for (const n of notices) {
-      if (new Date(n.created_at).getTime() < now - NOTICE_MAX_AGE) continue;
-      byMember.set(n.member_id, [...(byMember.get(n.member_id) ?? []), n]);
-    }
-    for (const [memberId, list] of byMember) {
-      const lines = [...new Set(list.map(noticeLine).filter((l): l is string => !!l))];
-      if (!lines.length) continue;
-      const who = list[0];
-      const ping = who.pings && who.discord_id ? who.discord_id : null;
-      await notifyPersonnel(
-        [
-          `📋 **Record update** · ${ping ? `<@${ping}>` : `**${plain(who.name)}**`}`,
-          ...lines.map((l) => `• ${l}`),
-          `<${siteLink(`/members/${memberId}`)}>`,
-        ].join("\n"),
-        ping ? [ping] : [],
-      );
-      sent++;
-    }
-    if (notices.length < 50) break;
-  }
-  return sent;
-}
-
-/**
- * Posts any queued record-change notices now. Server actions that change a
- * member's record call this from after(), so the ping lands within seconds
- * rather than at the next scheduled tick. Needs SUPABASE_SECRET_KEY.
- */
-export async function flushNotices() {
-  const db = createServiceClient();
-  if (!db || !personnelWebhook()) return;
-  try {
-    await memberNotices(db, Date.now());
-  } catch (err) {
-    console.error("flushNotices:", err);
-  }
-}
-
 /** Runs every scheduled job. `db` is the service client, or null when unset. */
 export async function runTick(db: Db | null, publicDb: Db | null, daily: boolean): Promise<TickResult> {
   const now = Date.now();
@@ -356,7 +238,14 @@ export async function runTick(db: Db | null, publicDb: Db | null, daily: boolean
     jobs.push(["leave_return", () => leaveReturns(db, ops, now)]);
   }
   if (leaders) jobs.push(["drift", () => driftReport(db, now)]);
-  jobs.push(["member_notices", () => memberNotices(db, now)]);
+  jobs.push([
+    "notices_pruned",
+    async () => {
+      const { data, error } = await db.rpc("prune_notices");
+      if (error) throw new Error(`prune_notices: ${error.message}`);
+      return Number(data ?? 0);
+    },
+  ]);
   jobs.push([
     "awards_proposed",
     async () => {
