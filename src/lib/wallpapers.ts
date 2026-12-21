@@ -38,3 +38,8 @@ export const heroWallpaper: Wallpaper | null = wallpapers.find((w) => w.hero) ??
 export function pickWallpapers(count: number, skip: string[] = []): Wallpaper[] {
   return wallpapers.filter((w) => !skip.includes(w.file)).slice(0, count);
 }
+
+/** A wallpaper by file name (without .webp), falling back to the list order if it was removed. */
+export function wallpaperNamed(name: string, fallback = 0): Wallpaper | null {
+  return wallpapers.find((w) => w.file === `${name}.webp`) ?? wallpapers[fallback % Math.max(wallpapers.length, 1)] ?? null;
+}

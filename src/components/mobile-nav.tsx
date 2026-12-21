@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
-import { mainNav } from "@/content/nav";
+import { hqMenu, mainNav } from "@/content/nav";
 import { NavLink } from "./nav-link";
 
 type Account = { signedIn: boolean; isMember: boolean; isLeader: boolean };
@@ -31,7 +31,7 @@ export function MobileNav({ account = { signedIn: false, isMember: false, isLead
     ? [
         { href: "/me", label: "Dashboard" },
         ...(account.isMember
-          ? [{ href: "/hq", label: "HQ" }]
+          ? [{ href: "/hq", label: "HQ overview" }]
           : []),
         ...(account.isLeader ? [{ href: "/admin", label: "Console" }] : []),
       ]
@@ -60,15 +60,31 @@ export function MobileNav({ account = { signedIn: false, isMember: false, isLead
         ? createPortal(
         <div
           id={panelId}
-          className="fixed inset-x-0 bottom-0 top-16 z-50 animate-fade-up overflow-y-auto bg-bg px-5 pb-10 md:hidden"
+          className="fixed inset-x-0 bottom-0 top-16 z-50 animate-fade-up overflow-y-auto bg-bg px-5 pb-10 pt-6 md:hidden"
         >
-          <nav aria-label="Main">
-            {mainNav.map((l) => (
-              <NavLink key={l.href} href={l.href} onClick={close} className={item} activeClassName="text-accent" inactiveClassName="text-text">
-                {l.label}
-              </NavLink>
-            ))}
-          </nav>
+          {account.isMember ? (
+            <nav aria-label="HQ">
+              {hqMenu.map((group, g) => (
+                <div key={group.title} className={g ? "mt-8" : ""}>
+                  <p className="eyebrow">{group.title}</p>
+                  {group.items.map((l) => (
+                    <NavLink key={l.href} href={l.href} onClick={close} className={`${item} text-xl`} activeClassName="text-accent" inactiveClassName="text-text">
+                      {l.code ? <span className="mr-2 font-mono text-base text-accent">{l.code}</span> : null}
+                      {l.label}
+                    </NavLink>
+                  ))}
+                </div>
+              ))}
+            </nav>
+          ) : (
+            <nav aria-label="Main">
+              {mainNav.map((l) => (
+                <NavLink key={l.href} href={l.href} onClick={close} className={item} activeClassName="text-accent" inactiveClassName="text-text">
+                  {l.label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
           <p className="eyebrow mt-10">Account</p>
           <nav aria-label="Account" className="mt-2">
             {accountLinks.map((l) => (

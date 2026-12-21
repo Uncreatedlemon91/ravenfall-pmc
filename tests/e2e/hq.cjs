@@ -41,9 +41,19 @@ const seen = async (locator) => (await locator.first().waitFor({ timeout: 10000 
   // Member opens a transfer request
   const w = await page('wren@test.local');
   await w.goto(APP + '/me', { waitUntil: 'load' });
-  check(await seen(w.locator('header').getByRole('link', { name: 'HQ', exact: true })), 'members get HQ in the header');
-  check(!(await w.locator('header').getByRole('link', { name: 'Handbook' }).count()), 'handbook moved out of the header');
-  await w.locator('header').getByRole('link', { name: 'HQ', exact: true }).click();
+  const hqButton = w.locator('header').getByRole('button', { name: 'HQ' });
+  check(await seen(hqButton), 'members get an HQ menu in the header');
+  check(!(await w.locator('header nav[aria-label="Main"] a').count()), 'Ops and ORBAT moved into the HQ menu');
+  await hqButton.click();
+  const menu = w.locator('header [id]').filter({ has: w.getByText('Staff shops') });
+  check(await menu.getByRole('link', { name: /^Operations/ }).isVisible() && await menu.getByRole('link', { name: /^ORBAT/ }).isVisible(), 'HQ menu lists Ops and ORBAT');
+  check(await menu.getByRole('link', { name: /S1\s*Personnel/ }).isVisible() && await menu.getByRole('link', { name: /^Handbook/ }).isVisible(), 'HQ menu lists the shops and unit pages');
+  await shot(w, 'hq-menu');
+  await w.keyboard.press('Escape');
+  check(!(await menu.count()), 'Escape closes the menu');
+  await hqButton.click();
+  await w.locator('header').getByRole('link', { name: /S1\s*Personnel/ }).click();
+  await w.waitForURL(/\/hq#s1$/);
   await w.getByRole('heading', { name: 'Personnel' }).waitFor();
   check(await w.getByRole('heading', { name: 'Operations & Training' }).isVisible() && await w.getByRole('heading', { name: 'Communications' }).isVisible(), 'HQ shows S1, S3 and S6');
   await shot(w, 'hq');
@@ -73,7 +83,7 @@ const seen = async (locator) => (await locator.first().waitFor({ timeout: 10000 
   await c.goto(APP + '/hq', { waitUntil: 'load' });
   await c.getByRole('heading', { name: 'Your queues' }).waitFor();
   check(true, 'staff see their queue');
-  await c.getByRole('link', { name: /S1\s+Personnel/ }).click();
+  await c.locator('section[aria-labelledby="queues"]').getByRole('link', { name: /S1\s*Personnel/ }).click();
   await c.getByText('Queue clear.').or(c.getByRole('link', { name: /Transfer request/ })).first().waitFor();
   check(await c.getByRole('link', { name: /Transfer request/ }).isVisible(), 'the request is in the S1 queue');
   await c.getByRole('link', { name: /Transfer request/ }).click();

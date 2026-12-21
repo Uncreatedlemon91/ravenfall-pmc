@@ -1,32 +1,32 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { setStaff } from "@/app/hq/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
-import { getStaff, personName, shopOrder, shops } from "@/lib/staff";
+import { HqBanner } from "@/components/hq/banner";
+import { getStaff, hqArt, personName, shopOrder, shops } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
+import { wallpaperNamed } from "@/lib/wallpapers";
 
 export const metadata: Metadata = { title: "Staff posts" };
 
 export default function StaffPage() {
   return (
-    <div className="mx-auto max-w-4xl px-5 py-12">
-      <Link href="/hq" className="label-mono text-muted hover:text-text">← HQ</Link>
-      <p className="eyebrow mt-6">Command</p>
-      <h1 className="display mt-3 text-4xl">Staff posts</h1>
-      <p className="mt-3 max-w-2xl text-muted">
-        Staff work their shop&apos;s queue: they reply, take requests and approve transfers. Status changes, promotions and
-        qualifications still need an admin. Leaders work every shop without a post.
-      </p>
-      <div className="mt-8">
+    <>
+      <HqBanner wallpaper={wallpaperNamed(hqArt)} eyebrow="Command" title="Staff posts" back={{ href: "/hq", label: "HQ" }}>
+        <p className="text-lg text-muted">
+          Staff work their shop&apos;s queue: they reply, take requests and approve transfers. Status changes, promotions and
+          qualifications still need an admin. Leaders work every shop without a post.
+        </p>
+      </HqBanner>
+      <div className="mx-auto max-w-4xl px-5 py-12">
         <Suspense fallback={<div className="card h-96 animate-pulse" />}>
           <RequireTier min="admin" next="/hq/staff">
             {() => <Posts />}
           </RequireTier>
         </Suspense>
       </div>
-    </div>
+    </>
   );
 }
 

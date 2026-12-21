@@ -1,28 +1,27 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { commentRequest, decideRequest, triageRequest, withdrawRequest } from "@/app/hq/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
+import { BannerSkeleton, HqBanner } from "@/components/hq/banner";
 import { LocalTime } from "@/components/local-time";
 import { RequestBadge } from "@/components/request-badge";
 import type { CurrentProfile } from "@/lib/auth";
 import { getOrbat, slotIndex } from "@/lib/roster";
 import { getRequest, getStaff, kinds, openStatuses, personName, shops, staffShops, type RequestRow } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
+import { wallpaperNamed } from "@/lib/wallpapers";
 
 export const metadata: Metadata = { title: "Request" };
 
 export default function RequestPage({ params, searchParams }: PageProps<"/hq/requests/[id]">) {
   return (
-    <div className="mx-auto max-w-3xl px-5 py-12">
-      <Suspense fallback={<div className="card h-96 animate-pulse" />}>
-        <RequireTier min="member" next="/hq">
-          {(viewer) => <Request params={params} searchParams={searchParams} viewer={viewer} />}
-        </RequireTier>
-      </Suspense>
-    </div>
+    <Suspense fallback={<BannerSkeleton />}>
+      <RequireTier min="member" next="/hq">
+        {(viewer) => <Request params={params} searchParams={searchParams} viewer={viewer} />}
+      </RequireTier>
+    </Suspense>
   );
 }
 
@@ -41,84 +40,84 @@ async function Request({
   const isOpen = openStatuses.includes(r.status);
   const shop = shops[r.shop];
 
+  const fromQueue = isStaff && !isRequester;
   return (
     <>
-      <Link href={isStaff && !isRequester ? `/hq/${r.shop}` : "/hq"} className="label-mono text-muted hover:text-text">
-        ← {isStaff && !isRequester ? `${shop.code} queue` : "HQ"}
-      </Link>
-      {sent ? (
-        <p role="status" className="mt-6 rounded-sm border border-ok/40 bg-ok/10 px-4 py-3 text-sm">
-          Sent to {shop.code}. Their staff have been told; replies appear below.
-        </p>
-      ) : null}
-
-      <header className="mt-6">
-        <p className="eyebrow">{shop.code} · {kinds[r.kind].label} · #{r.id}</p>
-        <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-          <h1 className="display text-3xl sm:text-4xl">{r.subject}</h1>
-          <RequestBadge status={r.status} />
-        </div>
-        <p className="mt-2 text-sm text-muted">
+      <HqBanner
+        wallpaper={wallpaperNamed(shop.art)}
+        eyebrow={<>{shop.code} · {kinds[r.kind].label} · #{r.id}</>}
+        title={r.subject}
+        back={fromQueue ? { href: `/hq/${r.shop}`, label: `${shop.code} queue` } : { href: "/hq#mine", label: "HQ" }}
+        aside={<RequestBadge status={r.status} />}
+      >
+        <p className="text-muted">
           {personName(r.requester)} · opened <LocalTime iso={r.created_at} withZone={false} />
           {r.assignee ? <> · handled by {personName(r.assignee)}</> : null}
         </p>
-      </header>
+      </HqBanner>
+      <div className="mx-auto max-w-3xl px-5 py-10">
+        {sent ? (
+          <p role="status" className="mb-6 rounded-sm border border-ok/40 bg-ok/10 px-4 py-3 text-sm">
+            Sent to {shop.code}. Their staff have been told; replies appear below.
+          </p>
+        ) : null}
 
-      <div className="card mt-6 space-y-4 p-5">
-        <Payload request={r} />
-        {r.details ? <p className="whitespace-pre-line leading-relaxed">{r.details}</p> : <p className="text-muted">No details given.</p>}
-        {r.decided_at ? (
-          <div className="border-t border-border pt-4">
-            <p className="label-mono text-muted">Decision</p>
-            <p className="mt-1">
-              <span className={r.status === "approved" ? "text-ok" : "text-text"}>{r.outcome}</span>{" "}
-              <span className="text-sm text-muted">{personName(r.decider)} · <LocalTime iso={r.decided_at} withZone={false} /></span>
-            </p>
-            {r.decision_note ? <p className="mt-2 whitespace-pre-line text-muted">{r.decision_note}</p> : null}
+        <div className="card space-y-4 p-5">
+          <Payload request={r} />
+          {r.details ? <p className="whitespace-pre-line leading-relaxed">{r.details}</p> : <p className="text-muted">No details given.</p>}
+          {r.decided_at ? (
+            <div className="border-t border-border pt-4">
+              <p className="label-mono text-muted">Decision</p>
+              <p className="mt-1">
+                <span className={r.status === "approved" ? "text-ok" : "text-text"}>{r.outcome}</span>{" "}
+                <span className="text-sm text-muted">{personName(r.decider)} · <LocalTime iso={r.decided_at} withZone={false} /></span>
+              </p>
+              {r.decision_note ? <p className="mt-2 whitespace-pre-line text-muted">{r.decision_note}</p> : null}
+            </div>
+          ) : null}
+        </div>
+
+        {isStaff && isOpen ? <StaffPanel request={r} viewer={viewer} isRequester={isRequester} /> : null}
+
+        <section aria-labelledby="thread" className="mt-10">
+          <h2 id="thread" className="display text-xl">Thread</h2>
+          {comments.length === 0 ? <p className="mt-3 text-sm text-muted">No messages yet.</p> : (
+            <ol className="mt-4 space-y-3">
+              {comments.map((c) => (
+                <li key={c.id} className={`rounded-sm border p-4 ${c.internal ? "border-warn/40 bg-warn/5" : "border-border bg-surface"}`}>
+                  <p className="text-xs text-muted">
+                    <span className="text-text">{personName(c.author)}</span>
+                    {c.author?.id === r.requester?.id ? " (requester)" : ""} · <LocalTime iso={c.created_at} withZone={false} />
+                    {c.internal ? <span className="ml-2 font-mono uppercase tracking-wider text-warn">Staff only</span> : null}
+                  </p>
+                  <p className="mt-2 whitespace-pre-line">{c.body}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+          {isOpen || isStaff ? (
+            <ActionForm action={commentRequest} submitLabel="Post" className="mt-5">
+              <input type="hidden" name="request_id" value={r.id} />
+              <label htmlFor="body" className="sr-only">Message</label>
+              <textarea id="body" name="body" rows={3} maxLength={2000} required className={inputClass}
+                placeholder={isStaff && !isRequester ? "Reply to the member, or tick below for a staff-only note" : "Add information or ask a question"} />
+              {isStaff ? (
+                <label className="flex items-center gap-2 text-sm text-muted">
+                  <input type="checkbox" name="internal" className="accent-[var(--color-accent)]" /> Staff-only note
+                </label>
+              ) : null}
+            </ActionForm>
+          ) : null}
+        </section>
+
+        {isRequester && isOpen ? (
+          <div className="mt-10 border-t border-border pt-6">
+            <ActionForm action={withdrawRequest} submitLabel="Withdraw request" confirmMessage="Withdraw this request?" buttonClassName="btn-ghost px-4 py-2 text-muted">
+              <input type="hidden" name="request_id" value={r.id} />
+            </ActionForm>
           </div>
         ) : null}
       </div>
-
-      {isStaff && isOpen ? <StaffPanel request={r} viewer={viewer} isRequester={isRequester} /> : null}
-
-      <section aria-labelledby="thread" className="mt-10">
-        <h2 id="thread" className="display text-xl">Thread</h2>
-        {comments.length === 0 ? <p className="mt-3 text-sm text-muted">No messages yet.</p> : (
-          <ol className="mt-4 space-y-3">
-            {comments.map((c) => (
-              <li key={c.id} className={`rounded-sm border p-4 ${c.internal ? "border-warn/40 bg-warn/5" : "border-border bg-surface"}`}>
-                <p className="text-xs text-muted">
-                  <span className="text-text">{personName(c.author)}</span>
-                  {c.author?.id === r.requester?.id ? " (requester)" : ""} · <LocalTime iso={c.created_at} withZone={false} />
-                  {c.internal ? <span className="ml-2 font-mono uppercase tracking-wider text-warn">Staff only</span> : null}
-                </p>
-                <p className="mt-2 whitespace-pre-line">{c.body}</p>
-              </li>
-            ))}
-          </ol>
-        )}
-        {isOpen || isStaff ? (
-          <ActionForm action={commentRequest} submitLabel="Post" className="mt-5">
-            <input type="hidden" name="request_id" value={r.id} />
-            <label htmlFor="body" className="sr-only">Message</label>
-            <textarea id="body" name="body" rows={3} maxLength={2000} required className={inputClass}
-              placeholder={isStaff && !isRequester ? "Reply to the member, or tick below for a staff-only note" : "Add information or ask a question"} />
-            {isStaff ? (
-              <label className="flex items-center gap-2 text-sm text-muted">
-                <input type="checkbox" name="internal" className="accent-[var(--color-accent)]" /> Staff-only note
-              </label>
-            ) : null}
-          </ActionForm>
-        ) : null}
-      </section>
-
-      {isRequester && isOpen ? (
-        <div className="mt-10 border-t border-border pt-6">
-          <ActionForm action={withdrawRequest} submitLabel="Withdraw request" confirmMessage="Withdraw this request?" buttonClassName="btn-ghost px-4 py-2 text-muted">
-            <input type="hidden" name="request_id" value={r.id} />
-          </ActionForm>
-        </div>
-      ) : null}
     </>
   );
 }

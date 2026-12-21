@@ -172,6 +172,14 @@
   }
 }
 
+/* HQ banners: the slats open once on load. */
+@keyframes slat-open {
+  from { transform: scaleX(0); }
+}
+.slat-open {
+  animation: slat-open 560ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 60ms + 80ms) both;
+}
+
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .shutters[data-ready] .shutter-slat {
     transform: scaleX(0);

@@ -1,29 +1,25 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { submitRequest } from "@/app/hq/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
+import { BannerSkeleton, HqBanner } from "@/components/hq/banner";
 import type { CurrentProfile } from "@/lib/auth";
 import { getOrbat, slotIndex } from "@/lib/roster";
 import { isKind, kinds, shops, type Kind } from "@/lib/staff";
 import { createClient } from "@/lib/supabase/server";
+import { wallpaperNamed } from "@/lib/wallpapers";
 
 export const metadata: Metadata = { title: "New request" };
 
 export default function NewRequestPage({ params }: PageProps<"/hq/new/[kind]">) {
   return (
-    <div className="mx-auto max-w-2xl px-5 py-12">
-      <Link href="/hq" className="label-mono text-muted hover:text-text">← HQ</Link>
-      <div className="mt-6">
-        <Suspense fallback={<div className="card h-96 animate-pulse" />}>
-          <RequireTier min="member" next="/hq">
-            {(viewer) => <Form params={params} viewer={viewer} />}
-          </RequireTier>
-        </Suspense>
-      </div>
-    </div>
+    <Suspense fallback={<BannerSkeleton />}>
+      <RequireTier min="member" next="/hq">
+        {(viewer) => <Form params={params} viewer={viewer} />}
+      </RequireTier>
+    </Suspense>
   );
 }
 
@@ -37,23 +33,29 @@ async function Form({ params, viewer }: { params: PageProps<"/hq/new/[kind]">["p
 
   return (
     <>
-      <p className="eyebrow">{shop.code} · {shop.name}</p>
-      <h1 className="display mt-3 text-4xl">{k.label}</h1>
-      <p className="mt-3 text-muted">{k.help}</p>
-      {k.effect ? <p className="mt-2 text-sm text-text/80">{k.effect}</p> : null}
-
-      <ActionForm action={submitRequest} submitLabel={`Send to ${shop.code}`} buttonClassName="btn-primary px-6 py-2.5" className="card mt-8 space-y-5 p-6">
-        <input type="hidden" name="kind" value={kind} />
-        <ExtraField kind={kind} viewer={viewer} />
-        <div>
-          <label htmlFor="subject" className={label}>Title</label>
-          <input id="subject" name="subject" required minLength={3} maxLength={120} defaultValue={k.title} className={inputClass} />
-        </div>
-        <div>
-          <label htmlFor="details" className={label}>Details</label>
-          <textarea id="details" name="details" rows={5} maxLength={2000} className={inputClass} placeholder="Anything staff should know." />
-        </div>
-      </ActionForm>
+      <HqBanner
+        wallpaper={wallpaperNamed(shop.art)}
+        eyebrow={<>{shop.code} · {shop.name}</>}
+        title={k.label}
+        back={{ href: `/hq#${k.shop}`, label: "HQ" }}
+      >
+        <p className="text-lg text-muted">{k.help}</p>
+        {k.effect ? <p className="mt-2 text-sm text-text/80">{k.effect}</p> : null}
+      </HqBanner>
+      <div className="mx-auto max-w-2xl px-5 py-12">
+        <ActionForm action={submitRequest} submitLabel={`Send to ${shop.code}`} buttonClassName="btn-primary px-6 py-2.5" className="card space-y-5 p-6">
+          <input type="hidden" name="kind" value={kind} />
+          <ExtraField kind={kind} viewer={viewer} />
+          <div>
+            <label htmlFor="subject" className={label}>Title</label>
+            <input id="subject" name="subject" required minLength={3} maxLength={120} defaultValue={k.title} className={inputClass} />
+          </div>
+          <div>
+            <label htmlFor="details" className={label}>Details</label>
+            <textarea id="details" name="details" rows={5} maxLength={2000} className={inputClass} placeholder="Anything staff should know." />
+          </div>
+        </ActionForm>
+      </div>
     </>
   );
 }
