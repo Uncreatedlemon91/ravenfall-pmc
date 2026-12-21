@@ -51,4 +51,5 @@ export const pageArt = {
   media: "sunset",
   career: "gustaf",
   console: "fire",
+  dashboard: "weapons",
 } as const;
