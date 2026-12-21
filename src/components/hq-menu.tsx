@@ -53,10 +53,10 @@ export function HqMenu({ wallpaper }: { wallpaper: Wallpaper | null }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className={`relative flex items-center gap-1.5 py-1 font-display text-sm font-medium uppercase tracking-[0.18em] transition-colors hover:text-text ${
-          current || open ? "text-text" : "text-muted"
-        } ${current ? "after:absolute after:inset-x-0 after:-bottom-[21px] after:h-0.5 after:bg-accent" : ""}`}
+        data-current={current ? "" : undefined}
+        className="nav-item"
       >
+        <span className="nav-num" aria-hidden>01</span>
         HQ
         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden className={`transition-transform ${open ? "rotate-180" : ""}`}>
           <path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />

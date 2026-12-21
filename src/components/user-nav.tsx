@@ -3,8 +3,6 @@ import { getCurrentProfile, hasTier } from "@/lib/auth";
 import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
 
-const navLink = "font-display text-sm font-medium uppercase tracking-[0.18em]";
-
 export function ApplyButton() {
   return (
     <Link href="/apply" className="btn-primary px-4 py-2">
@@ -18,7 +16,7 @@ export async function UserNav() {
   if (!profile) {
     return (
       <>
-        <NavLink href="/login" className={`hidden sm:inline ${navLink}`}>
+        <NavLink href="/login" className="hidden font-display text-sm font-medium uppercase tracking-[0.18em] transition-colors sm:inline">
           Sign in
         </NavLink>
         <ApplyButton />
@@ -32,20 +30,19 @@ export async function UserNav() {
   const isLeader = hasTier(profile, "leader");
   return (
     <>
-      {isLeader ? (
-        <NavLink href="/admin" className={`hidden md:inline ${navLink}`}>
-          Console
-        </NavLink>
-      ) : null}
-      <Link href="/me" className="flex items-center gap-2 text-sm text-muted hover:text-text" aria-label="My profile">
+      <Link
+        href="/me"
+        aria-label="My profile"
+        className="group flex h-10 items-center gap-2.5 rounded-sm border border-border/80 bg-surface/50 pl-1.5 pr-3 transition-colors hover:border-accent/60"
+      >
         {profile.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- Discord CDN avatar, tiny
-          <img src={profile.avatarUrl} alt="" className="h-7 w-7 rounded-full border border-border" />
+          <img src={profile.avatarUrl} alt="" className="h-7 w-7 rounded-sm" />
         ) : (
-          <span className="h-7 w-7 rounded-full border border-border bg-surface-2" aria-hidden />
+          <span className="h-7 w-7 rounded-sm bg-surface-2" aria-hidden />
         )}
-        <span className="hidden max-w-32 truncate sm:inline">
-          {profile.rankCode ? <span className="font-mono text-accent">{profile.rankCode} </span> : null}
+        <span className="hidden max-w-36 truncate font-display text-sm font-medium uppercase tracking-[0.12em] text-text sm:inline">
+          {profile.rankCode ? <span className="mr-1.5 font-mono text-xs tracking-normal text-accent">{profile.rankCode}</span> : null}
           {label}
         </span>
       </Link>
