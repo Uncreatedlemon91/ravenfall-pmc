@@ -8,7 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 
 export type NoticeKind =
   | "joined" | "rank" | "tier" | "status" | "slot" | "qual" | "award" | "staff"
-  | "request" | "request_reply" | "commendation" | "mentor" | "mentee";
+  | "request" | "request_reply" | "commendation" | "mentor" | "mentee"
+  | "op_published" | "op_changed" | "op_cancelled" | "op_slot" | "op_signup_closing"
+  | "swap_request" | "swap_answer" | "squad_note";
 
 export type Notice = {
   id: number;
@@ -40,6 +42,8 @@ const tierTitle: Record<string, string> = {
   leader: "You've joined the unit's leadership",
   admin: "You've been given command (admin) access",
 };
+
+const opHref = (d: Notice["detail"], hash = "") => (d.op_id ? `/ops/${Number(d.op_id)}${hash}` : "/ops");
 
 /** What a notice says and where it leads. */
 export function describe(n: Pick<Notice, "kind" | "detail">): NoticeView {
@@ -103,6 +107,40 @@ export function describe(n: Pick<Notice, "kind" | "detail">): NoticeView {
       return { tag: "MT", title: `${str(d.name)} is your mentor`, body: "Say hello on Discord: they'll help you through your first ops.", href: d.mentor_id ? `/members/${str(d.mentor_id)}` : "/me", tone: "plain" };
     case "mentee":
       return { tag: "MT", title: `You're mentoring ${str(d.name)}`, body: "Help them to their first op.", href: d.member_id ? `/members/${str(d.member_id)}` : "/me", tone: "plain" };
+    case "op_published":
+      return d.kind === "training"
+        ? { tag: "TR", title: `Training scheduled: ${str(d.op)}`, body: "It teaches a qualification you don't hold yet.", href: opHref(d), tone: "accent" }
+        : { tag: "OP", title: `New op: ${str(d.op)}`, body: [d.map, d.game_mode].filter(Boolean).join(" · ") || "Sign-up is open.", href: opHref(d), tone: "accent" };
+    case "op_changed": {
+      const what = [d.time ? "start time" : "", d.map !== d.old_map ? `map (now ${str(d.map) || "TBC"})` : ""].filter(Boolean);
+      return { tag: "OP", title: `${str(d.op)} changed`, body: what.length ? `New ${what.join(" and ")}. Check the briefing.` : "Check the briefing for the details.", href: opHref(d), tone: "plain" };
+    }
+    case "op_cancelled":
+      return { tag: "OP", title: `${str(d.op)} is cancelled`, body: "Your slot is released. See the ops page for what's next.", href: opHref(d), tone: "plain" };
+    case "op_slot":
+      return {
+        tag: str(d.role) || "OP",
+        title: d.waitlist ? `Off the reserve list: you're in ${str(d.op)}` : `You're slotted for ${str(d.op)}`,
+        body: `${str(d.role_name)}${d.unit ? `, ${str(d.unit)}` : ""}`,
+        href: opHref(d, "#your-signup"),
+        tone: "accent",
+      };
+    case "op_signup_closing":
+      return { tag: "OP", title: `Sign-up for ${str(d.op)} closes soon`, body: "Slots are still open. Take one, or say if you can't make it.", href: opHref(d), tone: "plain" };
+    case "swap_request":
+      return {
+        tag: "SW",
+        title: `${str(d.from) || "A teammate"} wants to swap slots for ${str(d.op)}`,
+        body: d.their_role ? `You'd take ${str(d.their_role)}${d.their_unit ? `, ${str(d.their_unit)}` : ""}.` : undefined,
+        href: opHref(d, "#your-signup"),
+        tone: "plain",
+      };
+    case "swap_answer":
+      return d.accepted
+        ? { tag: "SW", title: `${str(d.name)} accepted your swap`, body: d.role_name ? `You're now ${str(d.role_name)}${d.unit ? `, ${str(d.unit)}` : ""}.` : undefined, href: opHref(d, "#your-signup"), tone: "ok" }
+        : { tag: "SW", title: `${str(d.name)} declined your swap`, href: opHref(d, "#your-signup"), tone: "plain" };
+    case "squad_note":
+      return { tag: "SQ", title: `${str(d.from) || "Your squad leader"} posted to ${str(d.squad)}`, body: d.body ? `“${str(d.body)}”` : undefined, href: d.unit_id ? `/squads/${Number(d.unit_id)}#notes` : "/squads", tone: "plain" };
   }
   return { tag: "··", title: "Update", href: "/me", tone: "plain" };
 }

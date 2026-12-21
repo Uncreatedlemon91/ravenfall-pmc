@@ -83,7 +83,16 @@ export type OpSummary = {
   slots: { id: number; member_id: string | null; unit_label: string; role: { code: string } }[];
 };
 
-export type Op = Omit<OpSummary, "slots"> & {
+export const briefingFields = [
+  { key: "situation", label: "Situation", hint: "Enemy, terrain, friendly forces" },
+  { key: "mission", label: "Mission", hint: "Who, what, where, when, why" },
+  { key: "execution", label: "Execution", hint: "The plan: phases, tasks per squad, timings" },
+  { key: "sustainment", label: "Sustainment", hint: "Resupply, rally points, medical" },
+  { key: "command_signal", label: "Command and signal", hint: "Chain of command, radio nets, callsigns" },
+] as const;
+export type BriefingKey = (typeof briefingFields)[number]["key"];
+
+export type Op = Omit<OpSummary, "slots"> & Record<BriefingKey, string | null> & {
   notes: string | null;
   qualification_id: number | null;
   created_by: string | null;
@@ -96,7 +105,7 @@ export type OpSlot = {
   sort_order: number;
   member_id: string | null;
   qual_override: boolean;
-  role: { id: number; code: string; name: string; is_leader: boolean };
+  role: { id: number; code: string; name: string; is_leader: boolean; loadout: string | null };
   required: string[];
   missing: string[];
 };
@@ -106,9 +115,15 @@ export type OpDetail = {
   slots: OpSlot[];
   responses: { member_id: string; response: "reserve" | "absent" }[];
   people: Map<string, OpPerson>;
+  /** Pending swaps the viewer asked for or was asked. */
+  swaps: OpSwap[];
+  /** The viewer's place on the reserve list (1 = next in), if on it. */
+  reservePosition: number | null;
   /** When this was read, for deciding whether sign-up is open. */
   now: number;
 };
+
+export type OpSwap = { id: number; from_id: string; to_id: string; created_at: string };
 
 export type OpPerson = { id: string; callsign: string | null; discord_name: string; rank_code: string | null; status: string };
 
@@ -132,21 +147,25 @@ export async function listOps(): Promise<{ ops: OpSummary[]; now: number }> {
 export async function getOp(id: number): Promise<OpDetail | null> {
   const supabase = await createClient();
   if (!supabase) return null;
-  const [op, slots, locks, responses, roster] = await Promise.all([
+  const [op, slots, locks, responses, roster, swaps, position] = await Promise.all([
     supabase
       .from("operations")
-      .select("id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, kind, cover_image, qualification_id, notes, created_by")
+      .select(
+        "id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, kind, cover_image, qualification_id, notes, created_by, situation, mission, execution, sustainment, command_signal",
+      )
       .eq("id", id)
       .maybeSingle<Op>(),
     supabase
       .from("op_slots")
-      .select("id, unit_label, title, sort_order, member_id, qual_override, role:roles(id, code, name, is_leader)")
+      .select("id, unit_label, title, sort_order, member_id, qual_override, role:roles(id, code, name, is_leader, loadout)")
       .eq("op_id", id)
       .order("sort_order")
       .overrideTypes<Omit<OpSlot, "required" | "missing">[], { merge: false }>(),
     supabase.rpc("op_slot_locks", { p_op_id: id }),
     supabase.from("op_responses").select("member_id, response").eq("op_id", id),
     supabase.from("public_roster").select("id, callsign, discord_name, rank_code, status"),
+    supabase.from("op_swaps").select("id, from_id, to_id, created_at").eq("op_id", id).eq("status", "pending").order("created_at"),
+    supabase.rpc("reserve_position", { p_op_id: id }),
   ]);
   if (op.error || !op.data) return null;
   const lockBy = new Map(
@@ -156,6 +175,8 @@ export async function getOp(id: number): Promise<OpDetail | null> {
     op: op.data,
     slots: (slots.data ?? []).map((s) => ({ ...s, required: lockBy.get(s.id)?.required ?? [], missing: lockBy.get(s.id)?.missing ?? [] })),
     responses: (responses.data ?? []) as OpDetail["responses"],
+    swaps: (swaps.data ?? []) as OpSwap[],
+    reservePosition: typeof position.data === "number" ? position.data : null,
     now: Date.now(),
     people: new Map(((roster.data ?? []) as OpPerson[]).map((p) => [p.id, p])),
   };
@@ -175,4 +196,74 @@ export function signupOpenNow(op: Pick<Op, "status" | "starts_at" | "signup_cuto
 
 export function signupOpen(op: Pick<Op, "status" | "starts_at" | "signup_cutoff">, now: number) {
   return op.status === "published" && now < new Date(op.signup_cutoff ?? op.starts_at).getTime();
+}
+
+export type MyOp = {
+  id: number;
+  name: string;
+  starts_at: string;
+  duration_min: number;
+  kind: string;
+  role: string | null;
+  role_code: string | null;
+  unit: string | null;
+  /** Upcoming: 'slot' or 'reserve'. Past: the attendance state. */
+  state: string;
+};
+
+/** The signed-in member's upcoming ops (slotted or reserve) and the ops they attended. */
+export async function getMyOps(memberId: string): Promise<{ upcoming: MyOp[]; past: MyOp[] }> {
+  const supabase = await createClient();
+  if (!supabase) return { upcoming: [], past: [] };
+  type Join = { id: number; name: string; starts_at: string; duration_min: number; kind: string; status: string };
+  const since = new Date(Date.now() - 6 * 3600_000).toISOString();
+  const [slots, reserve, attended] = await Promise.all([
+    supabase
+      .from("op_slots")
+      .select("op_id, unit_label, title, role:roles(code, name), op:operations!inner(id, name, starts_at, duration_min, kind, status)")
+      .eq("member_id", memberId)
+      .eq("op.status", "published")
+      .gte("op.starts_at", since)
+      .overrideTypes<{ op_id: number; unit_label: string; title: string | null; role: { code: string; name: string }; op: Join }[], { merge: false }>(),
+    supabase
+      .from("op_responses")
+      .select("op:operations!inner(id, name, starts_at, duration_min, kind, status)")
+      .eq("member_id", memberId)
+      .eq("response", "reserve")
+      .eq("op.status", "published")
+      .gte("op.starts_at", since)
+      .overrideTypes<{ op: Join }[], { merge: false }>(),
+    supabase
+      .from("attendance")
+      .select("state, op:operations!inner(id, name, starts_at, duration_min, kind, status)")
+      .eq("member_id", memberId)
+      .in("state", ["present", "late"])
+      .order("recorded_at", { ascending: false })
+      .limit(40)
+      .overrideTypes<{ state: string; op: Join }[], { merge: false }>(),
+  ]);
+  const base = (o: Join) => ({ id: o.id, name: o.name, starts_at: o.starts_at, duration_min: o.duration_min, kind: o.kind });
+  const upcoming: MyOp[] = [
+    ...(slots.data ?? []).map((s) => ({ ...base(s.op), role: s.title ?? s.role.name, role_code: s.role.code, unit: s.unit_label, state: "slot" })),
+    ...(reserve.data ?? []).map((r) => ({ ...base(r.op), role: null, role_code: null, unit: null, state: "reserve" })),
+  ].sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+
+  // The slot each attended op had them in, where it still exists.
+  const pastOps = (attended.data ?? []).map((a) => a.op.id);
+  const roles = pastOps.length
+    ? await supabase
+        .from("op_slots")
+        .select("op_id, unit_label, title, role:roles(code, name)")
+        .eq("member_id", memberId)
+        .in("op_id", pastOps)
+        .overrideTypes<{ op_id: number; unit_label: string; title: string | null; role: { code: string; name: string } }[], { merge: false }>()
+    : { data: [] };
+  const roleOf = new Map((roles.data ?? []).map((r) => [r.op_id, r]));
+  const past = (attended.data ?? [])
+    .map((a) => {
+      const r = roleOf.get(a.op.id);
+      return { ...base(a.op), role: r ? (r.title ?? r.role.name) : null, role_code: r?.role.code ?? null, unit: r?.unit_label ?? null, state: a.state };
+    })
+    .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
+  return { upcoming, past };
 }

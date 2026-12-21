@@ -82,7 +82,7 @@ const users = [
   check(true, 'member claimed an open slot');
   await shot(f, 'op-member');
   await f.getByRole('button', { name: 'Attend as reserve' }).click();
-  await f.getByText("You're attending as reserve.").waitFor();
+  await f.getByText("You're on the reserve list, number 1 in line.").waitFor();
   check(sql(`select count(*) from op_slots where op_id=${opId} and member_id='${ids.Fresh}'`) === '0', 'reserve frees the slot');
 
   // Qualified member claims the medic slot

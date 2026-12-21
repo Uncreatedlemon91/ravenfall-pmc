@@ -3,6 +3,7 @@ import { Countdown } from "@/components/countdown";
 import { CoverImage } from "@/components/cover-image";
 import { LocalTime } from "@/components/local-time";
 import type { CurrentProfile } from "@/lib/auth";
+import { unreadCount } from "@/lib/notifications";
 import { listOps, signupOpen } from "@/lib/ops";
 import type { MemberRecord } from "@/lib/records";
 import { createClient } from "@/lib/supabase/server";
@@ -24,17 +25,34 @@ export async function MemberDashboard({
   ranks: Rank[];
 }) {
   const supabase = await createClient();
-  const [{ ops, now }, requirements] = await Promise.all([
+  const [{ ops, now }, requirements, unread] = await Promise.all([
     listOps(),
     supabase
       ? supabase.from("rank_requirements").select("rank_id, qualification:qualifications(code, name)")
       : Promise.resolve({ data: [] }),
+    unreadCount(),
   ]);
 
   const upcoming = ops.filter((o) => o.status === "published" && new Date(o.starts_at).getTime() > now);
   const nextOp = upcoming[0];
   const mySlot = nextOp?.slots.find((s) => s.member_id === viewer.id);
   const signedUpFor = upcoming.filter((o) => o.slots.some((s) => s.member_id === viewer.id)).length;
+
+  // This week at a glance.
+  const week = upcoming.filter((o) => new Date(o.starts_at).getTime() < now + 7 * 24 * 3600_000);
+  const weekIn = week.filter((o) => o.slots.some((s) => s.member_id === viewer.id)).length;
+  const closing = week.filter(
+    (o) =>
+      signupOpen(o, now) &&
+      new Date(o.signup_cutoff ?? o.starts_at).getTime() < now + 48 * 3600_000 &&
+      !o.slots.some((s) => s.member_id === viewer.id),
+  );
+  const glance = [
+    { label: "Ops this week", value: week.length, href: "/ops", hot: false },
+    { label: "You're slotted", value: `${weekIn}/${week.length}`, href: "/ops", hot: false },
+    { label: "Sign-up closing", value: closing.length, href: closing[0] ? `/ops/${closing[0].id}` : "/ops", hot: closing.length > 0 },
+    { label: "Unread notices", value: unread, href: "/notifications", hot: unread > 0 },
+  ];
 
   const nextRank = ranks
     .filter((r) => r.sort_order > (record.rank?.sort_order ?? -Infinity))
@@ -53,6 +71,17 @@ export async function MemberDashboard({
 
   return (
     <div className="grid gap-px overflow-hidden rounded-sm border border-border bg-border @2xl:grid-cols-[1.5fr_1fr]">
+      <ul aria-label="This week" className="grid grid-cols-2 gap-px @lg:grid-cols-4 @2xl:col-span-2">
+        {glance.map((g) => (
+          <li key={g.label} className="bg-bg">
+            <Link href={g.href} className="group relative block h-full px-5 py-4 transition-colors hover:bg-surface/60">
+              <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-500 group-hover:scale-x-100" />
+              <span className="label-mono block text-muted">{g.label}</span>
+              <span className={`mt-1 block font-display text-2xl font-bold ${g.hot ? "text-accent" : ""}`}>{g.value}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
       <div className="relative isolate overflow-hidden bg-bg p-6">
         {nextOp && coverFor(nextOp) ? (
           <>

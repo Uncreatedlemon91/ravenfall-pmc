@@ -9,7 +9,7 @@ import { CoverPicker } from "@/components/ops/cover-picker";
 import { Field, OpFields } from "@/components/ops/op-fields";
 import { OpStatusBadge } from "@/components/ops/op-status";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
-import { getOp, groupSlots, type Op, type OpSlot, type OpStatus } from "@/lib/ops";
+import { briefingFields, getOp, groupSlots, type Op, type OpSlot, type OpStatus } from "@/lib/ops";
 import { listMembers, type MemberSummary } from "@/lib/records";
 import { createClient } from "@/lib/supabase/server";
 
@@ -69,7 +69,15 @@ async function Editor({ params, viewer }: { params: PageProps<"/ops/[id]/edit">[
         <ActionForm action={updateOp} submitLabel="Save" buttonClassName="btn-primary px-5 py-2.5" className="mt-5 !space-y-6">
           <input type="hidden" name="op_id" value={op.id} />
           <OpFields op={op} />
-          <Field label="Notes (optional)" htmlFor="notes">
+          <fieldset className="space-y-4">
+            <legend className="label-mono text-muted">Briefing (each part optional; empty parts are hidden)</legend>
+            {briefingFields.map((f) => (
+              <Field key={f.key} label={f.label} htmlFor={f.key}>
+                <textarea id={f.key} name={f.key} rows={3} maxLength={2000} defaultValue={op[f.key] ?? ""} placeholder={f.hint} className={inputClass} />
+              </Field>
+            ))}
+          </fieldset>
+          <Field label="Other notes (optional)" htmlFor="notes">
             <textarea id="notes" name="notes" rows={3} maxLength={2000} defaultValue={op.notes ?? ""} placeholder="Muster time, server, comms channel" className={inputClass} />
           </Field>
         </ActionForm>

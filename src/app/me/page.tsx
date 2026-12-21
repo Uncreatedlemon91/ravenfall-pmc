@@ -9,6 +9,7 @@ import { MemberDashboard } from "@/components/member-dashboard";
 import { MemberRecordView, PersonnelBanner, type RecordSection } from "@/components/member-record";
 import { BannerSkeleton, PageBanner } from "@/components/page-banner";
 import { pageArt } from "@/content/nav";
+import { CalendarFeed, MyOps } from "@/components/my-ops";
 import { Onboarding } from "@/components/onboarding";
 import { AvailabilityEditor } from "@/components/week-grid";
 import { getMemberActivity } from "@/lib/activity";
@@ -59,6 +60,7 @@ async function Profile() {
 
   const before: RecordSection[] = [
     { id: "overview", title: "Overview", wide: true, node: <MemberDashboard record={record} viewer={profile} ranks={catalogue.ranks} /> },
+    { id: "your-ops", title: "Your ops", subtitle: "Ops you're slotted in or on reserve for, and the ones you've attended.", wide: true, node: <MyOps memberId={record.id} /> },
     {
       id: "availability",
       title: "When can you play?",
@@ -66,6 +68,7 @@ async function Profile() {
       wide: true,
       node: <AvailabilityEditor initial={availability?.data?.hours ?? []} />,
     },
+    { id: "calendar", title: "Calendar", subtitle: "Ops in your own calendar app.", node: <CalendarFeed /> },
     { id: "activity", title: "Unit activity", node: <ActivityFeed items={activity} links /> },
   ];
   const after: RecordSection[] = [

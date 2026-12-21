@@ -239,6 +239,14 @@ export async function runTick(db: Db | null, publicDb: Db | null, daily: boolean
   }
   if (leaders) jobs.push(["drift", () => driftReport(db, now)]);
   jobs.push([
+    "signup_reminders",
+    async () => {
+      const { data, error } = await db.rpc("queue_signup_reminders");
+      if (error) throw new Error(`queue_signup_reminders: ${error.message}`);
+      return Number(data ?? 0);
+    },
+  ]);
+  jobs.push([
     "notices_pruned",
     async () => {
       const { data, error } = await db.rpc("prune_notices");
