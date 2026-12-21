@@ -99,12 +99,34 @@ export function Shutters({ children }: { children: ReactNode }) {
     return () => el.removeEventListener("wheel", onWheel);
   }, [desktop, active, go, panels, labels.length]);
 
-  // Keyboard: arrows, Page Up/Down, Home and End (not while typing).
+  // Keyboard: arrows, Page Up/Down, Space, Home and End (not while typing).
   useEffect(() => {
     if (!desktop) return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (e.altKey || e.ctrlKey || e.metaKey || t?.closest("input, textarea, select, [contenteditable], iframe, summary")) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp" || (e.key === " " && !t?.closest("button, a"))) {
+        // Up and down behave like the mouse wheel: scroll a long panel first,
+        // then move to the next panel; past the last one, on to the footer.
+        const down = e.key === "ArrowDown" || (e.key === " " && !e.shiftKey);
+        if (window.scrollY > 1) return; // the page is scrolled towards the footer: let it scroll
+        const scroller = panels()[active]?.querySelector<HTMLElement>(".panel-scroll");
+        if (scroller) {
+          const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+          const atTop = scroller.scrollTop <= 2;
+          if ((down && !atBottom) || (!down && !atTop)) {
+            e.preventDefault();
+            scroller.scrollBy({ top: (down ? 1 : -1) * scroller.clientHeight * 0.4, behavior: "smooth" });
+            return;
+          }
+        }
+        if (down && active >= labels.length - 1) return; // past the last panel: on down to the footer
+        e.preventDefault();
+        if (Date.now() < lock.current) return; // still moving: a held key moves one panel at a time
+        lock.current = Date.now() + WHEEL_LOCK_MS;
+        go(active + (down ? 1 : -1));
+        return;
+      }
       const next = { ArrowRight: active + 1, PageDown: active + 1, ArrowLeft: active - 1, PageUp: active - 1, Home: 0, End: Infinity }[e.key];
       if (next === undefined) return;
       e.preventDefault();
@@ -112,7 +134,7 @@ export function Shutters({ children }: { children: ReactNode }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [desktop, active, go, labels.length]);
+  }, [desktop, active, go, panels, labels.length]);
 
   return (
     <div className="relative">
