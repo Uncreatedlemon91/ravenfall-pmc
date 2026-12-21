@@ -227,7 +227,7 @@ function FeedbackSummary({ feedback, name }: { feedback: Feedback[]; name: (id: 
           <li key={r} className="flex items-center gap-2 font-mono text-xs text-muted">
             <span className="w-3">{r}</span>
             <span className="h-2 flex-1 rounded-sm bg-surface-2">
-              <span className="block h-2 rounded-sm bg-accent" style={{ width: `${(n / feedback.length) * 100}%` }} />
+              <span data-fill className="block h-2 rounded-sm bg-accent" style={{ width: `${(n / feedback.length) * 100}%` }} />
             </span>
             <span className="w-4 text-right">{n}</span>
           </li>

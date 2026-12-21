@@ -31,6 +31,7 @@ export function Slats({
         </span>
       ))}
       <span className={`absolute inset-0 bg-gradient-to-r ${shade}`} />
+      <span className="grain" />
       <span className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-bg" />
     </div>
   );

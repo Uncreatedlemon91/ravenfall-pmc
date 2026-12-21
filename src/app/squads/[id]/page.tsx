@@ -156,7 +156,7 @@ async function Squad({ params, viewer }: { params: PageProps<"/squads/[id]">["pa
               <ul className="space-y-2">
                 {upcoming.map(({ op, ours }) => (
                   <li key={op.id}>
-                    <Link href={`/ops/${op.id}`} className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-sm border border-border bg-surface/40 p-4 transition-colors hover:border-muted/60">
+                    <Link data-reveal href={`/ops/${op.id}`} className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-sm border border-border bg-surface/40 p-4 transition-colors hover:border-muted/60">
                       <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-500 group-hover:scale-x-100" />
                       <span>
                         <span className="font-medium">{op.name}</span>

@@ -24,7 +24,7 @@ export default function NewTrainingPage() {
         is proposed for the qualification. Training does not count towards attendance rates.
       </p>
       <div className="mt-8 space-y-6">
-        <Suspense fallback={<div className="card h-80 animate-pulse" />}>
+        <Suspense fallback={<div className="card h-80 animate-scan" />}>
           <RequireTier min="leader" next="/ops/new/training">
             {() => <TrainingForm />}
           </RequireTier>

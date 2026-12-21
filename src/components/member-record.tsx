@@ -462,7 +462,7 @@ function Attendance({ attendance }: { attendance: NonNullable<MemberRecord["atte
             <dd className="mt-1 text-xs text-muted">{small}</dd>
             {bar !== null ? (
               <dd className="mt-3 h-1 rounded-full bg-surface-2" aria-hidden>
-                <span className={`block h-1 rounded-full ${bar >= 75 ? "bg-ok" : bar >= 50 ? "bg-warn" : "bg-accent"}`} style={{ width: `${bar}%` }} />
+                <span data-fill className={`block h-1 rounded-full ${bar >= 75 ? "bg-ok" : bar >= 50 ? "bg-warn" : "bg-accent"}`} style={{ width: `${bar}%` }} />
               </dd>
             ) : null}
           </div>

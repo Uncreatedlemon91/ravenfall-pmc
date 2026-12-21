@@ -24,7 +24,7 @@ export const metadata: Metadata = { title: "Application" };
 
 export default function ApplicationPage({ params }: PageProps<"/admin/applications/[id]">) {
   return (
-    <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+    <Suspense fallback={<div className="card h-96 animate-scan" />}>
       <RequireTier min="leader" next="/admin/applications">
         {(viewer) => <ApplicationDetail params={params} viewer={viewer} />}
       </RequireTier>

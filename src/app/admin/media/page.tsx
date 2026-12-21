@@ -24,7 +24,7 @@ type Row = {
 
 export default function MediaAdminPage() {
   return (
-    <Suspense fallback={<div className="card h-80 animate-pulse" />}>
+    <Suspense fallback={<div className="card h-80 animate-scan" />}>
       <RequireTier min="leader" next="/admin/media">
         {() => <Queue />}
       </RequireTier>

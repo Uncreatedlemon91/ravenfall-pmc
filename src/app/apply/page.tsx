@@ -50,7 +50,7 @@ export default function ApplyPage() {
           <SectionHeading id="application" n={1}>
             Your application
           </SectionHeading>
-          <Suspense fallback={<div className="h-64 animate-pulse rounded-sm border border-border bg-surface/40" />}>
+          <Suspense fallback={<div className="h-64 animate-scan rounded-sm border border-border bg-surface/40" />}>
             <ApplyGate />
           </Suspense>
         </section>

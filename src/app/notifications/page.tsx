@@ -102,7 +102,7 @@ function NoticeList({ notices }: { notices: Notice[] }) {
         return (
           <li key={n.id}>
             {/* A plain link (no prefetch): opening marks the notice read. */}
-            <a
+            <a data-reveal
               href={`/notifications/open/${n.id}`}
               className={`group relative flex items-start gap-4 px-5 py-4 transition-colors hover:bg-surface-2/60 ${unread ? "" : "opacity-75 hover:opacity-100"}`}
             >

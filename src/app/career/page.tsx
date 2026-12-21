@@ -24,7 +24,7 @@ export default function CareerPage() {
         </p>
       </PageBanner>
       <div className="mx-auto max-w-6xl px-5 py-12">
-        <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+        <Suspense fallback={<div className="card h-96 animate-scan" />}>
           <RequireTier min="member" next="/career">
             {(viewer) => <Ladder viewer={viewer} />}
           </RequireTier>
@@ -86,7 +86,7 @@ async function Ladder({ viewer }: { viewer: CurrentProfile }) {
           <ul className="grid gap-3 md:grid-cols-2">
             {forMe.map((t) => (
               <li key={t.id}>
-                <Link
+                <Link data-reveal
                   href={`/ops/${t.id}`}
                   className={`group relative flex h-full items-center gap-4 overflow-hidden rounded-sm border bg-surface/40 p-4 transition-colors hover:border-muted/60 ${t.forNext ? "border-accent/40" : "border-border"}`}
                 >

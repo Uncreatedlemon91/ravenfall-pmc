@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Edit operation" };
 export default function EditOpPage({ params }: PageProps<"/ops/[id]/edit">) {
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
-      <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+      <Suspense fallback={<div className="card h-96 animate-scan" />}>
         <RequireTier min="leader" next="/ops">
           {(viewer) => <Editor params={params} viewer={viewer} />}
         </RequireTier>

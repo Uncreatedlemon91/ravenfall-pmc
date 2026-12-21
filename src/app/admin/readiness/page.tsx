@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Readiness" };
 
 export default function ReadinessPage() {
   return (
-    <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+    <Suspense fallback={<div className="card h-96 animate-scan" />}>
       <RequireTier min="leader" next="/admin/readiness">
         {(viewer) => <Readiness viewer={viewer} />}
       </RequireTier>
@@ -153,7 +153,7 @@ async function Readiness({ viewer }: { viewer: CurrentProfile }) {
             const gap = Math.max(0, c.slots_needing - c.holders);
             const pct = c.slots_needing ? Math.min(100, (c.holders / c.slots_needing) * 100) : 100;
             return (
-              <div key={c.id} className={`rounded-sm border bg-surface/40 p-4 ${gap || c.holders_lacking ? "border-warn/50" : "border-border"}`}>
+              <div data-reveal key={c.id} className={`rounded-sm border bg-surface/40 p-4 ${gap || c.holders_lacking ? "border-warn/50" : "border-border"}`}>
                 <p className="flex items-baseline justify-between gap-2">
                   <span>
                     <span className="font-mono text-accent">{c.code}</span> <span className="text-sm">{c.name}</span>
@@ -164,7 +164,7 @@ async function Readiness({ viewer }: { viewer: CurrentProfile }) {
                   </span>
                 </p>
                 <div className="mt-2 h-0.5 bg-surface-2" aria-hidden>
-                  <div className={`h-0.5 ${!c.slots_needing ? "bg-muted/40" : gap ? "bg-warn" : "bg-accent"}`} style={{ width: `${pct}%` }} />
+                  <div data-fill className={`h-0.5 ${!c.slots_needing ? "bg-muted/40" : gap ? "bg-warn" : "bg-accent"}`} style={{ width: `${pct}%` }} />
                 </div>
                 <p className="mt-2 text-xs text-muted">
                   {gap ? <span className="text-warn">{gap} short · </span> : null}

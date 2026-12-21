@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Catalogue" };
 
 export default function CataloguePage() {
   return (
-    <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+    <Suspense fallback={<div className="card h-96 animate-scan" />}>
       <RequireTier min="admin" next="/admin/catalogue">
         {() => <Catalogue />}
       </RequireTier>

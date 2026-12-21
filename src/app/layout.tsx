@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Barlow_Condensed, Inter, JetBrains_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { GuestBanner } from "@/components/guest-banner";
+import { MotionObserver, PageShutter } from "@/components/motion";
 import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/toaster";
 import { site } from "@/content/site";
@@ -43,6 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter />
         <Toaster />
+        <MotionObserver />
+        <Suspense fallback={null}>
+          <PageShutter />
+        </Suspense>
       </body>
     </html>
   );

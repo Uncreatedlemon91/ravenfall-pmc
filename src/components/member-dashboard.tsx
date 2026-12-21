@@ -74,7 +74,7 @@ export async function MemberDashboard({
       <ul aria-label="This week" className="grid grid-cols-2 gap-px @lg:grid-cols-4 @2xl:col-span-2">
         {glance.map((g) => (
           <li key={g.label} className="bg-bg">
-            <Link href={g.href} className="group relative block h-full px-5 py-4 transition-colors hover:bg-surface/60">
+            <Link data-reveal href={g.href} className="group relative block h-full px-5 py-4 transition-colors hover:bg-surface/60">
               <span aria-hidden className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-500 group-hover:scale-x-100" />
               <span className="label-mono block text-muted">{g.label}</span>
               <span className={`mt-1 block font-display text-2xl font-bold ${g.hot ? "text-accent" : ""}`}>{g.value}</span>
@@ -137,7 +137,7 @@ export async function MemberDashboard({
             {needed.length > 0 ? (
               <>
                 <div className="mt-4 h-1 rounded-full bg-surface-2" aria-hidden>
-                  <div className="h-1 rounded-full bg-accent" style={{ width: `${progress * 100}%` }} />
+                  <div data-fill className="h-1 rounded-full bg-accent" style={{ width: `${progress * 100}%` }} />
                 </div>
                 <ul className="mt-3 flex flex-wrap gap-1.5">
                   {needed.map((q) => (

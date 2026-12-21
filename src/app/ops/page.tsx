@@ -37,7 +37,7 @@ export default function OpsPage() {
         </p>
       </PageBanner>
       <div className="mx-auto max-w-6xl px-5 py-12">
-        <Suspense fallback={<div className="card h-64 animate-pulse" />}>
+        <Suspense fallback={<div className="card h-64 animate-scan" />}>
           <Ops />
         </Suspense>
       </div>
@@ -217,7 +217,7 @@ function NextUp({ op, viewerId, now }: { op: OpSummary; viewerId: string; now: n
   const cover = coverFor(op);
   const filled = op.slots.filter((s) => s.member_id).length;
   return (
-    <Link
+    <Link data-reveal
       href={`/ops/${op.id}`}
       className="group relative grid overflow-hidden rounded-sm border border-accent/40 bg-surface/50 transition-colors hover:border-accent md:grid-cols-[1.2fr_1fr]"
     >
@@ -295,11 +295,13 @@ function OpCard({
   );
   const cls = `group relative flex flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden rounded-sm border border-border bg-surface/40 p-4 transition-colors hover:border-muted/60 sm:flex-nowrap ${dim ? "opacity-60" : ""}`;
   return href ? (
-    <Link href={href} className={cls}>
+    <Link data-reveal href={href} className={cls}>
       {inner}
     </Link>
   ) : (
-    <div className={cls}>{inner}</div>
+    <div data-reveal className={cls}>
+      {inner}
+    </div>
   );
 }
 
@@ -312,7 +314,7 @@ function Fill({ filled, total }: { filled: number; total: number }) {
         <span className="text-muted">/{total}</span> <span className="text-xs text-muted">filled</span>
       </p>
       <div className="mt-1.5 h-0.5 bg-surface-2" aria-hidden>
-        <div className="h-0.5 bg-accent" style={{ width: `${pct}%` }} />
+        <div data-fill className="h-0.5 bg-accent" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

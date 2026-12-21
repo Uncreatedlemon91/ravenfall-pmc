@@ -13,7 +13,7 @@ const tabs: ApplicationStatus[] = ["pending", "approved", "denied", "withdrawn"]
 
 export default function ApplicationsPage({ searchParams }: PageProps<"/admin/applications">) {
   return (
-    <Suspense fallback={<div className="card h-64 animate-pulse" />}>
+    <Suspense fallback={<div className="card h-64 animate-scan" />}>
       <RequireTier min="leader" next="/admin/applications">
         {() => <ApplicationsList searchParams={searchParams} />}
       </RequireTier>

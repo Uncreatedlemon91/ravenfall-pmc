@@ -23,7 +23,7 @@ export default function NewOpPage() {
         <Link href="/ops/new/training" className="text-accent hover:text-accent-hover">Schedule training</Link>.
       </p>
       <div className="mt-8">
-        <Suspense fallback={<div className="card h-80 animate-pulse" />}>
+        <Suspense fallback={<div className="card h-80 animate-scan" />}>
           <RequireTier min="leader" next="/ops/new">
             {() => (
               <div className="space-y-6">

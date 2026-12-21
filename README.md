@@ -272,6 +272,22 @@ Edit the `alt` descriptions in `src/content/wallpapers.json` afterwards. To chan
 
 The landing page is four panels on desktop (the unit's intro, about, next operations, and requirements with the apply button) (`src/app/page.tsx`): visitors move sideways with the wheel, arrow keys, a trackpad swipe or the section bar, and each panel's wallpaper opens like a set of shutters. Pick a panel's backdrop with `art("<file name>", …)` there. Phones, and browsers without JavaScript, get the usual long page; reduced-motion settings skip the animation.
 
+## Motion
+
+Animation follows the slat language of the landing page, with two shared easings in `src/app/globals.css` (`--ease-slat` for wipes, `--ease-arrive` for things settling in).
+
+- **Page changes:** a set of slats closes over the page and pulls back (`PageShutter` in `src/components/motion.tsx`).
+- **Loading:** skeletons show a scan sweep instead of a pulse.
+- **Banners:** artwork carries a film-grain and scratch layer.
+- **The mark:** the logo sharpens in with an orange glow.
+- **Op briefings:** briefing text types out.
+- **Countdowns:** show seconds in the last hour, and a pulsing LIVE tag once an op starts.
+- **Data:** fill bars grow, banner numbers count up, and cards and section headings rise in as they scroll into view.
+- **Feedback:** your slot gets a stamp, the bell swings when a new notice arrives, and a member who swaps slots glides to the new one.
+- **Phones:** the panel art opens as shutters.
+
+Mark an element with `data-reveal` (rise in when scrolled to), `data-fill` (a bar whose width is set inline) or `data-type` (type out text) to use the same motion. Hiding only applies once JavaScript has started, so nothing is hidden without it. Reduced-motion settings turn all of it off.
+
 ## Discord notifications
 
 Set these in Vercel (Project → Settings → Environment Variables):

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, ViewTransition, type ReactNode } from "react";
 import { answerSwap, claimSlot, leaveSlot, messageOp, nudgeOp, requestSwap, respond } from "@/app/ops/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
 import { Countdown } from "@/components/countdown";
@@ -109,7 +109,7 @@ async function PublicBriefing({ params, signedIn }: { params: PageProps<"/ops/[i
               <span className="block text-right">
                 {filled}/{op.slots_total} filled
                 <span className="mt-1.5 block h-0.5 w-24 bg-surface-2" aria-hidden>
-                  <span className="block h-0.5 bg-accent" style={{ width: `${pct}%` }} />
+                  <span data-fill className="block h-0.5 bg-accent" style={{ width: `${pct}%` }} />
                 </span>
               </span>
             </Row>
@@ -250,7 +250,7 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
             <div className="relative max-w-3xl divide-y divide-border/60 rounded-sm border border-border bg-surface/40">
               <span className="absolute inset-y-0 left-0 w-0.5 bg-accent/60" aria-hidden />
               {briefing.map((f, i) => (
-                <div key={f.key} className="p-6">
+                <div key={f.key} data-type className="p-6">
                   <h3 className="label-mono text-accent">
                     <span className="text-muted">{String(i + 1).padStart(2, "0")} ·</span> {f.label}
                   </h3>
@@ -258,7 +258,7 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
                 </div>
               ))}
               {op.notes ? (
-                <div className="p-6">
+                <div data-type className="p-6">
                   {briefing.length ? <h3 className="label-mono text-muted">Other notes</h3> : null}
                   <p className={`whitespace-pre-line leading-relaxed ${briefing.length ? "mt-2" : ""}`}>{op.notes}</p>
                 </div>
@@ -286,6 +286,7 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
               return (
                 <div
                   key={g.label}
+                  data-reveal
                   role="group"
                   aria-label={g.label}
                   className="group relative overflow-hidden rounded-sm border border-border bg-surface/40 transition-colors hover:border-muted/60"
@@ -299,7 +300,7 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
                         <span className="text-muted">/{g.items.length}</span>
                       </p>
                       <div className="mt-1 h-0.5 bg-surface-2" aria-hidden>
-                        <div className="h-0.5 bg-accent" style={{ width: `${pct}%` }} />
+                        <div data-fill className="h-0.5 bg-accent" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   </header>
@@ -532,7 +533,7 @@ function SlotRow({
   const mine = slot.member_id === viewerId;
   const locked = slot.missing.length > 0;
   return (
-    <li className={`flex min-h-12 items-center gap-3 py-2 text-sm sm:min-h-0 ${mine ? "-mx-2 rounded-sm bg-accent/10 px-2" : ""}`}>
+    <li className={`flex min-h-12 items-center gap-3 py-2 text-sm sm:min-h-0 ${mine ? "stamp -mx-2 rounded-sm bg-accent/10 px-2" : ""}`}>
       <span
         title={slot.role.name}
         className={`w-12 shrink-0 font-mono text-xs ${slot.role.is_leader ? "text-accent" : "text-muted"}`}
@@ -542,9 +543,12 @@ function SlotRow({
       <span className="min-w-0 flex-1 truncate">
         {slot.member_id ? (
           <>
-            <Link href={`/members/${slot.member_id}`} className="hover:text-accent-hover">
-              {holder ? `${holder.rank_code ?? ""} ${holder.callsign ?? holder.discord_name}`.trim() : "Member"}
-            </Link>
+            {/* Named per member, so a swap glides each name to its new slot. */}
+            <ViewTransition name={`holder-${slot.member_id}`} share="slot-holder" default="none">
+              <Link href={`/members/${slot.member_id}`} className="inline-block hover:text-accent-hover">
+                {holder ? `${holder.rank_code ?? ""} ${holder.callsign ?? holder.discord_name}`.trim() : "Member"}
+              </Link>
+            </ViewTransition>
             {slot.qual_override && isLeader ? <span className="ml-2 text-xs text-warn" title="Placed by a leader without the required qualifications">override</span> : null}
           </>
         ) : (

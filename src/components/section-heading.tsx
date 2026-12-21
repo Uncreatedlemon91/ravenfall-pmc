@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
  */
 export function SectionHeading({ id, n, aside, children }: { id?: string; n?: number; aside?: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-t border-border pt-5">
+    <div data-reveal className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-t border-border pt-5">
       <h2 id={id} className="flex items-baseline gap-3">
         {n ? (
           <span className="font-mono text-xs text-accent" aria-hidden>
