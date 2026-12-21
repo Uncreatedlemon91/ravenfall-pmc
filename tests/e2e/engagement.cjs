@@ -122,6 +122,13 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR
   const course = sql(`select id from operations where name='Course Alpha'`);
   check(sql(`select kind || ':' || qualification_id || ':' || status from operations where id=${course}`) === `training:${quals[0]}:draft`, 'training draft created with its qualification');
   check(sql(`select count(*) from op_slots where op_id=${course}`) === '5', 'one instructor and four trainee seats');
+  const wallpapers = require('../../src/content/wallpapers.json').map((w) => w.file);
+  const cover = sql(`select cover_image from operations where id=${course}`);
+  check(wallpapers.includes(cover), 'new training gets a random wallpaper cover');
+  await l.getByRole('heading', { name: 'Cover image' }).waitFor();
+  await l.getByRole('button', { name: 'Shuffle' }).click();
+  await l.getByText('Cover updated.').waitFor();
+  check(wallpapers.includes(sql(`select cover_image from operations where id=${course}`)), 'leader can reshuffle the cover');
   await shot(l, 'training-edit');
 
   // --- Debrief on a completed op -----------------------------------------------
@@ -133,6 +140,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR
 
   await l.goto(`${APP}/ops/${op}`, { waitUntil: 'load' });
   await l.getByRole('heading', { name: 'After action' }).waitFor();
+  check(await l.locator('header img[src^="/wallpapers/"]').count() === 1, 'op page shows a cover banner');
   await l.getByLabel('Summary').fill('Took the ridge in twenty minutes. Comms were clean.');
   await l.getByLabel('Sustain (one per line)').fill('Fire control\nMedic coverage');
   await l.getByLabel('Improve (one per line)').fill('Faster regroup');
@@ -266,4 +274,6 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR
 
   check(errors.length === 0, 'no browser errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();
+  // Leave no ops behind: the other suites count upcoming ops and attendance.
+  sql(`delete from operations where name like 'Op Kestrel%' or name like 'Course %'`);
 })().catch((e) => { console.error(e.message); process.exit(1); });

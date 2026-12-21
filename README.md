@@ -222,6 +222,18 @@ Three things in `src/content/site.ts` make the biggest difference once filled in
 - **`media`**: extra screenshots or YouTube clips, shown after the footage members submit and leaders approve. The landing-page Media section stays hidden until there is some.
 - **`testimonials`**: short quotes from current members, with their permission. The section stays hidden while the list is empty.
 
+## Wallpapers and op covers
+
+The artwork in `public/wallpapers/` (listed in `src/content/wallpapers.json`) is used for the landing-page hero, the share image shown when the site is linked, and op covers. Every new op or training gets a random wallpaper as its cover; it shows on the op cards, the op page banner, the dashboard and the Discord announcement. Leaders can shuffle it or pick another on the op's edit page.
+
+To add more images (any size; they're converted to WebP at 1920 px and 800 px):
+
+```bash
+node scripts/add-wallpapers.mjs path/to/folder-or-images
+```
+
+Edit the `alt` descriptions in `src/content/wallpapers.json` afterwards. To change the hero and share image, set `"hero": true` on one entry, then run `node scripts/add-wallpapers.mjs --share`.
+
 ## Discord notifications
 
 Set these in Vercel (Project → Settings → Environment Variables):

@@ -1,0 +1,135 @@
+[
+  {
+    "file": "buddy-team.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "A machine gunner and his partner watch a pink dusk sky from a ridge"
+  },
+  {
+    "file": "bunker.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Soldiers crawl through long grass to clear a brick bunker"
+  },
+  {
+    "file": "fire.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "A fireteam moves past a burning vehicle"
+  },
+  {
+    "file": "gun-team.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "A gun team fights from a sandbagged trench"
+  },
+  {
+    "file": "gustaf.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "A soldier walks through tall grass carrying a Carl Gustaf recoilless rifle"
+  },
+  {
+    "file": "handshake.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Two squad leaders shake hands before an operation"
+  },
+  {
+    "file": "insurgents.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Insurgent fighters hold a village street"
+  },
+  {
+    "file": "m240.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "An M240 gunner covers the treeline from behind sandbags"
+  },
+  {
+    "file": "m249.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "An M249 gunner fires while his team leader points out a target"
+  },
+  {
+    "file": "medical.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "A medic treats a casualty in the grass"
+  },
+  {
+    "file": "pkm.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Fighters advance behind a PKM machine gun"
+  },
+  {
+    "file": "rangers.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Rangers move through a forest clearing"
+  },
+  {
+    "file": "rays.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Gunners hold a ruined building as light streams through the roof"
+  },
+  {
+    "file": "rpd.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "An RPD machine gun set up at a sunlit classroom window"
+  },
+  {
+    "file": "russians.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Russian infantry advance with rifles raised"
+  },
+  {
+    "file": "school.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Soldiers assault a schoolhouse under smoke"
+  },
+  {
+    "file": "smoke.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "A team leader directs his men through smoke"
+  },
+  {
+    "file": "sunset-2.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "A squad gathers around their leader at sunset",
+    "hero": true
+  },
+  {
+    "file": "sunset.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Soldiers on patrol across a savanna at sunset"
+  },
+  {
+    "file": "trench.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "A soldier steadies a machine gun in a wooden trench"
+  },
+  {
+    "file": "weapons-squad.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "A weapons squad engages from the prone with rifles and a machine gun"
+  },
+  {
+    "file": "weapons.webp",
+    "width": 1920,
+    "height": 1080,
+    "alt": "Rifles, a light machine gun and kit laid out on a table"
+  }
+]

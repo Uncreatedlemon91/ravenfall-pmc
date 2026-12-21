@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Countdown } from "@/components/countdown";
+import { CoverImage } from "@/components/cover-image";
 import { Wordmark } from "@/components/wordmark";
 import { hero, site } from "@/content/site";
 import { getDiscordPresence, getSiteStats } from "@/lib/stats";
+import { heroWallpaper } from "@/lib/wallpapers";
 
 export function Hero() {
   return (
@@ -11,6 +13,12 @@ export function Hero() {
       {site.heroImage ? (
         // eslint-disable-next-line @next/next/no-img-element -- decorative full-bleed background
         <img src={site.heroImage} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-35" />
+      ) : heroWallpaper ? (
+        <>
+          <CoverImage wallpaper={heroWallpaper} sizes="100vw" priority className="-z-20 opacity-60" />
+          {/* Keep the copy on the left readable over the artwork */}
+          <div aria-hidden className="absolute inset-0 -z-20 bg-gradient-to-r from-bg via-bg/80 to-bg/10" />
+        </>
       ) : null}
       {/* Atmosphere: orange glow, tactical grid, fade to page background */}
       <div

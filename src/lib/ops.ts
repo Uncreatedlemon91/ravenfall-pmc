@@ -12,6 +12,7 @@ export type PublicOp = {
   game_mode: string | null;
   slots_total: number;
   slots_open: number;
+  cover_image: string | null;
 };
 
 /** The next published operations, for the public landing page. */
@@ -25,7 +26,7 @@ export async function getUpcomingOps(limit = 3): Promise<PublicOp[]> {
 
   const { data, error } = await supabase
     .from("public_ops")
-    .select("id, name, starts_at, duration_min, map, game_mode, slots_total, slots_open")
+    .select("id, name, starts_at, duration_min, map, game_mode, slots_total, slots_open, cover_image")
     .eq("status", "published")
     .gte("starts_at", new Date().toISOString())
     .order("starts_at")
@@ -52,6 +53,7 @@ export type OpSummary = {
   status: OpStatus;
   signup_cutoff: string | null;
   kind: "operation" | "training";
+  cover_image: string | null;
   slots: { id: number; member_id: string | null; unit_label: string; role: { code: string } }[];
 };
 
@@ -90,7 +92,7 @@ export async function listOps(): Promise<{ ops: OpSummary[]; now: number }> {
   if (!supabase) return { ops: [], now: Date.now() };
   const { data, error } = await supabase
     .from("operations")
-    .select("id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, kind, slots:op_slots(id, member_id, unit_label, role:roles(code))")
+    .select("id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, kind, cover_image, slots:op_slots(id, member_id, unit_label, role:roles(code))")
     .order("starts_at")
     .overrideTypes<OpSummary[], { merge: false }>();
   if (error) {
@@ -107,7 +109,7 @@ export async function getOp(id: number): Promise<OpDetail | null> {
   const [op, slots, locks, responses, roster] = await Promise.all([
     supabase
       .from("operations")
-      .select("id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, kind, qualification_id, notes, created_by")
+      .select("id, name, starts_at, duration_min, map, game_mode, status, signup_cutoff, kind, cover_image, qualification_id, notes, created_by")
       .eq("id", id)
       .maybeSingle<Op>(),
     supabase

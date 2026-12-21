@@ -203,4 +203,9 @@ select pg_temp.expect($$select count(*) >= 1 from activity_feed(50) where kind =
 select pg_temp.expect_error($$select * from notification_log$$, 'visitors read the notification log');
 commit;
 
+-- Op covers ---------------------------------------------------------------------
+select pg_temp.expect_error($$update operations set cover_image = '../secret.png' where id = (select id from o)$$, 'cover must be a wallpaper file name');
+update operations set cover_image = 'sunset-2.webp' where id = (select id from o);
+select pg_temp.expect($$select cover_image = 'sunset-2.webp' from public_ops where id = (select id from o)$$, 'public schedule shows the cover');
+
 \echo ALL ENGAGEMENT TESTS PASSED

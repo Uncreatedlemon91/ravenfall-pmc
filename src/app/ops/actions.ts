@@ -6,6 +6,7 @@ import { after } from "next/server";
 import { friendlyError, type ActionState } from "@/lib/action-state";
 import { discordTime, notifyMembers, siteLink } from "@/lib/discord";
 import { createClient } from "@/lib/supabase/server";
+import { coverFor, isWallpaper, randomWallpaper, wallpaperThumb } from "@/lib/wallpapers";
 
 const uuid = /^[0-9a-f-]{36}$/i;
 const statuses = ["draft", "published", "completed", "cancelled"] as const;
@@ -89,7 +90,8 @@ function parseDetails(fd: FormData): Details | string {
 export async function createOp(_s: ActionState, fd: FormData): Promise<ActionState> {
   const d = parseDetails(fd);
   if (typeof d === "string") return { error: d };
-  const { data, error } = await (await db()).rpc("create_operation", {
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("create_operation", {
     p_name: d.name,
     p_starts_at: d.starts_at,
     p_duration_min: d.duration_min,
@@ -98,6 +100,7 @@ export async function createOp(_s: ActionState, fd: FormData): Promise<ActionSta
     p_cutoff_min: d.cutoff_min,
   });
   if (error) return { error: friendlyError(error) };
+  await assignCover(supabase, Number(data));
   updateTag("ops");
   redirect(`/ops/${data}/edit`);
 }
@@ -220,11 +223,14 @@ type Db = Awaited<ReturnType<typeof db>>;
 async function announceOp(supabase: Db, opId: number) {
   const { data: op } = await supabase
     .from("operations")
-    .select("id, name, starts_at, duration_min, map, game_mode, signup_cutoff, slots:op_slots(id)")
+    .select("id, name, starts_at, duration_min, map, game_mode, signup_cutoff, cover_image, slots:op_slots(id)")
     .eq("id", opId)
     .maybeSingle();
   if (!op) return;
   const where = [op.map, op.game_mode].filter(Boolean).join(" · ");
+  const cover = coverFor(op);
+  // Discord fetches the picture itself, so it needs the site's public address.
+  const image = cover && process.env.NEXT_PUBLIC_SITE_URL ? siteLink(wallpaperThumb(cover)) : undefined;
   await notifyMembers(
     [
       `📣 **New operation: ${op.name}**`,
@@ -232,6 +238,8 @@ async function announceOp(supabase: Db, opId: number) {
       `${op.slots.length} slots · sign-up closes ${discordTime(op.signup_cutoff ?? op.starts_at, "R")}`,
       `Claim your slot: ${siteLink(`/ops/${op.id}`)}`,
     ].join("\n"),
+    [],
+    image,
   );
 }
 
@@ -271,7 +279,8 @@ export async function createTraining(_s: ActionState, fd: FormData): Promise<Act
   if (!Number.isInteger(duration) || duration < 15 || duration > 720) return { error: "Duration: 15–720 minutes." };
   if (!Number.isInteger(capacity) || capacity < 1 || capacity > 40) return { error: "Trainees: 1–40." };
   if (!Number.isInteger(cutoff) || cutoff < 0 || cutoff > 2880) return { error: "Sign-up cut-off: 0–2880 minutes before start." };
-  const { data, error } = await (await db()).rpc("create_training", {
+  const supabase = await db();
+  const { data, error } = await supabase.rpc("create_training", {
     p_name: name,
     p_starts_at: starts.toISOString(),
     p_duration_min: duration,
@@ -280,6 +289,26 @@ export async function createTraining(_s: ActionState, fd: FormData): Promise<Act
     p_cutoff_min: cutoff,
   });
   if (error) return { error: friendlyError(error) };
+  await assignCover(supabase, Number(data));
   updateTag("ops");
   redirect(`/ops/${data}/edit`);
+}
+
+/** Leaders change an op's cover image, or reshuffle it. */
+export async function setOpCover(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const op = id(fd, "op_id");
+  const choice = text(fd, "cover_image");
+  const file = choice === "random" ? randomWallpaper() : choice;
+  if (!op || !file || !isWallpaper(file)) return { error: "Choose an image." };
+  const { error } = await (await db()).from("operations").update({ cover_image: file }).eq("id", op);
+  if (error) return { error: friendlyError(error) };
+  return finish("Cover updated.");
+}
+
+/** Every new op or training gets a random wallpaper as its cover. */
+async function assignCover(supabase: Db, opId: number) {
+  const file = randomWallpaper();
+  if (!file || !opId) return;
+  const { error } = await supabase.from("operations").update({ cover_image: file }).eq("id", opId);
+  if (error) console.error("assignCover:", error.message);
 }

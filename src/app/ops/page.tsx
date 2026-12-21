@@ -3,9 +3,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Countdown } from "@/components/countdown";
 import { LocalTime } from "@/components/local-time";
+import { CoverImage } from "@/components/cover-image";
 import { OpStatusBadge } from "@/components/ops/op-status";
 import { getCurrentProfile, hasTier, type CurrentProfile } from "@/lib/auth";
 import { getUpcomingOps, listOps, signupOpen, type OpSummary } from "@/lib/ops";
+import { coverFor } from "@/lib/wallpapers";
 
 export const metadata: Metadata = { title: "Operations" };
 
@@ -64,7 +66,8 @@ async function PublicOps({ signedIn }: { signedIn: boolean }) {
         <ol className="space-y-3">
           {ops.map((op) => (
             <li key={op.id} className="card flex flex-wrap items-center justify-between gap-4 p-5">
-              <div>
+              <OpThumb op={op} />
+              <div className="min-w-0 flex-1">
                 <p className="display text-xl">{op.name}</p>
                 <p className="mt-1 flex flex-wrap gap-x-3 font-mono text-sm">
                   <LocalTime iso={op.starts_at} />
@@ -138,6 +141,7 @@ function OpRow({ op, viewerId, now }: { op: OpSummary; viewerId: string; now: nu
   return (
     <li>
       <Link href={`/ops/${op.id}`} className="card flex flex-wrap items-center gap-x-6 gap-y-3 p-5 transition hover:border-accent/60">
+        <OpThumb op={op} />
         <div className="w-full sm:w-auto sm:min-w-56 sm:flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <p className="display text-xl">{op.name}</p>
@@ -162,5 +166,16 @@ function OpRow({ op, viewerId, now }: { op: OpSummary; viewerId: string; now: nu
         </p>
       </Link>
     </li>
+  );
+}
+
+/** A small cover image at the start of an op row (hidden on phones). */
+function OpThumb({ op }: { op: { id: number; cover_image: string | null } }) {
+  const cover = coverFor(op);
+  if (!cover) return null;
+  return (
+    <div className="relative hidden aspect-video w-36 shrink-0 overflow-hidden rounded-sm bg-surface-2 sm:block" aria-hidden>
+      <CoverImage wallpaper={cover} sizes="144px" />
+    </div>
   );
 }

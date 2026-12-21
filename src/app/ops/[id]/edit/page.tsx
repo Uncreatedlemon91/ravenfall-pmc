@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { addOpSlot, assignOpSlot, deleteOp, deleteOpSlot, retitleOpSlot, setOpStatus, updateOp } from "@/app/ops/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
+import { CoverPicker } from "@/components/ops/cover-picker";
 import { Field, OpFields } from "@/components/ops/op-fields";
 import { OpStatusBadge } from "@/components/ops/op-status";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
@@ -60,6 +61,8 @@ async function Editor({ params, viewer }: { params: PageProps<"/ops/[id]/edit">[
       </div>
 
       <StatusBar op={op} isAdmin={hasTier(viewer, "admin")} />
+
+      <CoverPicker op={op} />
 
       <section className="card p-6" aria-labelledby="details">
         <h2 id="details" className="display text-xl">Details</h2>
