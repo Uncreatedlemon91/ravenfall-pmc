@@ -27,7 +27,24 @@ export type RecordSection = { id: string; title: string; subtitle?: string; lead
  * portrait and status beside it, and their slot, service and attendance
  * along the foot.
  */
-export function PersonnelBanner({ record, viewer, slotLabel }: { record: MemberRecord; viewer: CurrentProfile; slotLabel: string | null }) {
+export function PersonnelBanner({
+  record,
+  viewer,
+  slotLabel,
+  eyebrow = "Unit · Personnel file",
+  back = { href: "/members", label: "All members" },
+  art = pageArt.members,
+  children,
+}: {
+  record: MemberRecord;
+  viewer: CurrentProfile;
+  slotLabel: string | null;
+  eyebrow?: string;
+  back?: { href: string; label: string } | null;
+  art?: string;
+  /** Shown under the bio (shortcuts on the dashboard). */
+  children?: ReactNode;
+}) {
   const isLeader = hasTier(viewer, "leader");
   const seesPrivate = isLeader || viewer.id === record.id;
   const ribbons = record.awards.filter((a) => a.status === "approved");
@@ -37,15 +54,15 @@ export function PersonnelBanner({ record, viewer, slotLabel }: { record: MemberR
 
   return (
     <PageBanner
-      wallpaper={wallpaperNamed(pageArt.members)}
-      eyebrow="Unit · Personnel file"
+      wallpaper={wallpaperNamed(art)}
+      eyebrow={eyebrow}
       title={
         <>
           {record.rank ? <span className="text-accent">{record.rank.code} </span> : null}
           {record.callsign ?? record.discord_name}
         </>
       }
-      back={{ href: "/members", label: "All members" }}
+      back={back ?? undefined}
       aside={
         <div className="flex flex-col items-end gap-3">
           <Portrait record={record} size="h-20 w-20 sm:h-24 sm:w-24" />
@@ -56,7 +73,7 @@ export function PersonnelBanner({ record, viewer, slotLabel }: { record: MemberR
         { label: "Slot", value: <span className="font-mono text-lg">{slotLabel ?? "Unassigned"}</span> },
         { label: "In service", value: record.joined_at ? <span title={record.joined_at.slice(0, 10)}>{serviceLength(record.joined_at)}</span> : "—" },
         ...(record.timezone ? [{ label: "Time zone", value: <span className="text-lg">{record.timezone.replaceAll("_", " ")}</span> }] : []),
-        ...(a ? [{ label: "Attendance, 30 days", value: pct(a.attended_30, a.counted_30) }] : []),
+        ...(a ? [{ label: "Attendance, 30 days", value: pct(a.attended_30, a.counted_30) }, { label: "Op streak", value: a.streak }] : []),
       ]}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-muted">
@@ -85,30 +102,35 @@ export function PersonnelBanner({ record, viewer, slotLabel }: { record: MemberR
           {leave.reason ? <span className="text-muted"> · {leave.reason}</span> : null}
         </p>
       ) : null}
+      {children}
     </PageBanner>
   );
 }
 
 /**
- * A member's service record. On their own page ("page") the sections run
- * down one column beside a numbered index; on the dashboard ("embedded")
- * a compact header leads and the sections sit two to a row.
+ * A member's service record as numbered sections down one column, beside an
+ * index that follows the reader. Pages add their own sections before and
+ * after it.
  */
 export function MemberRecordView({
   record,
   viewer,
-  slotLabel,
   catalogue,
   extras = [],
-  layout = "embedded",
+  before = [],
+  after = [],
+  omit = [],
 }: {
   record: MemberRecord;
   viewer: CurrentProfile;
-  slotLabel: string | null;
   catalogue: Catalogue;
   /** More sections (mentor, commendations), placed after the service record. */
   extras?: RecordSection[];
-  layout?: "page" | "embedded";
+  /** Sections ahead of the service record, and after it (before leadership's). */
+  before?: RecordSection[];
+  after?: RecordSection[];
+  /** Ids of record sections to leave out (a page with its own version of one). */
+  omit?: string[];
 }) {
   const isSelf = viewer.id === record.id;
   const isLeader = hasTier(viewer, "leader");
@@ -117,7 +139,8 @@ export function MemberRecordView({
   const quals = record.quals.filter((q) => q.status === "approved" || (seesPending && q.status === "proposed"));
   const awards = record.awards.filter((a) => a.status === "approved" || (seesPending && a.status === "proposed"));
 
-  const sections: RecordSection[] = [
+  const all: RecordSection[] = [
+    ...before,
     { id: "qualifications", title: "Qualifications", node: <QualList quals={quals} isAdmin={isAdmin} /> },
     { id: "awards", title: "Awards", node: <AwardList awards={awards} /> },
     { id: "rank-history", title: "Rank history", node: <RankHistory promotions={record.promotions} /> },
@@ -128,6 +151,7 @@ export function MemberRecordView({
     ...((isSelf || isLeader) && record.leaves.length > 0
       ? [{ id: "leave", title: "Leave of absence", node: <LeaveList leaves={record.leaves} /> }]
       : []),
+    ...after,
     ...(isLeader && !isSelf
       ? [{ id: "notes", title: "Leadership notes", subtitle: "Leaders and admins only. Never shown to the member.", leaders: true, wide: true, node: <LeadershipNotes record={record} viewer={viewer} /> }]
       : []),
@@ -145,31 +169,17 @@ export function MemberRecordView({
       ? [{ id: "admin", title: "Admin", subtitle: "Permission tier and status. Discharging or setting Guest removes them from their slot.", leaders: true, wide: true, node: <AdminPanel record={record} isSelf={isSelf} /> }]
       : []),
   ];
+  const sections = all.filter((s) => !omit.includes(s.id) || before.includes(s) || after.includes(s));
   const n = (i: number) => String(i + 1).padStart(2, "0");
 
-  if (layout === "page") {
-    return (
-      <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[13rem_1fr]">
-        <div className="min-w-0 lg:row-span-full">
-          <SectionNav items={sections.map((s, i) => ({ id: s.id, n: n(i), title: s.title, leaders: s.leaders }))} />
-        </div>
-        <div className="min-w-0 space-y-14">
-          {sections.map((s, i) => (
-            <Section key={s.id} n={n(i)} {...s} />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-10">
-      <RecordHeader record={record} slotLabel={slotLabel} isLeader={isLeader} />
-      <div className="grid gap-x-12 gap-y-12 lg:grid-cols-2">
+    <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[13rem_1fr]">
+      <div className="min-w-0 lg:row-span-full">
+        <SectionNav items={sections.map((s, i) => ({ id: s.id, n: n(i), title: s.title, leaders: s.leaders }))} />
+      </div>
+      <div className="min-w-0 space-y-14">
         {sections.map((s, i) => (
-          <div key={s.id} className={s.wide ? "lg:col-span-2" : ""}>
-            <Section n={n(i)} {...s} />
-          </div>
+          <Section key={s.id} n={n(i)} {...s} />
         ))}
       </div>
     </div>
@@ -189,60 +199,6 @@ function Section({ id, n, title, subtitle, leaders, node }: RecordSection & { n:
       {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
       <div className="mt-5 @container">{node}</div>
     </section>
-  );
-}
-
-/** The dashboard's compact version of the banner. */
-function RecordHeader({ record, slotLabel, isLeader }: { record: MemberRecord; slotLabel: string | null; isLeader: boolean }) {
-  const ribbons = record.awards.filter((a) => a.status === "approved");
-  const today = new Date().toISOString().slice(0, 10);
-  const leave = record.leaves.find((l) => l.starts_on <= today && l.ends_on >= today);
-  return (
-    <div className="card overflow-hidden">
-      <div className="flex flex-wrap items-center gap-5 p-6">
-        <Portrait record={record} size="h-20 w-20" />
-        <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-3">
-            <RankInsignia code={record.rank?.code} name={record.rank?.name} size={26} className="text-text" />
-            <span className="display truncate text-3xl">
-              {record.rank ? <span className="text-accent">{record.rank.code} </span> : null}
-              {record.callsign ?? record.discord_name}
-            </span>
-          </p>
-          <p className="mt-1 text-sm text-muted">
-            {record.rank?.name ?? "No rank"} · Discord: {record.discord_name}
-            {isLeader ? ` · ${tierLabel[record.tier]}` : ""}
-          </p>
-          {ribbons.length ? (
-            <div className="mt-3 flex max-w-xs flex-wrap gap-1" aria-label="Ribbon rack">
-              {ribbons.map((a) => (
-                <Ribbon key={a.id} colors={a.award.ribbon_colors} title={a.award.name} />
-              ))}
-            </div>
-          ) : null}
-        </div>
-        <StatusPill status={record.status} />
-      </div>
-      <dl className="flex flex-wrap border-t border-border text-sm">
-        {[
-          ["Slot", <span key="s" className="font-mono">{slotLabel ?? "Unassigned"}</span>],
-          ["In service", record.joined_at ? serviceLength(record.joined_at) : "—"],
-          ...(record.timezone ? [["Time zone", record.timezone.replaceAll("_", " ")]] : []),
-        ].map(([label, value], i) => (
-          <div key={String(label)} className={`px-6 py-3 ${i ? "border-l border-border" : ""}`}>
-            <dt className="label-mono text-muted">{label}</dt>
-            <dd className="mt-1">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {record.bio ? <p className="border-t border-border px-6 py-4 text-sm text-muted">{record.bio}</p> : null}
-      {leave ? (
-        <p className="border-t border-warn/40 bg-warn/10 px-6 py-2.5 text-sm">
-          On leave until {leave.ends_on}
-          {leave.reason ? <span className="text-muted"> · {leave.reason}</span> : null}
-        </p>
-      ) : null}
-    </div>
   );
 }
 
@@ -538,16 +494,6 @@ function Attendance({ attendance }: { attendance: NonNullable<MemberRecord["atte
         <p className="mt-4 text-sm text-muted">No ops recorded yet.</p>
       )}
     </>
-  );
-}
-
-export function Panel({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
-  return (
-    <section className="card p-5" aria-label={title}>
-      <h3 className="display text-lg">{title}</h3>
-      {subtitle ? <p className="mt-1 text-xs text-muted">{subtitle}</p> : null}
-      <div className="mt-4">{children}</div>
-    </section>
   );
 }
 

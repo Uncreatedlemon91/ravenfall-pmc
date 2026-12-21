@@ -40,11 +40,13 @@ export default async function OrbatPage() {
             </>
           )}
         </div>
-        <div className="mt-10 flex flex-wrap gap-6 text-xs text-muted">
+        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border pt-5 text-xs text-muted">
+          <span className="label-mono">Key</span>
           <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-ok" /> Active</span>
           <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-warn" /> Leave of absence</span>
           <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-muted" /> Reserve</span>
-          <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm border border-dashed border-border" /> Vacant</span>
+          <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-[2px] border border-dashed border-muted/60" /> Vacant</span>
+          <span className="flex items-center gap-2"><span className="font-mono text-[11px] text-accent">SL</span> Leader slot</span>
         </div>
       </div>
     </>

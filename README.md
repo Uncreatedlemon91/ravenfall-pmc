@@ -22,7 +22,7 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 
 **Phase 3, ORBAT and records (done):**
 
-- `/orbat`: the live platoon chart, with rank insignia, status (active, leave, reserve) and vacant slots. The landing page preview uses the same data.
+- `/orbat`: the live platoon chart. Command shows as a strip of slot cards; each squad is a numbered panel with its callsign, how many slots are filled, and its fireteams. Rank insignia, status (active, leave, reserve) and vacant slots throughout. The landing page preview uses the same data.
 - `/members` and `/members/[id]`: the member directory and personnel files. A file opens with the member's rank, portrait, status, slot and time in service over artwork, then numbered sections (qualifications, awards, rank history, attendance, commendations, mentor, leave, and leadership's notes and tools) with an index that follows the reader down the page.
 - Leaders propose qualifications, awards and rank changes from a member's file and write leadership notes. Admins' changes apply straight away.
 - `/admin/approvals`: admins approve or reject proposals. Promotions are refused until the member holds the rank's required qualifications (PVT needs RASP, and so on).
@@ -53,7 +53,7 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - Logo mark, favicon and home-screen icon, and a share image for links posted in Discord and elsewhere (`src/app/opengraph-image.tsx`). Sitemap and robots.txt.
 - Landing page: live operator count, open slots and a countdown to the next op in the hero; a numbers band; "what happens next" enlistment steps. Optional Discord "N online" count.
 - Operations: countdowns, "Add to calendar" (`.ics`) on published ops, larger claim buttons on phones and toast confirmations.
-- `/me` is now a dashboard for members: next op and your slot, attendance streak, and what your next rank needs.
+- `/me` is a dashboard for members, laid out like a personnel file: a banner with your rank, slot, time in service, attendance and streak, plus shortcuts; then numbered sections with a following index: overview (next op and your slot, what your next rank needs), availability, unit activity, your service record, profile, leave and account.
 - Signed-in applicants see a banner until they finish applying, and then where their application stands.
 - `/members`: search, and filters by squad, qualification and status. Console tabs show counts of work waiting.
 - Discord pings to the members' channel: op published, placed in a slot (mentions only that member) and "sign-up closes soon" reminders (see [Discord notifications](#discord-notifications)).

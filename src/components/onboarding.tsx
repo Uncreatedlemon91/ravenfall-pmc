@@ -60,7 +60,7 @@ export async function Onboarding({ record, viewer }: { record: MemberRecord; vie
   const fresh = age < 7 * DAY;
 
   return (
-    <section aria-labelledby="welcome" className="card relative overflow-hidden border-accent/40 p-6">
+    <section aria-labelledby="welcome" className="relative overflow-hidden rounded-sm border border-accent/40 bg-surface/40 p-6">
       <span className="absolute inset-x-0 top-0 h-1 bg-accent" aria-hidden />
       <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr]">
         <div>

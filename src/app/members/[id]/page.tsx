@@ -32,7 +32,7 @@ async function Record({ params, viewer }: { params: PageProps<"/members/[id]">["
     <>
       <PersonnelBanner record={record} viewer={viewer} slotLabel={slotLabel} />
       <div className="mx-auto max-w-6xl px-5 py-12">
-        <MemberRecordView record={record} viewer={viewer} catalogue={catalogue} slotLabel={slotLabel} extras={extras} layout="page" />
+        <MemberRecordView record={record} viewer={viewer} catalogue={catalogue} extras={extras} />
       </div>
     </>
   );
