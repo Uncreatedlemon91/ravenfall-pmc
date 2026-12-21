@@ -117,6 +117,11 @@ const users = [
   await anon.goto(APP + '/ops', { waitUntil: 'load' });
   await anon.getByText(OP).waitFor();
   check(await anon.locator('main').getByRole('link', { name: 'Sign in' }).isVisible(), 'visitors see the schedule and a sign-in prompt');
+  await anon.getByRole('link', { name: new RegExp(OP) }).first().click();
+  await anon.getByRole('heading', { name: OP }).waitFor();
+  check(await anon.locator('main').getByRole('link', { name: 'Apply to join' }).isVisible(), 'visitors open a public briefing with an Apply button');
+  check(!(await anon.getByText('Muster in the Ravenfall Discord').count()), 'the briefing hides the notes from visitors');
+  check(!(await anon.getByRole('button', { name: 'Claim' }).count()), 'visitors cannot claim slots');
   await anon.goto(APP + '/', { waitUntil: 'load' });
   await anon.getByRole('link', { name: OP }).waitFor();
   check(true, 'landing page lists the op');

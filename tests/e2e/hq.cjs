@@ -37,7 +37,7 @@ const seen = async (locator) => (await locator.first().waitFor({ timeout: 10000 
   await anon.locator('header').getByRole('link', { name: 'Sign in' }).waitFor();
   const anonNav = await anon.locator('header nav[aria-label="Main"] a').allTextContents();
   for (let i = 0; i < anonNav.length; i++) anonNav[i] = anonNav[i].replace(/^\d+/, '');
-  check(anonNav.join(',') === 'Ops,ORBAT', `visitors' menu is just Ops and ORBAT (${anonNav.join(', ')})`);
+  check(anonNav.join(',') === 'Ops,ORBAT,Media,FAQ', `visitors' menu is Ops, ORBAT, Media and FAQ (${anonNav.join(', ')})`);
 
   // Member opens a transfer request
   const w = await page('wren@test.local');

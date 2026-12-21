@@ -85,6 +85,15 @@ export function MobileNav({ account = { signedIn: false, isMember: false, isLead
               ))}
             </nav>
           )}
+          {!account.isMember ? (
+            <div className="mt-8 rounded-sm border border-accent/40 bg-surface/50 p-5">
+              <p className="display text-xl">Ready to deploy?</p>
+              <p className="mt-1 text-sm text-muted">Applications take about five minutes.</p>
+              <NavLink href="/apply" onClick={close} className="btn-primary mt-4 w-full justify-center py-3" activeClassName="" inactiveClassName="">
+                Apply to join
+              </NavLink>
+            </div>
+          ) : null}
           <p className="eyebrow mt-10">Account</p>
           <nav aria-label="Account" className="mt-2">
             {accountLinks.map((l) => (

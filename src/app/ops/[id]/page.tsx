@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { RequireTier } from "@/app/admin/guard";
+import { Suspense, type ReactNode } from "react";
 import { claimSlot, leaveSlot, respond } from "@/app/ops/actions";
 import { ActionForm } from "@/components/action-form";
 import { Countdown } from "@/components/countdown";
@@ -11,19 +10,125 @@ import { Debrief } from "@/components/ops/debrief";
 import { LocalTime } from "@/components/local-time";
 import { OpStatusBadge } from "@/components/ops/op-status";
 import { SectionHeading } from "@/components/section-heading";
-import { hasTier, type CurrentProfile } from "@/lib/auth";
+import { getCurrentProfile, hasTier, type CurrentProfile } from "@/lib/auth";
 import { coverFor } from "@/lib/wallpapers";
-import { getOp, groupSlots, signupOpen, type OpDetail, type OpPerson, type OpSlot } from "@/lib/ops";
+import { getOp, getPublicOp, groupSlots, signupOpen, signupOpenNow, type OpDetail, type OpPerson, type OpSlot } from "@/lib/ops";
 
 export const metadata: Metadata = { title: "Operation" };
 
 export default function OpPage({ params }: PageProps<"/ops/[id]">) {
   return (
     <Suspense fallback={<BannerSkeleton wide />}>
-      <RequireTier min="member" next="/ops">
-        {(viewer) => <Operation params={params} viewer={viewer} />}
-      </RequireTier>
+      <Gate params={params} />
     </Suspense>
+  );
+}
+
+/** Members get the full op; visitors and applicants get the public briefing. */
+async function Gate({ params }: { params: PageProps<"/ops/[id]">["params"] }) {
+  const viewer = await getCurrentProfile();
+  if (viewer && hasTier(viewer, "member")) return <Operation params={params} viewer={viewer} />;
+  return <PublicBriefing params={params} signedIn={!!viewer} />;
+}
+
+const duration = (min: number) => `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, "0")}m`;
+
+async function PublicBriefing({ params, signedIn }: { params: PageProps<"/ops/[id]">["params"]; signedIn: boolean }) {
+  const id = Number((await params).id);
+  if (!Number.isInteger(id) || id <= 0) notFound();
+  const op = await getPublicOp(id);
+  if (!op) notFound();
+  const filled = op.slots_total - op.slots_open;
+  const pct = op.slots_total ? (filled / op.slots_total) * 100 : 0;
+  const upcoming = op.status === "published";
+  const open = signupOpenNow(op);
+
+  return (
+    <>
+      <PageBanner
+        wallpaper={coverFor(op)}
+        eyebrow={op.kind === "training" ? "Field · Training" : "Field · Operation"}
+        title={op.name}
+        back={{ href: "/ops", label: "All operations" }}
+        stats={[
+          ...(op.map ? [{ label: "Map", value: op.map }] : []),
+          ...(op.game_mode ? [{ label: "Mode", value: op.game_mode }] : []),
+          { label: "Duration", value: duration(op.duration_min) },
+          { label: "Slots filled", value: <>{filled}<span className="text-muted">/{op.slots_total}</span></> },
+        ]}
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <OpStatusBadge status={op.status} closed={!open} />
+          <span className="font-mono text-sm"><LocalTime iso={op.starts_at} /></span>
+          {upcoming ? <Countdown iso={op.starts_at} durationMin={op.duration_min} className="font-mono text-sm text-accent" /> : null}
+        </div>
+        {upcoming ? (
+          <a href={`/ops/${op.id}/calendar`} className="mt-4 inline-flex items-center gap-2 text-sm text-muted hover:text-text" download>
+            <CalendarIcon /> Add to calendar
+          </a>
+        ) : null}
+      </PageBanner>
+      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <section aria-labelledby="join" className="min-w-0 space-y-5">
+          <SectionHeading id="join" n={1}>{upcoming ? "Deploy with us" : "After action"}</SectionHeading>
+          <div className="relative rounded-sm border border-accent/40 bg-surface/50 p-6 sm:p-8">
+            <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" aria-hidden />
+            <p className="display text-2xl">
+              {!upcoming
+                ? "This operation is complete"
+                : !open
+                  ? "Sign-up for this one has closed"
+                  : op.slots_open > 0
+                    ? `${op.slots_open} ${op.slots_open === 1 ? "slot" : "slots"} still open`
+                    : "Every slot is taken"}
+            </p>
+            <p className="mt-2 max-w-xl text-muted">
+              {upcoming
+                ? open
+                  ? "Slots, the briefing and who is going are for Ravenfall members. Apply now: approved recruits can claim a Rifleman slot from day one."
+                  : "There's always a next op. Apply now, and once approved you can claim a Rifleman slot on the next one."
+                : "Members see the full after-action report, commendations and footage. Join to be on the next one."}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/apply" className="btn-primary px-5 py-2.5">{signedIn ? "Finish your application" : "Apply to join"}</Link>
+              {signedIn ? null : (
+                <Link href={`/login?next=/ops/${op.id}`} className="btn-ghost px-5 py-2.5">Member sign-in</Link>
+              )}
+            </div>
+          </div>
+        </section>
+        <aside aria-labelledby="at-a-glance" className="space-y-5">
+          <SectionHeading id="at-a-glance" n={2}>At a glance</SectionHeading>
+          <dl className="divide-y divide-border/60 rounded-sm border border-border bg-surface/40 text-sm">
+            <Row label="Starts"><LocalTime iso={op.starts_at} /></Row>
+            {upcoming ? (
+              <Row label="Sign-up closes">{op.signup_cutoff ? <LocalTime iso={op.signup_cutoff} withZone={false} /> : "At start"}</Row>
+            ) : null}
+            <Row label="Type">{op.kind === "training" ? "Training" : "Operation"}</Row>
+            <Row label="Slots">
+              <span className="block text-right">
+                {filled}/{op.slots_total} filled
+                <span className="mt-1.5 block h-0.5 w-24 bg-surface-2" aria-hidden>
+                  <span className="block h-0.5 bg-accent" style={{ width: `${pct}%` }} />
+                </span>
+              </span>
+            </Row>
+          </dl>
+          <p className="text-sm text-muted">
+            Times are shown in your time zone. <Link href="/#faq" className="text-accent hover:text-accent-hover">Questions? Read the FAQ</Link>.
+          </p>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 px-4 py-3">
+      <dt className="label-mono text-muted">{label}</dt>
+      <dd className="text-right font-mono text-xs">{children}</dd>
+    </div>
   );
 }
 

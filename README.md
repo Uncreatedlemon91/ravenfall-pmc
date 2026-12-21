@@ -32,7 +32,7 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 
 **Phase 4, operations (done):**
 
-- `/ops`: upcoming and past operations under an artwork banner with the countdown to the next op, how many are scheduled and the open slots. The next op is a large card with its cover; the rest are rows with a calendar date, cover, fill bar and your slot; past ops fold away into an archive. Visitors see the public schedule; members see everything published, leaders also see drafts.
+- `/ops`: upcoming and past operations under an artwork banner with the countdown to the next op, how many are scheduled and the open slots. The next op is a large card with its cover; the rest are rows with a calendar date, cover, fill bar and your slot; past ops fold away into an archive. Visitors see the public schedule and can open any published op for a public briefing (time, map, mode, duration, how full it is, and an Apply button; the notes and who is going stay members-only); members see everything published, leaders also see drafts.
 - `/ops/new` and `/ops/[id]/edit` (leaders): name, start time (entered in your own time zone, stored in UTC), duration, map, mode, sign-up cut-off and optional notes (muster time, server). Map and mode are optional too: Bellum is round-based, so there is no written order. A new op starts as a draft with a copy of the standing ORBAT; leaders add, remove or retitle slots for that op only.
 - Draft → Published → Completed, or Cancelled. Only admins reopen a finished op or delete one.
 - `/ops/[id]`: the op's banner (cover, time, map, mode, duration, cut-off, fill), then numbered sections: your sign-up, the briefing, the op ORBAT (a panel per squad or fireteam with its fill), who is in reserve or absent, and the debrief once completed. Members claim one open slot; slots they lack the qualifications for show a lock and what is missing. Members can leave, attend as reserve or mark absent until the cut-off.
@@ -48,6 +48,7 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 
 **Site polish (done):**
 
+- Visitors' header links: Ops, ORBAT, Media and FAQ; the phone menu adds an "Apply to join" card.
 - Phone menu, current-page highlighting in the header and console, and a skip-to-content link.
 - The console (`/admin`) opens with an artwork banner naming the current tab, then a numbered tab bar that stays under the header as you scroll; tabs with work waiting show a count.
 - Logo mark, favicon and home-screen icon, and a share image for links posted in Discord and elsewhere (`src/app/opengraph-image.tsx`). Sitemap and robots.txt.
