@@ -36,12 +36,13 @@ async function Profile() {
   if (profile.tier === "guest") return <GuestView profile={profile} />;
 
   const supabase = await createClient();
-  const [record, catalogue, orbat, activity, availability] = await Promise.all([
+  const [record, catalogue, orbat, activity, availability, settings] = await Promise.all([
     getMemberRecord(profile.id),
     getCatalogue(),
     getOrbat(),
     getMemberActivity(12),
     supabase?.from("availability").select("hours").eq("member_id", profile.id).maybeSingle<{ hours: number[] }>(),
+    supabase?.from("profiles").select("discord_pings").eq("id", profile.id).maybeSingle<{ discord_pings: boolean }>(),
   ]);
   if (!record) return <GuestView profile={profile} />;
   const slot = orbat ? slotIndex(orbat).byMember.get(record.id) : undefined;
@@ -90,6 +91,16 @@ async function Profile() {
           <label className="block space-y-1 text-sm">
             <span className="font-medium">Bio</span>
             <textarea name="bio" rows={3} maxLength={1000} defaultValue={record.bio ?? ""} className={inputClass} />
+          </label>
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" name="discord_pings" defaultChecked={settings?.data?.discord_pings ?? true} className="mt-1 accent-accent" />
+            <span>
+              <span className="font-medium">Ping me on Discord when my record changes</span>
+              <span className="block text-muted">
+                Promotions, slot changes, qualifications, awards and answers to your requests are posted in the unit&rsquo;s
+                Discord either way. Untick this to be named there without an @mention.
+              </span>
+            </span>
           </label>
         </ActionForm>
       ),
