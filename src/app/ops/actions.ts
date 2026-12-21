@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { friendlyError, type ActionState } from "@/lib/action-state";
 import { discordTime, notifyMembers, siteLink } from "@/lib/discord";
+import { briefingFields, type BriefingKey } from "@/lib/ops";
 import { createClient } from "@/lib/supabase/server";
 import { coverFor, isWallpaper, randomWallpaper, wallpaperThumb } from "@/lib/wallpapers";
 
@@ -51,6 +52,24 @@ export async function respond(_s: ActionState, fd: FormData): Promise<ActionStat
   const { error } = await (await db()).rpc("respond_to_op", { p_op_id: op, p_response: response || null });
   if (error) return { error: friendlyError(error) };
   return finish(response === "reserve" ? "Marked as reserve." : response === "absent" ? "Marked as absent." : "Response cleared.");
+}
+
+export async function requestSwap(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const op = id(fd, "op_id");
+  const member = text(fd, "member_id");
+  if (!op || !uuid.test(member)) return { error: "Invalid request." };
+  const { error } = await (await db()).rpc("request_swap", { p_op_id: op, p_with: member });
+  if (error) return { error: friendlyError(error) };
+  return finish("Swap requested. They'll see it in their notifications.");
+}
+
+export async function answerSwap(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const swap = id(fd, "swap_id");
+  const accept = text(fd, "accept") === "yes";
+  if (!swap) return { error: "Invalid request." };
+  const { error } = await (await db()).rpc("answer_swap", { p_swap_id: swap, p_accept: accept });
+  if (error) return { error: friendlyError(error) };
+  return finish(accept ? "Swapped. You're in your new slot." : "Swap request closed.");
 }
 
 // --- Leaders ----------------------------------------------------------------
@@ -112,6 +131,12 @@ export async function updateOp(_s: ActionState, fd: FormData): Promise<ActionSta
   if (typeof d === "string") return { error: d };
   const notes = text(fd, "notes");
   if (notes.length > 2000) return { error: "Keep notes under 2000 characters." };
+  const briefing: Partial<Record<BriefingKey, string | null>> = {};
+  for (const f of briefingFields) {
+    const v = text(fd, f.key);
+    if (v.length > 2000) return { error: `Keep ${f.label.toLowerCase()} under 2000 characters.` };
+    briefing[f.key] = v || null;
+  }
   const { error } = await (await db())
     .from("operations")
     .update({
@@ -122,6 +147,7 @@ export async function updateOp(_s: ActionState, fd: FormData): Promise<ActionSta
       game_mode: d.game_mode,
       signup_cutoff: new Date(new Date(d.starts_at).getTime() - d.cutoff_min * 60_000).toISOString(),
       notes: notes || null,
+      ...briefing,
     })
     .eq("id", op);
   if (error) return { error: friendlyError(error) };

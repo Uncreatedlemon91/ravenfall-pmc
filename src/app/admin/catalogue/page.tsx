@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { saveAward, saveQualification, saveRequirements } from "@/app/admin/actions";
+import { saveAward, saveLoadout, saveQualification, saveRequirements } from "@/app/admin/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
 import { RankInsignia } from "@/components/insignia";
 import { Ribbon } from "@/components/ribbon";
@@ -25,7 +25,7 @@ async function Catalogue() {
   const supabase = (await createClient())!;
   const [{ ranks, quals, awards }, roles, roleReqs, rankReqs] = await Promise.all([
     getCatalogue(),
-    supabase.from("roles").select("id, code, name").order("id"),
+    supabase.from("roles").select("id, code, name, loadout").order("id"),
     supabase.from("role_requirements").select("role_id, qualification_id"),
     supabase.from("rank_requirements").select("rank_id, qualification_id"),
   ]);
@@ -99,10 +99,11 @@ async function Catalogue() {
       </section>
 
       <section>
-        <SectionHeading n={3}>Role requirements</SectionHeading>
+        <SectionHeading n={3}>Role requirements and loadouts</SectionHeading>
+        <p className="mt-3 text-sm text-muted">The loadout is shown to whoever holds the role in an op, under Your sign-up.</p>
         <div className="mt-5 grid gap-2 md:grid-cols-2">
-          {((roles.data ?? []) as { id: number; code: string; name: string }[]).map((r) => (
-            <Requirements key={r.id} target="role" id={r.id} quals={quals} selected={byRole.get(r.id)}>
+          {((roles.data ?? []) as { id: number; code: string; name: string; loadout: string | null }[]).map((r) => (
+            <Requirements key={r.id} target="role" id={r.id} quals={quals} selected={byRole.get(r.id)} loadout={r.loadout ?? ""}>
               <span className="w-16 font-mono text-accent">{r.code}</span>
               <span className="text-sm">{r.name}</span>
             </Requirements>
@@ -131,8 +132,11 @@ function Requirements({
   id,
   quals,
   selected,
+  loadout,
   children,
 }: {
+  /** Roles only: the kit list, edited alongside the requirements. */
+  loadout?: string;
   target: "role" | "rank";
   id: number;
   quals: { id: number; code: string; name: string }[];
@@ -145,6 +149,7 @@ function Requirements({
         {children}
         <span className="ml-auto font-mono text-xs text-muted">
           {quals.filter((q) => selected?.has(q.id)).map((q) => q.code).join(" · ") || "none"}
+          {loadout ? " · kit" : ""}
         </span>
         <span aria-hidden className="text-muted transition-transform group-open:rotate-90">›</span>
       </summary>
@@ -160,6 +165,15 @@ function Requirements({
           ))}
         </div>
       </ActionForm>
+      {loadout !== undefined ? (
+        <ActionForm action={saveLoadout} submitLabel="Save loadout" className="mt-4 border-t border-border pt-4">
+          <input type="hidden" name="id" value={id} />
+          <label className="block space-y-1 text-sm">
+            <span className="font-medium">Loadout</span>
+            <textarea name="loadout" rows={3} maxLength={1000} defaultValue={loadout} placeholder="Primary, sidearm, magazines, grenades, kit items" className={inputClass} />
+          </label>
+        </ActionForm>
+      ) : null}
     </details>
   );
 }

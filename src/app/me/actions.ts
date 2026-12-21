@@ -99,3 +99,12 @@ export async function markArticleRead(_s: ActionState, fd: FormData): Promise<Ac
   refresh();
   return { done: "Marked as read." };
 }
+
+export async function resetCalendarLink(): Promise<ActionState> {
+  const session = await me();
+  if (!session) return { error: "Please sign in again." };
+  const { error } = await session.supabase.rpc("my_calendar_token", { p_reset: true });
+  if (error) return { error: friendlyError(error) };
+  refresh();
+  return { done: "New link made. The old one has stopped working." };
+}

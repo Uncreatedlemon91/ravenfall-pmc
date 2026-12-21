@@ -133,6 +133,17 @@ export async function saveAward(_s: ActionState, fd: FormData): Promise<ActionSt
   return finish(id ? "Saved." : `${name} added.`, false);
 }
 
+/** The kit list shown to members slotted in a role. */
+export async function saveLoadout(_s: ActionState, fd: FormData): Promise<ActionState> {
+  const id = Number(fd.get("id"));
+  const loadout = String(fd.get("loadout") ?? "").trim();
+  if (!id) return { error: "Invalid request." };
+  if (loadout.length > 1000) return { error: "Keep the loadout under 1000 characters." };
+  const { error } = await (await db()).from("roles").update({ loadout: loadout || null }).eq("id", id);
+  if (error) return { error: friendlyError(error) };
+  return finish("Loadout saved.", false);
+}
+
 /** Replace the set of quals a role (or rank) requires. */
 export async function saveRequirements(_s: ActionState, fd: FormData): Promise<ActionState> {
   const target = String(fd.get("target"));

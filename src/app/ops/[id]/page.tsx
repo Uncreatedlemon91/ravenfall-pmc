@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { claimSlot, leaveSlot, respond } from "@/app/ops/actions";
+import { answerSwap, claimSlot, leaveSlot, requestSwap, respond } from "@/app/ops/actions";
 import { ActionForm } from "@/components/action-form";
 import { Countdown } from "@/components/countdown";
 import { BannerSkeleton, PageBanner } from "@/components/page-banner";
@@ -12,7 +12,7 @@ import { OpStatusBadge } from "@/components/ops/op-status";
 import { SectionHeading } from "@/components/section-heading";
 import { getCurrentProfile, hasTier, type CurrentProfile } from "@/lib/auth";
 import { coverFor } from "@/lib/wallpapers";
-import { getOp, getPublicOp, groupSlots, signupOpen, signupOpenNow, type OpDetail, type OpPerson, type OpSlot } from "@/lib/ops";
+import { briefingFields, getOp, getPublicOp, groupSlots, signupOpen, signupOpenNow, type OpDetail, type OpPerson, type OpSlot, type OpSwap } from "@/lib/ops";
 
 export const metadata: Metadata = { title: "Operation" };
 
@@ -137,7 +137,8 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
   if (!Number.isInteger(id) || id <= 0) notFound();
   const detail = await getOp(id);
   if (!detail) notFound();
-  const { op, slots, responses, people, now } = detail;
+  const { op, slots, responses, people, now, swaps, reservePosition } = detail;
+  const briefing = briefingFields.filter((f) => op[f.key]);
   const open = signupOpen(op, now);
   const started = new Date(op.starts_at).getTime() <= now;
   const isLeader = hasTier(viewer, "leader");
@@ -195,14 +196,38 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
           <p className="rounded-sm border border-accent/60 bg-accent/5 p-4 text-sm text-accent-hover">This operation was cancelled.</p>
         ) : null}
 
-        <YourSignup opId={op.id} open={open} mySlot={mySlot} myResponse={myResponse} published={op.status === "published"} />
+        <YourSignup
+          opId={op.id}
+          open={open}
+          mySlot={mySlot}
+          myResponse={myResponse}
+          published={op.status === "published"}
+          reservePosition={reservePosition}
+          swaps={swaps.filter((w) => w.from_id === viewer.id || w.to_id === viewer.id)}
+          viewerId={viewer.id}
+          slots={slots}
+          people={people}
+        />
 
-        {op.notes ? (
+        {briefing.length || op.notes ? (
           <section aria-labelledby="briefing" className="space-y-5">
             <SectionHeading id="briefing" n={next()}>Briefing</SectionHeading>
-            <div className="relative max-w-3xl rounded-sm border border-border bg-surface/40 p-6">
+            <div className="relative max-w-3xl divide-y divide-border/60 rounded-sm border border-border bg-surface/40">
               <span className="absolute inset-y-0 left-0 w-0.5 bg-accent/60" aria-hidden />
-              <p className="whitespace-pre-line leading-relaxed">{op.notes}</p>
+              {briefing.map((f, i) => (
+                <div key={f.key} className="p-6">
+                  <h3 className="label-mono text-accent">
+                    <span className="text-muted">{String(i + 1).padStart(2, "0")} ·</span> {f.label}
+                  </h3>
+                  <p className="mt-2 whitespace-pre-line leading-relaxed">{op[f.key]}</p>
+                </div>
+              ))}
+              {op.notes ? (
+                <div className="p-6">
+                  {briefing.length ? <h3 className="label-mono text-muted">Other notes</h3> : null}
+                  <p className={`whitespace-pre-line leading-relaxed ${briefing.length ? "mt-2" : ""}`}>{op.notes}</p>
+                </div>
+              ) : null}
             </div>
           </section>
         ) : null}
@@ -245,7 +270,16 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
                   </header>
                   <ul className="divide-y divide-border/60 px-4 py-1">
                     {g.items.map((s) => (
-                      <SlotRow key={s.id} slot={s} holder={s.member_id ? people.get(s.member_id) : undefined} viewerId={viewer.id} open={open} isLeader={isLeader} />
+                      <SlotRow
+                        key={s.id}
+                        slot={s}
+                        holder={s.member_id ? people.get(s.member_id) : undefined}
+                        viewerId={viewer.id}
+                        open={open}
+                        isLeader={isLeader}
+                        opId={op.id}
+                        canSwap={Boolean(mySlot) && !swaps.some((w) => w.from_id === viewer.id && w.to_id === s.member_id)}
+                      />
                     ))}
                   </ul>
                 </div>
@@ -273,24 +307,41 @@ function YourSignup({
   published,
   mySlot,
   myResponse,
+  reservePosition,
+  swaps,
+  viewerId,
+  slots,
+  people,
 }: {
   opId: number;
   open: boolean;
   published: boolean;
   mySlot: OpSlot | undefined;
   myResponse: "reserve" | "absent" | undefined;
+  reservePosition: number | null;
+  swaps: OpSwap[];
+  viewerId: string;
+  slots: OpSlot[];
+  people: OpDetail["people"];
 }) {
   if (!published) return null;
+  const name = (id: string) => {
+    const p = people.get(id);
+    return p ? `${p.rank_code ?? ""} ${p.callsign ?? p.discord_name}`.trim() : "A member";
+  };
+  const slotOf = (id: string) => slots.find((s) => s.member_id === id);
   const status = mySlot
     ? `You're in ${mySlot.unit_label} as ${mySlot.role.name}.`
     : myResponse === "reserve"
-      ? "You're attending as reserve."
+      ? reservePosition
+        ? `You're on the reserve list, number ${reservePosition} in line.`
+        : "You're attending as reserve."
       : myResponse === "absent"
         ? "You've marked yourself absent."
         : "You haven't signed up yet.";
   return (
-    <section className="space-y-5" aria-label="Your sign-up">
-      <SectionHeading n={1}>Your sign-up</SectionHeading>
+    <section className="space-y-5" aria-labelledby="your-signup">
+      <SectionHeading id="your-signup" n={1}>Your sign-up</SectionHeading>
       <div className="relative flex flex-wrap items-center justify-between gap-4 rounded-sm border border-accent/40 bg-surface/50 p-5">
         <span className="absolute inset-y-0 left-0 w-0.5 bg-accent" aria-hidden />
         <div className="flex items-center gap-4">
@@ -298,6 +349,9 @@ function YourSignup({
           <div>
             <p className="text-lg">{status}</p>
             {mySlot ? <p className="label-mono mt-1 text-muted">{mySlot.unit_label} · {mySlot.role.code}</p> : null}
+            {myResponse === "reserve" && open ? (
+              <p className="mt-1 text-sm text-muted">If a slot you&apos;re qualified for opens, you&apos;ll be moved in and notified.</p>
+            ) : null}
           </div>
         </div>
         {open ? (
@@ -326,6 +380,58 @@ function YourSignup({
           <p className="label-mono text-muted">Sign-up closed</p>
         )}
       </div>
+      {mySlot?.role.loadout ? (
+        <div className="rounded-sm border border-border bg-surface/40 p-5">
+          <h3 className="label-mono text-muted">Your kit · {mySlot.role.name}</h3>
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{mySlot.role.loadout}</p>
+        </div>
+      ) : null}
+      {swaps.length ? (
+        <ul className="space-y-2" aria-label="Slot swaps">
+          {swaps.map((w) => {
+            const incoming = w.to_id === viewerId;
+            const other = incoming ? w.from_id : w.to_id;
+            const theirs = slotOf(other);
+            return (
+              <li key={w.id} className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-warn/40 bg-warn/5 px-5 py-3 text-sm">
+                <p>
+                  {incoming ? (
+                    <>
+                      <span className="font-medium">{name(other)}</span> wants to swap: you&apos;d take{" "}
+                      {theirs ? `${theirs.role.name}, ${theirs.unit_label}` : "their slot"}.
+                    </>
+                  ) : (
+                    <>
+                      You asked <span className="font-medium">{name(other)}</span> to swap
+                      {theirs ? ` for ${theirs.role.name}, ${theirs.unit_label}` : ""}. Waiting for an answer.
+                    </>
+                  )}
+                </p>
+                {open ? (
+                  <div className="flex gap-2">
+                    {incoming ? (
+                      <ActionForm action={answerSwap} submitLabel="Accept swap" buttonClassName="btn-primary px-4 py-2 text-sm" className="!space-y-0" toast>
+                        <input type="hidden" name="swap_id" value={w.id} />
+                        <input type="hidden" name="accept" value="yes" />
+                      </ActionForm>
+                    ) : null}
+                    <ActionForm
+                      action={answerSwap}
+                      submitLabel={incoming ? "Decline" : "Withdraw"}
+                      buttonClassName="px-3 py-2 text-sm text-muted hover:text-text"
+                      className="!space-y-0"
+                      toast
+                    >
+                      <input type="hidden" name="swap_id" value={w.id} />
+                      <input type="hidden" name="accept" value="no" />
+                    </ActionForm>
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
     </section>
   );
 }
@@ -336,12 +442,17 @@ function SlotRow({
   viewerId,
   open,
   isLeader,
+  canSwap,
+  opId,
 }: {
+  opId: number;
   slot: OpSlot;
   holder: OpPerson | undefined;
   viewerId: string;
   open: boolean;
   isLeader: boolean;
+  /** The viewer holds a slot and hasn't already asked this holder. */
+  canSwap: boolean;
 }) {
   const mine = slot.member_id === viewerId;
   const locked = slot.missing.length > 0;
@@ -383,6 +494,17 @@ function SlotRow({
         )
       ) : mine ? (
         <span className="shrink-0 font-mono text-[10px] uppercase tracking-widest text-ok">You</span>
+      ) : slot.member_id && open && canSwap && !locked ? (
+        <ActionForm
+          action={requestSwap}
+          submitLabel="Swap"
+          buttonClassName="min-h-10 px-2 py-1 text-xs text-muted hover:text-accent sm:min-h-0"
+          className="!space-y-0 shrink-0"
+          toast
+        >
+          <input type="hidden" name="op_id" value={opId} />
+          <input type="hidden" name="member_id" value={slot.member_id} />
+        </ActionForm>
       ) : null}
     </li>
   );
