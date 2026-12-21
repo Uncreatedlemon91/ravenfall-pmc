@@ -11,9 +11,11 @@ const nav = [
   { href: "/admin/approvals", label: "Approvals", count: "approvals", lead: "Qualifications, awards and rank changes proposed by leaders, waiting for sign-off." },
   { href: "/hq", label: "HQ requests", count: "requests" },
   { href: "/admin/attendance", label: "Attendance", count: "attendance", lead: "Who has been turning up, who has gone quiet, and ops still waiting for their sheet." },
+  { href: "/admin/readiness", label: "Readiness", lead: "Who is ready for their next rank, and which qualifications the ORBAT is short of." },
   { href: "/admin/media", label: "Media", count: "media", lead: "Footage members have submitted for the public gallery." },
   { href: "/admin/handbook", label: "Handbook", lead: "SOPs and guides, their quizzes, and the qualifications they lead to." },
   { href: "/admin/catalogue", label: "Catalogue", lead: "Qualifications, awards, and what each role and rank needs." },
+  { href: "/admin/log", label: "Log", title: "Change log", lead: "Who changed what: ranks, slots, statuses, approvals and op changes." },
 ] as const;
 
 const num = (i: number) => String(i + 1).padStart(2, "0");

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
-import { addOpSlot, assignOpSlot, deleteOp, deleteOpSlot, retitleOpSlot, setOpStatus, updateOp } from "@/app/ops/actions";
+import { addOpSlot, assignOpSlot, deleteOp, deleteOpSlot, duplicateOp, retitleOpSlot, setOpStatus, updateOp } from "@/app/ops/actions";
+import { AvailabilityPanel } from "@/components/ops/availability-panel";
 import { ActionForm, inputClass } from "@/components/action-form";
 import { CoverPicker } from "@/components/ops/cover-picker";
 import { Field, OpFields } from "@/components/ops/op-fields";
@@ -38,6 +39,10 @@ async function Editor({ params, viewer }: { params: PageProps<"/ops/[id]/edit">[
     supabase.from("member_quals").select("member_id, qualification:qualifications(code)").eq("status", "approved"),
   ]);
   if (!detail) notFound();
+  // Who has logged leave covering the op's day (UTC), to flag in the pickers.
+  const day = detail.op.starts_at.slice(0, 10);
+  const { data: leaves } = await supabase.from("leaves").select("member_id").lte("starts_on", day).gte("ends_on", day);
+  const away = new Set(((leaves ?? []) as { member_id: string }[]).map((l) => l.member_id));
   const { op, slots } = detail;
   const held = new Map<string, Set<string>>();
   for (const q of (quals.data ?? []) as unknown as { member_id: string; qualification: { code: string } }[]) {
@@ -83,6 +88,26 @@ async function Editor({ params, viewer }: { params: PageProps<"/ops/[id]/edit">[
         </ActionForm>
       </section>
 
+      <AvailabilityPanel open={false} />
+
+      <section className="card p-6" aria-labelledby="duplicate">
+        <h2 id="duplicate" className="display text-xl">Duplicate</h2>
+        <p className="mt-1 text-sm text-muted">
+          Copies the details, briefing, cover and slots (not the people) as drafts, a week apart starting a week after this op.
+          Check each copy&apos;s time and publish it when ready.
+        </p>
+        <ActionForm action={duplicateOp} submitLabel="Make copies" buttonClassName="btn-ghost px-4 py-2" className="mt-4 flex flex-wrap items-end gap-3 !space-y-0">
+          <input type="hidden" name="op_id" value={op.id} />
+          <Field label="How many weeks" htmlFor="weeks">
+            <select id="weeks" name="weeks" defaultValue="1" className={`${inputClass} w-40`}>
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((w) => (
+                <option key={w} value={w}>{w === 1 ? "Next week only" : `${w} weeks`}</option>
+              ))}
+            </select>
+          </Field>
+        </ActionForm>
+      </section>
+
       <section aria-labelledby="op-slots">
         <h2 id="op-slots" className="display text-xl">Slots</h2>
         <p className="mt-1 text-sm text-muted">
@@ -95,7 +120,7 @@ async function Editor({ params, viewer }: { params: PageProps<"/ops/[id]/edit">[
               <h3 className="font-display text-sm uppercase tracking-[0.18em] text-muted">{g.label}</h3>
               <ul className="mt-2 divide-y divide-border/60">
                 {g.items.map((s) => (
-                  <SlotEditor key={s.id} slot={s} members={current} held={held} slotOf={slotOf} />
+                  <SlotEditor key={s.id} slot={s} members={current} held={held} slotOf={slotOf} away={away} />
                 ))}
               </ul>
             </div>
@@ -185,7 +210,10 @@ function SlotEditor({
   members,
   held,
   slotOf,
+  away,
 }: {
+  /** Members on leave (logged leave or LOA status) on the op's day. */
+  away: Set<string>;
   slot: OpSlot;
   members: MemberSummary[];
   held: Map<string, Set<string>>;
@@ -209,6 +237,7 @@ function SlotEditor({
                   {m.rank?.code ?? ""} {m.callsign ?? m.discord_name}
                   {other && other.id !== slot.id ? ` (in ${other.unit_label} ${other.role.code})` : ""}
                   {lacks.length ? ` ⚠ ${lacks.join(",")}` : ""}
+                  {away.has(m.id) || m.status === "loa" ? " · on leave" : ""}
                 </option>
               );
             })}

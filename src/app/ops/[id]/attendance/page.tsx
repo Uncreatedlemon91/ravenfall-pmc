@@ -26,7 +26,7 @@ export default function AttendancePage({ params }: PageProps<"/ops/[id]/attendan
   );
 }
 
-type Row = { memberId: string; name: string; where: string; state: AttendanceState | null; slotted: boolean };
+type Row = { memberId: string; name: string; where: string; state: AttendanceState | null; slotted: boolean; away: boolean };
 
 async function Sheet({ params }: { params: PageProps<"/ops/[id]/attendance">["params"] }) {
   const id = Number((await params).id);
@@ -38,6 +38,10 @@ async function Sheet({ params }: { params: PageProps<"/ops/[id]/attendance">["pa
     supabase.from("attendance").select("member_id, state").eq("op_id", id),
   ]);
   if (!detail) notFound();
+  // Logged leave covering the op's day: those absences are best marked excused.
+  const day = detail.op.starts_at.slice(0, 10);
+  const { data: leaves } = await supabase.from("leaves").select("member_id").lte("starts_on", day).gte("ends_on", day);
+  const away = new Set(((leaves ?? []) as { member_id: string }[]).map((l) => l.member_id));
   const { op, slots, responses, now } = detail;
   const started = new Date(op.starts_at).getTime() <= now;
   const marks = new Map(((records.data ?? []) as { member_id: string; state: AttendanceState }[]).map((r) => [r.member_id, r.state]));
@@ -53,7 +57,7 @@ async function Sheet({ params }: { params: PageProps<"/ops/[id]/attendance">["pa
   const add = (mid: string, where: string, slotted: boolean) => {
     if (seen.has(mid)) return;
     seen.add(mid);
-    rows.push({ memberId: mid, name: name(mid), where, state: marks.get(mid) ?? null, slotted });
+    rows.push({ memberId: mid, name: name(mid), where, state: marks.get(mid) ?? null, slotted, away: away.has(mid) || byId.get(mid)?.status === "loa" });
   };
   for (const s of slots) if (s.member_id) add(s.member_id, `${s.unit_label} · ${s.role.code}`, true);
   for (const r of responses) add(r.member_id, r.response === "reserve" ? "Reserve" : "Said absent", false);
@@ -118,7 +122,10 @@ async function Sheet({ params }: { params: PageProps<"/ops/[id]/attendance">["pa
                 <li key={r.memberId} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                   <div className="min-w-48 flex-1">
                     <Link href={`/members/${r.memberId}`} className="hover:text-accent-hover">{r.name}</Link>
-                    <p className="font-mono text-xs text-muted">{r.where}</p>
+                    <p className="font-mono text-xs text-muted">
+                      {r.where}
+                      {r.away ? <span className="ml-2 text-warn">On leave: mark excused</span> : null}
+                    </p>
                   </div>
                   <AttendanceButtons opId={op.id} memberId={r.memberId} current={r.state} name={r.name} />
                 </li>

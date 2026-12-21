@@ -10,7 +10,8 @@ export type NoticeKind =
   | "joined" | "rank" | "tier" | "status" | "slot" | "qual" | "award" | "staff"
   | "request" | "request_reply" | "commendation" | "mentor" | "mentee"
   | "op_published" | "op_changed" | "op_cancelled" | "op_slot" | "op_signup_closing"
-  | "swap_request" | "swap_answer" | "squad_note";
+  | "swap_request" | "swap_answer" | "squad_note"
+  | "application" | "approval" | "shop_request" | "attendance_due" | "op_message" | "op_nudge";
 
 export type Notice = {
   id: number;
@@ -141,6 +142,29 @@ export function describe(n: Pick<Notice, "kind" | "detail">): NoticeView {
         : { tag: "SW", title: `${str(d.name)} declined your swap`, href: opHref(d, "#your-signup"), tone: "plain" };
     case "squad_note":
       return { tag: "SQ", title: `${str(d.from) || "Your squad leader"} posted to ${str(d.squad)}`, body: d.body ? `“${str(d.body)}”` : undefined, href: d.unit_id ? `/squads/${Number(d.unit_id)}#notes` : "/squads", tone: "plain" };
+    case "application":
+      return { tag: "AP", title: `New application from ${str(d.name) || "a recruit"}`, body: "Read it, comment and decide in the console.", href: d.id ? `/admin/applications/${Number(d.id)}` : "/admin/applications", tone: "accent" };
+    case "approval": {
+      const what = d.kind === "promotion" ? "rank change" : d.kind === "award" ? "award" : "qualification";
+      const count = Number(d.count) || 1;
+      return {
+        tag: "OK",
+        title: count === 1 ? `A ${what} for ${str(d.name) || "a member"} needs sign-off` : `${count} ${what}s need sign-off`,
+        href: "/admin/approvals",
+        tone: "plain",
+      };
+    }
+    case "shop_request": {
+      const shop = isShop(d.shop) ? shops[d.shop].code : "HQ";
+      const kind = kinds[str(d.kind) as Kind]?.title || "request";
+      return { tag: shop, title: `New ${kind.toLowerCase()} for ${shop}`, body: d.name ? `From ${str(d.name)}.` : undefined, href: d.id ? `/hq/requests/${Number(d.id)}` : "/hq", tone: "plain" };
+    }
+    case "attendance_due":
+      return { tag: "AT", title: `Take attendance for ${str(d.op)}`, body: "The op has ended and its sheet is still open.", href: d.op_id ? `/ops/${Number(d.op_id)}/attendance` : "/admin/attendance", tone: "accent" };
+    case "op_message":
+      return { tag: "OP", title: `${str(d.from) || "Leadership"} on ${str(d.op)}`, body: d.body ? `“${str(d.body)}”` : undefined, href: opHref(d, "#updates"), tone: "accent" };
+    case "op_nudge":
+      return { tag: "OP", title: `Are you in for ${str(d.op)}?`, body: "Take a slot, go reserve or mark yourself absent so leaders can plan.", href: opHref(d, "#your-signup"), tone: "plain" };
   }
   return { tag: "··", title: "Update", href: "/me", tone: "plain" };
 }
