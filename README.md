@@ -55,6 +55,7 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 - Operations: countdowns, "Add to calendar" (`.ics`) on published ops, larger claim buttons on phones and toast confirmations.
 - `/me` is a dashboard for members, laid out like a personnel file: a banner with your rank, slot, time in service, attendance and streak, plus shortcuts; then numbered sections with a following index: overview (next op and your slot, what your next rank needs), availability, unit activity, your service record, profile, leave and account.
 - Signed-in applicants see a banner until they finish applying, and then where their application stands.
+- `/apply` and `/login` open with an artwork banner like the rest of the site. Apply shows the application (or sign-in) beside "what happens next" and the requirements; sign-in pairs "Continue with Discord" with a "New here?" panel pointing to Apply.
 - `/members`: search, and filters by squad, qualification and status. Console tabs show counts of work waiting.
 - Discord pings to the members' channel: op published, placed in a slot (mentions only that member) and "sign-up closes soon" reminders (see [Discord notifications](#discord-notifications)).
 - Themed error pages. The ORBAT page shows the standing structure when live data is unavailable.
