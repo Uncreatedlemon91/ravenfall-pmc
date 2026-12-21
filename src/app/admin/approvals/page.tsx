@@ -5,6 +5,7 @@ import { decideProposal } from "@/app/admin/actions";
 import { ActionForm } from "@/components/action-form";
 import { LocalTime } from "@/components/local-time";
 import { Ribbon } from "@/components/ribbon";
+import { ConsoleBar, SectionHeading } from "@/components/section-heading";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { RequireTier } from "../guard";
@@ -74,21 +75,21 @@ async function Approvals({ viewer }: { viewer: CurrentProfile }) {
 
   const isAdmin = hasTier(viewer, "admin");
   const total = (quals.data?.length ?? 0) + (awards.data?.length ?? 0) + (promos.data?.length ?? 0);
+  // Number only the groups shown.
+  const shown = [quals.data?.length, awards.data?.length, promos.data?.length].map((c) => (c ? 1 : 0));
+  const nth = (i: number) => shown.slice(0, i + 1).reduce<number>((a, b) => a + b, 0);
 
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="display text-2xl">Approvals</h2>
-        <p className="mt-1 text-sm text-muted">
-          {isAdmin
-            ? "Leaders propose qualifications, awards and promotions from a member's record. Approve or reject them here."
-            : "Proposals waiting for an admin. Make new ones from a member's record."}
-        </p>
-      </div>
+      <ConsoleBar>
+        {isAdmin
+          ? "Leaders propose qualifications, awards and promotions from a member's record. Approve or reject them here."
+          : "Proposals waiting for an admin. Make new ones from a member's record."}
+      </ConsoleBar>
 
-      {total === 0 ? <p className="card p-6 text-muted">Nothing waiting. All proposals have been decided.</p> : null}
+      {total === 0 ? <Clear>Nothing waiting. All proposals have been decided.</Clear> : null}
 
-      <Group title="Qualifications" count={quals.data?.length ?? 0}>
+      <Group n={nth(0)} title="Qualifications" count={quals.data?.length ?? 0}>
         {(quals.data ?? []).map((q) => (
           <Item key={q.id} kind="qual" id={q.id} isAdmin={isAdmin} member={q.member} proposer={q.proposer} at={q.created_at}>
             <span className="font-mono text-accent">{q.qualification.code}</span> {q.qualification.name}
@@ -96,7 +97,7 @@ async function Approvals({ viewer }: { viewer: CurrentProfile }) {
         ))}
       </Group>
 
-      <Group title="Awards" count={awards.data?.length ?? 0}>
+      <Group n={nth(1)} title="Awards" count={awards.data?.length ?? 0}>
         {(awards.data ?? []).map((a) => (
           <Item key={a.id} kind="award" id={a.id} isAdmin={isAdmin} member={a.member} proposer={a.proposer} at={a.created_at}>
             <span className="inline-flex items-center gap-2">
@@ -108,7 +109,7 @@ async function Approvals({ viewer }: { viewer: CurrentProfile }) {
         ))}
       </Group>
 
-      <Group title="Promotions" count={promos.data?.length ?? 0}>
+      <Group n={nth(2)} title="Promotions" count={promos.data?.length ?? 0}>
         {(promos.data ?? []).map((p) => {
           const missing = (reqByRank.get(p.to_rank.id) ?? []).filter((c) => !heldBy.get(p.member?.id ?? "")?.has(c));
           const stale = p.from_rank?.code !== p.member?.rank?.code;
@@ -125,15 +126,24 @@ async function Approvals({ viewer }: { viewer: CurrentProfile }) {
   );
 }
 
-function Group({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+function Group({ n, title, count, children }: { n: number; title: string; count: number; children: React.ReactNode }) {
   if (count === 0) return null;
   return (
     <section>
-      <h3 className="eyebrow">
+      <SectionHeading n={n}>
         {title} <span className="text-muted">({count})</span>
-      </h3>
-      <ul className="mt-3 space-y-2">{children}</ul>
+      </SectionHeading>
+      <ul className="mt-4 space-y-2">{children}</ul>
     </section>
+  );
+}
+
+function Clear({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="flex items-center gap-3 rounded-sm border border-ok/30 bg-ok/5 px-4 py-3 text-sm">
+      <span className="text-ok" aria-hidden>✓</span>
+      {children}
+    </p>
   );
 }
 
@@ -161,7 +171,7 @@ function Item({
   children: React.ReactNode;
 }) {
   return (
-    <li className="card flex flex-wrap items-center gap-4 p-4 text-sm">
+    <li className="flex flex-wrap items-center gap-4 rounded-sm border border-border bg-surface/50 p-4 text-sm transition-colors hover:border-muted/60">
       <div className="min-w-48 flex-1">
         {member ? (
           <Link href={`/members/${member.id}`} className="font-medium hover:text-accent-hover">

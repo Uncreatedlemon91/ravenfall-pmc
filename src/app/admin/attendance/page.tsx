@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { RankInsignia } from "@/components/insignia";
 import { LocalTime } from "@/components/local-time";
+import { ConsoleBar } from "@/components/section-heading";
 import { listOps } from "@/lib/ops";
 import { listMembers, type AttendanceStats, type MemberSummary } from "@/lib/records";
 import { createClient } from "@/lib/supabase/server";
@@ -61,43 +62,58 @@ async function Overview() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="display text-2xl">Attendance</h2>
-        <p className="mt-1 text-sm text-muted">
-          Completed ops since each member joined. Excused ops and ops during logged leave don&apos;t count. Inactive: no
-          ops attended in 30 days. At risk: under half.
-        </p>
-      </div>
+      <ConsoleBar>
+        Completed ops since each member joined. Excused ops and ops during logged leave don&apos;t count. Inactive: no
+        ops attended in 30 days. At risk: under half.
+      </ConsoleBar>
+
+      <dl className="grid grid-cols-2 gap-x-6 border-y border-border sm:flex sm:flex-wrap sm:gap-x-0">
+        {[
+          { label: "Members", value: rows.length, tone: "" },
+          { label: "Inactive", value: rows.filter((r) => r.flag === "inactive").length, tone: "text-accent-hover" },
+          { label: "At risk", value: rows.filter((r) => r.flag === "at-risk").length, tone: "text-warn" },
+          { label: "On leave", value: rows.filter((r) => r.flag === "loa").length, tone: "" },
+          { label: "Sheets open", value: waiting.length, tone: waiting.length ? "text-warn" : "" },
+        ].map((x, i) => (
+          <div key={x.label} className={`py-3 sm:pr-8 ${i ? "sm:border-l sm:border-border sm:pl-6" : ""}`}>
+            <dt className="label-mono text-muted">{x.label}</dt>
+            <dd className={`mt-1 font-display text-2xl font-semibold leading-none ${x.value ? x.tone : ""}`}>{x.value}</dd>
+          </div>
+        ))}
+      </dl>
 
       {waiting.length > 0 ? (
-        <section className="card border-warn/50 p-4" aria-label="Ops waiting for attendance">
-          <p className="text-sm text-warn">These ops have started but attendance isn&apos;t complete:</p>
-          <ul className="mt-2 space-y-1 text-sm">
+        <section className="rounded-sm border border-warn/40 bg-warn/5 p-4" aria-label="Ops waiting for attendance">
+          <p className="label-mono text-warn">Attendance not taken</p>
+          <ul className="mt-2 flex flex-wrap gap-2 text-sm">
             {waiting.map((o) => (
               <li key={o.id}>
-                <Link href={`/ops/${o.id}/attendance`} className="hover:text-accent-hover">{o.name}</Link>{" "}
-                <span className="text-xs text-muted"><LocalTime iso={o.starts_at} dateOnly /></span>
+                <Link href={`/ops/${o.id}/attendance`} className="inline-flex items-center gap-2 rounded-sm border border-border bg-bg px-3 py-1.5 hover:border-accent/60">
+                  {o.name}
+                  <span className="text-xs text-muted"><LocalTime iso={o.starts_at} dateOnly /></span>
+                  <span aria-hidden className="text-accent">→</span>
+                </Link>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <div className="card overflow-x-auto">
+      <div className="overflow-x-auto rounded-sm border border-border">
         <table className="w-full text-sm">
-          <thead className="border-b border-border text-left text-xs uppercase tracking-wider text-muted">
+          <thead className="border-b border-border bg-surface/70 text-left text-muted">
             <tr>
-              <th className="px-4 py-3 font-medium">Member</th>
-              <th className="px-4 py-3 font-medium">30 days</th>
-              <th className="px-4 py-3 font-medium">90 days</th>
-              <th className="px-4 py-3 font-medium">Streak</th>
-              <th className="px-4 py-3 font-medium">Last attended</th>
-              <th className="px-4 py-3 font-medium"><span className="sr-only">Flag</span></th>
+              <th className="label-mono whitespace-nowrap px-4 py-3 font-normal">Member</th>
+              <th className="label-mono whitespace-nowrap px-4 py-3 font-normal">30 days</th>
+              <th className="label-mono whitespace-nowrap px-4 py-3 font-normal">90 days</th>
+              <th className="label-mono whitespace-nowrap px-4 py-3 font-normal">Streak</th>
+              <th className="label-mono whitespace-nowrap px-4 py-3 font-normal">Last attended</th>
+              <th className="label-mono whitespace-nowrap px-4 py-3 font-normal"><span className="sr-only">Flag</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border/60">
             {rows.map(({ m, s, flag }) => (
-              <tr key={m.id}>
+              <tr key={m.id} className="transition-colors hover:bg-surface/40">
                 <td className="px-4 py-3">
                   <Link href={`/members/${m.id}`} className="flex items-center gap-2 hover:text-accent-hover">
                     <RankInsignia code={m.rank?.code ?? null} size={16} />

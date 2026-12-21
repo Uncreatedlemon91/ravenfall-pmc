@@ -1,22 +1,40 @@
 import { Suspense } from "react";
 import { getCurrentProfile, hasTier } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { ConsoleNav, type ConsoleCounts } from "./console-nav";
+import { PageBanner } from "@/components/page-banner";
+import { pageArt } from "@/content/nav";
+import { wallpaperNamed } from "@/lib/wallpapers";
+import { ConsoleEyebrow, ConsoleLead, ConsoleNav, ConsoleTitle, type ConsoleCounts } from "./console-nav";
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <p className="eyebrow">Leadership console</p>
-          <h1 className="display mt-2 text-3xl">Command</h1>
-        </div>
-        <Suspense fallback={<ConsoleNav />}>
-          <CountedNav />
+    <>
+      <PageBanner
+        wallpaper={wallpaperNamed(pageArt.console)}
+        eyebrow={
+          <Suspense fallback="Console">
+            <ConsoleEyebrow />
+          </Suspense>
+        }
+        title={
+          <Suspense fallback="Console">
+            <ConsoleTitle />
+          </Suspense>
+        }
+      >
+        <Suspense fallback={null}>
+          <ConsoleLead />
         </Suspense>
+      </PageBanner>
+      <div className="sticky top-16 z-30 border-b border-border bg-bg/90 backdrop-blur-md">
+        <div className="mx-auto max-w-6xl px-5">
+          <Suspense fallback={<ConsoleNav />}>
+            <CountedNav />
+          </Suspense>
+        </div>
       </div>
-      <div className="pt-8">{children}</div>
-    </div>
+      <div className="mx-auto max-w-6xl px-5 py-10">{children}</div>
+    </>
   );
 }
 

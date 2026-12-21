@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { ActionForm, inputClass } from "@/components/action-form";
+import { SectionHeading } from "@/components/section-heading";
 import { getCatalogue } from "@/lib/records";
 import { createClient } from "@/lib/supabase/server";
 import { deleteArticle, deleteQuestion, saveQuestion, updateArticle } from "../actions";
@@ -36,28 +37,30 @@ async function Edit({ params }: { params: PageProps<"/admin/handbook/[id]">["par
   const questions = (qs ?? []) as Question[];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/admin/handbook" className="label-mono text-muted hover:text-text">← All articles</Link>
-        <Link href={`/handbook/${a.slug}`} className="text-sm text-accent hover:text-accent-hover">View article →</Link>
+        <Link href={`/handbook/${a.slug}`} className="label-mono text-accent hover:text-accent-hover">View article →</Link>
       </div>
-      <section className="card p-6" aria-label="Article">
-        <h2 className="display text-2xl">{a.title}</h2>
-        <ActionForm action={updateArticle} submitLabel="Save article" buttonClassName="btn-primary px-5 py-2.5" className="mt-4" toast>
+      <section aria-label="Article">
+        <SectionHeading n={1}>{a.title}</SectionHeading>
+        <ActionForm action={updateArticle} submitLabel="Save article" buttonClassName="btn-primary px-5 py-2.5" className="mt-5" toast>
           <input type="hidden" name="article_id" value={a.id} />
           <ArticleFields a={a} quals={quals} />
         </ActionForm>
       </section>
 
-      <section className="card p-6" aria-labelledby="quiz-title">
-        <h2 id="quiz-title" className="display text-2xl">Quiz</h2>
-        <p className="mt-1 text-sm text-muted">
+      <section aria-labelledby="quiz-title">
+        <SectionHeading id="quiz-title" n={2} aside={<span className="label-mono text-muted">{questions.length} {questions.length === 1 ? "question" : "questions"}</span>}>
+          Quiz
+        </SectionHeading>
+        <p className="mt-2 text-sm text-muted">
           Optional. Members must get every question right to pass. Answers are never sent to their browser.
         </p>
-        <ul className="mt-6 space-y-6">
+        <ul className="mt-6 space-y-3">
           {questions.map((q, i) => (
-            <li key={q.id} className="border-t border-border pt-5">
-              <p className="label-mono text-muted">Question {i + 1}</p>
+            <li key={q.id} className="rounded-sm border border-border bg-surface/50 p-4">
+              <p className="label-mono text-accent">Question {String(i + 1).padStart(2, "0")}</p>
               <QuestionForm articleId={a.id} q={q} />
               <ActionForm action={deleteQuestion} submitLabel="Remove question" buttonClassName="mt-2 text-xs text-muted hover:text-accent-hover" confirmMessage="Remove this question?" toast>
                 <input type="hidden" name="question_id" value={q.id} />
@@ -65,7 +68,7 @@ async function Edit({ params }: { params: PageProps<"/admin/handbook/[id]">["par
             </li>
           ))}
         </ul>
-        <div className="mt-6 border-t border-border pt-5">
+        <div className="mt-6 rounded-sm border border-dashed border-border p-4">
           <p className="label-mono text-muted">Add a question</p>
           <QuestionForm articleId={a.id} />
         </div>
