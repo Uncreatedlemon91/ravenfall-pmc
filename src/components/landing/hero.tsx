@@ -20,14 +20,10 @@ export function Hero() {
           <div aria-hidden className="absolute inset-0 -z-20 bg-gradient-to-r from-bg via-bg/80 to-bg/10" />
         </>
       ) : null}
-      {/* Atmosphere: orange glow, tactical grid, fade to page background */}
+      {/* Atmosphere: orange glow, fade to page background */}
       <div
         aria-hidden
         className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_80%_20%,rgba(240,122,26,0.28),transparent_60%),radial-gradient(ellipse_50%_50%_at_0%_100%,rgba(240,122,26,0.10),transparent_70%)]"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 opacity-[0.07] [background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_80%_70%_at_50%_40%,#000_40%,transparent_100%)]"
       />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-bg" />
 
