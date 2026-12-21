@@ -140,7 +140,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR
 
   await l.goto(`${APP}/ops/${op}`, { waitUntil: 'load' });
   await l.getByRole('heading', { name: 'After action' }).waitFor();
-  check(await l.locator('header img[src^="/wallpapers/"]').count() === 1, 'op page shows a cover banner');
+  check(await l.locator('main .shutter-slat > span[style*="/wallpapers/"]').count() > 0, 'op page shows a cover banner');
   await l.getByLabel('Summary').fill('Took the ridge in twenty minutes. Comms were clean.');
   await l.getByLabel('Sustain (one per line)').fill('Fire control\nMedic coverage');
   await l.getByLabel('Improve (one per line)').fill('Faster regroup');

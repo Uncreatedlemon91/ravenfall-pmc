@@ -47,9 +47,9 @@ export function PageBanner({
         </div>
         {children ? <div className="mt-5 max-w-3xl animate-fade-up [animation-delay:80ms]">{children}</div> : null}
         {stats?.length ? (
-          <dl className="mt-8 flex flex-wrap animate-fade-up border-y border-border/70 [animation-delay:140ms]">
+          <dl className="mt-8 grid animate-fade-up grid-cols-2 gap-x-6 border-y border-border/70 [animation-delay:140ms] sm:flex sm:flex-wrap sm:gap-x-0">
             {stats.map((s, i) => (
-              <div key={s.label} className={`py-3 pr-8 ${i ? "border-l border-border/70 pl-6" : ""}`}>
+              <div key={s.label} className={`min-w-0 py-3 sm:pr-8 ${i ? "sm:border-l sm:border-border/70 sm:pl-6" : ""}`}>
                 <dt className="label-mono text-muted">{s.label}</dt>
                 <dd className="mt-1 font-display text-2xl font-semibold leading-none">{s.value}</dd>
               </div>
