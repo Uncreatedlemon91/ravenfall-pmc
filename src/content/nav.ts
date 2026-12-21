@@ -2,6 +2,8 @@
 export const mainNav = [
   { href: "/ops", label: "Ops" },
   { href: "/orbat", label: "ORBAT" },
+  { href: "/media", label: "Media" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export type MenuItem = { href: string; label: string; blurb: string; code?: string };

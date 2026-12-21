@@ -39,6 +39,32 @@ export async function getUpcomingOps(limit = 3): Promise<PublicOp[]> {
   return data ?? [];
 }
 
+export type PublicOpDetail = PublicOp & {
+  status: "published" | "completed";
+  signup_cutoff: string | null;
+  kind: "operation" | "training";
+};
+
+/** One published or completed op as visitors see it: no names, no notes. */
+export async function getPublicOp(id: number): Promise<PublicOpDetail | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("ops");
+
+  const supabase = createPublicClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from("public_ops")
+    .select("id, name, starts_at, duration_min, map, game_mode, slots_total, slots_open, cover_image, status, signup_cutoff, kind")
+    .eq("id", id)
+    .maybeSingle<PublicOpDetail>();
+  if (error) {
+    console.error("getPublicOp:", error.message);
+    return null;
+  }
+  return data;
+}
+
 // --- Member and leader views (read as the signed-in viewer; RLS decides) ---
 
 export type OpStatus = "draft" | "published" | "completed" | "cancelled";
@@ -140,6 +166,11 @@ export function groupSlots(slots: OpSlot[]) {
   const groups = new Map<string, OpSlot[]>();
   for (const s of slots) groups.set(s.unit_label, [...(groups.get(s.unit_label) ?? []), s]);
   return [...groups.entries()].map(([label, items]) => ({ label, items }));
+}
+
+/** signupOpen() as of now, for pages without a `now` of their own. */
+export function signupOpenNow(op: Pick<Op, "status" | "starts_at" | "signup_cutoff">) {
+  return signupOpen(op, Date.now());
 }
 
 export function signupOpen(op: Pick<Op, "status" | "starts_at" | "signup_cutoff">, now: number) {

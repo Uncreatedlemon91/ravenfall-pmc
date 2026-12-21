@@ -90,14 +90,11 @@ async function PublicOps({ signedIn }: { signedIn: boolean }) {
             <li key={op.id}>
               <OpCard
                 op={op}
+                href={`/ops/${op.id}`}
                 filled={op.slots_total - op.slots_open}
                 total={op.slots_total}
                 countdown
-                end={
-                  <a href={`/ops/${op.id}/calendar`} download className="label-mono text-muted hover:text-text">
-                    Add to calendar
-                  </a>
-                }
+                end={<span className="label-mono text-accent">Read the briefing →</span>}
               />
             </li>
           ))}
