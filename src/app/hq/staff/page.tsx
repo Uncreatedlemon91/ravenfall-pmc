@@ -20,7 +20,7 @@ export default function StaffPage() {
         </p>
       </PageBanner>
       <div className="mx-auto max-w-4xl px-5 py-12">
-        <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+        <Suspense fallback={<div className="card h-96 animate-scan" />}>
           <RequireTier min="admin" next="/hq/staff">
             {() => <Posts />}
           </RequireTier>

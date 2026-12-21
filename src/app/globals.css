@@ -17,15 +17,24 @@
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
-  --animate-fade-up: fade-up 220ms ease-out both;
-  --animate-toast-in: toast-in 200ms ease-out both;
+  /* One motion signature: slats and wipes use --ease-slat, things arriving
+     use --ease-arrive. */
+  --ease-slat: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-arrive: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-fade-up: fade-up 360ms var(--ease-arrive) both;
+  --animate-toast-in: toast-in 320ms var(--ease-slat) both;
+  --animate-scan: scan 1.6s var(--ease-slat) infinite;
   @keyframes toast-in {
-    from { opacity: 0; transform: translateY(12px) scale(0.98); }
-    to { opacity: 1; transform: none; }
+    from { opacity: 0.4; clip-path: inset(0 0 0 100%); transform: translateX(12px); }
+    to { opacity: 1; clip-path: inset(0); transform: none; }
   }
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(8px); }
+    from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: none; }
+  }
+  @keyframes scan {
+    from { background-position: 120% 0; }
+    to { background-position: -20% 0; }
   }
 }
 
@@ -177,13 +186,13 @@
   from { transform: scaleX(0); }
 }
 .slat-open {
-  animation: slat-open 560ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 60ms + 80ms) both;
+  animation: slat-open 560ms var(--ease-slat) calc(var(--i) * 60ms + 80ms) both;
 }
 
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   .shutters[data-ready] .shutter-slat {
     transform: scaleX(0);
-    transition: transform 520ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--i) * 55ms);
+    transition: transform 520ms var(--ease-slat) calc(var(--i) * 55ms);
   }
   .shutters[data-ready] [data-active] .shutter-slat {
     transform: scaleX(1);
@@ -193,7 +202,7 @@
     transform: translateX(3rem);
     transition:
       opacity 450ms ease 200ms,
-      transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms;
+      transform 600ms var(--ease-arrive) 200ms;
   }
   .shutters[data-ready] [data-active] .panel-inner {
     opacity: 1;
@@ -230,7 +239,7 @@
   background: var(--color-surface-2);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 260ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 260ms var(--ease-slat);
 }
 .nav-item::after {
   content: "";
@@ -240,7 +249,7 @@
   height: 2px;
   background: var(--color-accent);
   transform: scaleX(0);
-  transition: transform 260ms cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 260ms var(--ease-slat);
 }
 .nav-item:hover,
 .nav-item[aria-current="page"],
@@ -267,4 +276,174 @@
 .nav-item[aria-expanded="true"] .nav-num,
 .nav-item[data-current] .nav-num {
   color: var(--color-accent);
+}
+
+/* ================================================================
+   Motion
+   Everything below is decoration: with reduced motion the rule near
+   the top switches it off, and content never depends on it (things
+   hidden until revealed are only hidden once motion.tsx has marked
+   the page with .motion).
+   ================================================================ */
+
+/* Loading placeholders: a light sweeping across, like a slat catching sun. */
+.animate-scan {
+  background-image: linear-gradient(100deg, transparent 35%, color-mix(in oklab, var(--color-text) 6%, transparent) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Page change: the new page opens behind seven retracting slats. */
+.page-shutter {
+  position: fixed;
+  inset: 4rem 0 0;
+  z-index: 40;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.page-shutter > span {
+  background: var(--color-bg);
+  border-right: 1px solid color-mix(in oklab, var(--color-border) 50%, transparent);
+  transform-origin: right center;
+  animation: shutter-retract 380ms var(--ease-slat) calc(var(--i) * 28ms) both;
+}
+@keyframes shutter-retract {
+  to { transform: scaleX(0); }
+}
+
+/* Worn film over banner art: grain plus a few scratches that flicker as the
+   banner opens, then settle. */
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(97deg, transparent 18%, rgb(255 255 255 / 0.5) 18.1%, transparent 18.3%),
+    linear-gradient(84deg, transparent 63%, rgb(255 255 255 / 0.35) 63.08%, transparent 63.2%),
+    linear-gradient(91deg, transparent 81%, rgb(255 255 255 / 0.3) 81.05%, transparent 81.12%);
+  animation: grain-flicker 1.1s steps(1, end) 200ms both;
+}
+@keyframes grain-flicker {
+  0% { opacity: 0; }
+  12% { opacity: 0.22; }
+  24% { opacity: 0.05; }
+  38% { opacity: 0.18; }
+  52% { opacity: 0; }
+  60% { opacity: 0.16; }
+  78% { opacity: 0.06; }
+  100% { opacity: 0.09; }
+}
+
+/* Phones: banner and landing slats open once on load too. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .shutters .shutter-slat {
+    animation: slat-open 560ms var(--ease-slat) calc(var(--i) * 60ms + 80ms) both;
+  }
+}
+
+/* The mark settles in from a blur, with an orange glow that fades. */
+.logo-reveal {
+  animation: logo-reveal 800ms var(--ease-arrive) both;
+}
+@keyframes logo-reveal {
+  from { opacity: 0; filter: blur(4px) drop-shadow(0 0 10px var(--color-accent)); transform: scale(1.15); }
+  60% { filter: blur(0) drop-shadow(0 0 8px color-mix(in oklab, var(--color-accent) 60%, transparent)); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+
+/* Scroll reveals: rise into place in a short stagger. */
+.motion [data-reveal]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.motion [data-reveal] {
+  transition:
+    opacity 420ms var(--ease-arrive) calc(var(--i, 0) * 45ms),
+    transform 520ms var(--ease-arrive) calc(var(--i, 0) * 45ms),
+    color 150ms,
+    border-color 150ms,
+    background-color 150ms;
+}
+
+/* Fill bars run up to their value when they come into view. */
+.motion [data-fill] {
+  transform-origin: left center;
+  transition: transform 800ms var(--ease-slat) 120ms;
+}
+.motion [data-fill]:not([data-shown]) {
+  transform: scaleX(0);
+}
+
+/* Orders brief: the label lands, then each paragraph is printed out. */
+.motion [data-type]:not([data-shown]) > * {
+  opacity: 0;
+}
+.motion [data-type][data-shown] > :first-child {
+  animation: fade-up 300ms var(--ease-arrive) both;
+}
+.motion [data-type][data-shown] > :not(:first-child) {
+  animation: type-out 700ms steps(28, end) 180ms both;
+}
+@keyframes type-out {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+/* "You're in": a slot just claimed is stamped. */
+.stamp {
+  animation: stamp 520ms var(--ease-arrive) both;
+}
+@keyframes stamp {
+  0% { box-shadow: inset 0 0 0 2px var(--color-accent); background-color: color-mix(in oklab, var(--color-accent) 35%, transparent); transform: scale(1.03); }
+  100% { transform: none; }
+}
+
+/* The bell rings once when new notices arrive. */
+.bell-ring {
+  transform-origin: 50% 2px;
+  animation: bell-ring 900ms var(--ease-slat) both;
+}
+@keyframes bell-ring {
+  0%, 100% { transform: none; }
+  15% { transform: rotate(16deg); }
+  30% { transform: rotate(-14deg); }
+  45% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  75% { transform: rotate(3deg); }
+}
+
+/* Live ops: a radar ping around the dot. */
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-accent);
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--color-accent);
+  animation: radar 1.8s var(--ease-arrive) infinite;
+}
+@keyframes radar {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(3.2); opacity: 0; }
+}
+
+/* Swapped names glide between slots (React view transitions). */
+::view-transition-group(.slot-holder) {
+  animation-duration: 450ms;
+  animation-timing-function: var(--ease-slat);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-shutter { display: none; }
 }

@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Approvals" };
 
 export default function ApprovalsPage() {
   return (
-    <Suspense fallback={<div className="card h-64 animate-pulse" />}>
+    <Suspense fallback={<div className="card h-64 animate-scan" />}>
       <RequireTier min="leader" next="/admin/approvals">
         {(viewer) => <Approvals viewer={viewer} />}
       </RequireTier>

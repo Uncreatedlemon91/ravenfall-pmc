@@ -34,7 +34,7 @@ export default function HqPage() {
         </nav>
       </PageBanner>
       <div className="mx-auto max-w-6xl px-5 py-12">
-        <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+        <Suspense fallback={<div className="card h-96 animate-scan" />}>
           <RequireTier min="member" next="/hq">
             {(viewer) => <Hq viewer={viewer} />}
           </RequireTier>
@@ -56,7 +56,7 @@ async function Hq({ viewer }: { viewer: CurrentProfile }) {
         <section aria-labelledby="queues" className="flex flex-wrap items-stretch border-y border-border">
           <h2 id="queues" className="label-mono flex items-center py-4 pr-6 text-muted">Your queues</h2>
           {works.map((s) => (
-            <Link key={s} href={`/hq/${s}`} className="group flex items-center gap-3 border-l border-border px-5 py-4 transition-colors hover:bg-surface/60">
+            <Link data-reveal key={s} href={`/hq/${s}`} className="group flex items-center gap-3 border-l border-border px-5 py-4 transition-colors hover:bg-surface/60">
               <span className="font-mono text-lg font-semibold text-accent">{shops[s].code}</span>
               <span className="font-display text-sm uppercase tracking-[0.15em]">{shops[s].name}</span>
               <span className={`rounded-sm px-1.5 font-mono text-xs ${counts[s] ? "bg-accent text-bg" : "bg-surface-2 text-muted"}`} aria-label={`${counts[s]} open`}>

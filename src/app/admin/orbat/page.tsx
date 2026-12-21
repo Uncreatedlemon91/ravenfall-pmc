@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "ORBAT editor" };
 
 export default function OrbatEditorPage() {
   return (
-    <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+    <Suspense fallback={<div className="card h-96 animate-scan" />}>
       <RequireTier min="leader" next="/admin/orbat">
         {(viewer) => <Editor viewer={viewer} />}
       </RequireTier>

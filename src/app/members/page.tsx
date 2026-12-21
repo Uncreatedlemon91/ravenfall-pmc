@@ -24,7 +24,7 @@ export default function MembersPage() {
         <p className="text-lg text-muted">Everyone in Ravenfall: rank, slot and qualifications.</p>
       </PageBanner>
       <div className="mx-auto max-w-6xl px-5 py-12">
-        <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+        <Suspense fallback={<div className="card h-96 animate-scan" />}>
           <RequireTier min="member" next="/members">
             {() => <Directory />}
           </RequireTier>

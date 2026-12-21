@@ -91,7 +91,7 @@ export async function Onboarding({ record, viewer }: { record: MemberRecord; vie
             <p className="font-mono text-sm"><span className="text-accent">{done}</span>/{steps.length}</p>
           </div>
           <div className="mt-2 h-1.5 rounded-sm bg-surface-2" aria-hidden>
-            <div className="h-1.5 rounded-sm bg-accent transition-all" style={{ width: `${(done / steps.length) * 100}%` }} />
+            <div data-fill className="h-1.5 rounded-sm bg-accent transition-all" style={{ width: `${(done / steps.length) * 100}%` }} />
           </div>
           <ol className="mt-4 space-y-1">
             {steps.map((s) => (

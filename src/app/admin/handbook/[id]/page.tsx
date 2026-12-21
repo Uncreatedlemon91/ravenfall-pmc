@@ -16,7 +16,7 @@ type Question = { id: number; prompt: string; options: string[]; answer: number;
 
 export default function EditArticlePage({ params }: PageProps<"/admin/handbook/[id]">) {
   return (
-    <Suspense fallback={<div className="card h-80 animate-pulse" />}>
+    <Suspense fallback={<div className="card h-80 animate-scan" />}>
       <RequireTier min="admin" next="/admin/handbook">
         {() => <Edit params={params} />}
       </RequireTier>

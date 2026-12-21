@@ -17,7 +17,7 @@ export default function SquadsPage() {
         <p className="text-lg text-muted">Each squad&apos;s roster, attendance and commendations.</p>
       </PageBanner>
       <div className="mx-auto max-w-6xl px-5 py-12">
-        <Suspense fallback={<div className="card h-60 animate-pulse" />}>
+        <Suspense fallback={<div className="card h-60 animate-scan" />}>
           <RequireTier min="member" next="/squads">
             {() => <List />}
           </RequireTier>

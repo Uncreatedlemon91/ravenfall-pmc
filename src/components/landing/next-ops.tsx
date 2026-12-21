@@ -96,7 +96,7 @@ function OpsSkeleton() {
   return (
     <div className="grid gap-4 md:grid-cols-3" aria-hidden>
       {[0, 1, 2].map((i) => (
-        <div key={i} className="card h-48 animate-pulse bg-surface-2/50" />
+        <div key={i} className="card h-48 animate-scan bg-surface-2/50" />
       ))}
     </div>
   );

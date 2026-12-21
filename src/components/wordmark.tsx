@@ -15,7 +15,9 @@ export function Wordmark({ size = "sm" }: { size?: "sm" | "lg" }) {
   }
   return (
     <Link href="/" className="group inline-flex items-center gap-2" aria-label="Ravenfall home">
-      <Mark size={22} className="text-accent transition-transform group-hover:translate-y-0.5" />
+      <span className="logo-reveal inline-flex">
+        <Mark size={22} className="text-accent transition-transform group-hover:translate-y-0.5" />
+      </span>
       <span className="font-display text-xl font-bold uppercase tracking-[0.2em]">Ravenfall</span>
     </Link>
   );

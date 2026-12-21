@@ -20,7 +20,7 @@ export default function HandbookPage() {
         </p>
       </PageBanner>
       <div className="mx-auto max-w-4xl px-5 py-12">
-        <Suspense fallback={<div className="card h-80 animate-pulse" />}>
+        <Suspense fallback={<div className="card h-80 animate-scan" />}>
           <RequireTier min="member" next="/handbook">
             {(viewer) => <Articles viewer={viewer} />}
           </RequireTier>
@@ -46,7 +46,7 @@ async function Articles({ viewer }: { viewer: CurrentProfile }) {
             </p>
           </div>
           <div className="h-2 w-full max-w-xs rounded-sm bg-surface-2" aria-hidden>
-            <div className="h-2 rounded-sm bg-accent" style={{ width: `${(done / required.length) * 100}%` }} />
+            <div data-fill className="h-2 rounded-sm bg-accent" style={{ width: `${(done / required.length) * 100}%` }} />
           </div>
         </div>
       ) : null}

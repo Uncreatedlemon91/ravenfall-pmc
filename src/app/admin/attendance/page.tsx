@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Attendance overview" };
 
 export default function AttendanceOverviewPage() {
   return (
-    <Suspense fallback={<div className="card h-96 animate-pulse" />}>
+    <Suspense fallback={<div className="card h-96 animate-scan" />}>
       <RequireTier min="leader" next="/admin/attendance">
         {() => <Overview />}
       </RequireTier>

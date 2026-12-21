@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CountUp } from "@/components/motion";
 import { Slats } from "@/components/slats";
 import type { Wallpaper } from "@/lib/wallpapers";
 
@@ -51,7 +52,7 @@ export function PageBanner({
             {stats.map((s, i) => (
               <div key={s.label} className={`min-w-0 py-3 sm:pr-8 ${i ? "sm:border-l sm:border-border/70 sm:pl-6" : ""}`}>
                 <dt className="label-mono text-muted">{s.label}</dt>
-                <dd className="mt-1 font-display text-2xl font-semibold leading-none">{s.value}</dd>
+                <dd className="mt-1 font-display text-2xl font-semibold leading-none">{typeof s.value === "number" ? <CountUp value={s.value} /> : s.value}</dd>
               </div>
             ))}
           </dl>
@@ -65,9 +66,9 @@ export function PageBanner({
 export function BannerSkeleton({ wide = false }: { wide?: boolean }) {
   return (
     <>
-      <div className="h-64 animate-pulse border-b border-border bg-surface/40" />
+      <div className="h-64 animate-scan border-b border-border bg-surface/40" />
       <div className={`mx-auto px-5 py-12 ${wide ? "max-w-6xl" : "max-w-4xl"}`}>
-        <div className="card h-72 animate-pulse" />
+        <div className="card h-72 animate-scan" />
       </div>
     </>
   );

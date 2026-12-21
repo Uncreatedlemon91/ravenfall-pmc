@@ -68,7 +68,7 @@ export function AvailabilityEditor({ initial }: { initial: number[] }) {
     else if (result.error) toast(result.error, "error");
   }
 
-  if (!grid) return <div className="h-56 animate-pulse rounded-sm bg-surface-2" />;
+  if (!grid) return <div className="h-56 animate-scan rounded-sm bg-surface-2" />;
   return (
     <div onPointerUp={() => (painting.current = null)} onPointerLeave={() => (painting.current = null)}>
       <div className="overflow-x-auto">
@@ -127,7 +127,7 @@ export function AvailabilityEditor({ initial }: { initial: number[] }) {
 export function AvailabilityHeatmap({ counts, total }: { counts: number[]; total: number }) {
   const { grid, zone } = useLocalGrid();
   const max = Math.max(1, ...counts);
-  if (!grid) return <div className="h-56 animate-pulse rounded-sm bg-surface-2" />;
+  if (!grid) return <div className="h-56 animate-scan rounded-sm bg-surface-2" />;
   return (
     <div>
       <div className="overflow-x-auto">
