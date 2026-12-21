@@ -48,18 +48,23 @@ async function ApplicationsList({ searchParams }: Pick<PageProps<"/admin/applica
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Application status">
-        {tabs.map((t) => (
+      <div className="flex flex-wrap border-y border-border" role="tablist" aria-label="Application status">
+        {tabs.map((t, i) => (
           <Link
             key={t}
             href={`/admin/applications?status=${t}`}
             role="tab"
             aria-selected={t === status}
-            className={`rounded-sm border px-4 py-2 font-display text-sm uppercase tracking-[0.15em] ${
-              t === status ? "border-accent bg-accent/10 text-text" : "border-border text-muted hover:text-text"
+            className={`group relative flex-1 py-3 transition-colors sm:flex-none sm:pr-10 ${i ? "border-l border-border pl-5" : ""} ${
+              t === status ? "text-text" : "text-muted hover:text-text"
             }`}
           >
-            {t} <span className="font-mono text-xs">{counts[t]}</span>
+            <span className={`label-mono block ${t === status ? "text-accent" : ""}`}>{t}</span>
+            <span className="mt-1 block font-display text-2xl font-semibold leading-none">{counts[t]}</span>
+            <span
+              aria-hidden
+              className={`absolute bottom-0 left-0 h-0.5 bg-accent transition-all ${i ? "left-5" : ""} ${t === status ? "right-10 opacity-100" : "right-full opacity-0"}`}
+            />
           </Link>
         ))}
       </div>
@@ -67,9 +72,9 @@ async function ApplicationsList({ searchParams }: Pick<PageProps<"/admin/applica
       {error ? <p className="mt-6 text-accent-hover">Could not load applications: {error.message}</p> : null}
 
       {rows && rows.length > 0 ? (
-        <div className="card mt-6 overflow-x-auto">
+        <div className="mt-6 overflow-x-auto rounded-sm border border-border">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-border font-mono text-xs uppercase tracking-[0.15em] text-muted">
+            <thead className="border-b border-border bg-surface/70 font-mono text-xs uppercase tracking-[0.15em] text-muted">
               <tr>
                 <th className="px-4 py-3 font-normal">Applicant</th>
                 <th className="px-4 py-3 font-normal">In-game name</th>
@@ -79,16 +84,16 @@ async function ApplicationsList({ searchParams }: Pick<PageProps<"/admin/applica
                 <th className="px-4 py-3 font-normal">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-border/60">
               {rows.map((r) => (
-                <tr key={r.id} className="transition-colors hover:bg-surface-2">
+                <tr key={r.id} className="transition-colors hover:bg-surface/40">
                   <td className="px-4 py-3">
                     <Link href={`/admin/applications/${r.id}`} className="flex items-center gap-3 hover:text-accent-hover">
                       {r.applicant?.avatar_url ? (
                         // eslint-disable-next-line @next/next/no-img-element -- Discord avatar
-                        <img src={r.applicant.avatar_url} alt="" className="h-7 w-7 rounded-full" />
+                        <img src={r.applicant.avatar_url} alt="" className="h-7 w-7 rounded-sm" />
                       ) : (
-                        <span className="h-7 w-7 rounded-full bg-surface-2" aria-hidden />
+                        <span className="h-7 w-7 rounded-sm bg-surface-2" aria-hidden />
                       )}
                       {r.applicant?.discord_name ?? "Unknown"}
                     </Link>
@@ -104,7 +109,7 @@ async function ApplicationsList({ searchParams }: Pick<PageProps<"/admin/applica
           </table>
         </div>
       ) : (
-        <div className="card mt-6 p-8 text-center text-muted">No {status} applications.</div>
+        <p className="mt-6 rounded-sm border border-dashed border-border p-8 text-center text-muted">No {status} applications.</p>
       )}
     </div>
   );

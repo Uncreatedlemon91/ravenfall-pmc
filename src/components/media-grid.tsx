@@ -1,9 +1,9 @@
 import type { MediaItem } from "@/lib/media";
 
 /** Screenshots and YouTube clips in a responsive grid. */
-export function MediaGrid({ items }: { items: MediaItem[] }) {
+export function MediaGrid({ items, className = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3" }: { items: MediaItem[]; className?: string }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={className}>
       {items.map((m) => (
         <li key={m.id} className="card overflow-hidden">
           {m.kind === "youtube" ? (

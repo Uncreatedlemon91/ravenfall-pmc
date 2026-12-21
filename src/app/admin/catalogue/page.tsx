@@ -4,6 +4,7 @@ import { saveAward, saveQualification, saveRequirements } from "@/app/admin/acti
 import { ActionForm, inputClass } from "@/components/action-form";
 import { RankInsignia } from "@/components/insignia";
 import { Ribbon } from "@/components/ribbon";
+import { ConsoleBar, SectionHeading } from "@/components/section-heading";
 import { getCatalogue } from "@/lib/records";
 import { createClient } from "@/lib/supabase/server";
 import { RequireTier } from "../guard";
@@ -41,19 +42,15 @@ async function Catalogue() {
 
   return (
     <div className="space-y-12">
-      <div>
-        <h2 className="display text-2xl">Catalogue</h2>
-        <p className="mt-1 text-sm text-muted">
-          Qualifications, awards, and which qualifications each role and rank needs. Role requirements lock op
-          slots; rank requirements gate promotions.
-        </p>
-      </div>
+      <ConsoleBar>
+        Role requirements lock op slots; rank requirements gate promotions. Open a role or rank to change what it needs.
+      </ConsoleBar>
 
       <section>
-        <h3 className="eyebrow">Qualifications</h3>
-        <div className="mt-3 space-y-2">
+        <SectionHeading n={1} aside={<span className="label-mono text-muted">{quals.length} in the catalogue</span>}>Qualifications</SectionHeading>
+        <div className="mt-5 space-y-2">
           {quals.map((q) => (
-            <div key={q.id} className="card p-3">
+            <div key={q.id} className="rounded-sm border border-border bg-surface/50 p-3">
               <ActionForm action={saveQualification} submitLabel="Save" className="flex flex-wrap items-center gap-2 !space-y-0">
                 <input type="hidden" name="id" value={q.id} />
                 <input name="code" defaultValue={q.code} aria-label="Code" className={`${inputClass} w-24 font-mono`} />
@@ -62,7 +59,7 @@ async function Catalogue() {
               </ActionForm>
             </div>
           ))}
-          <div className="card border-dashed p-3">
+          <div className="rounded-sm border border-dashed border-border p-3">
             <ActionForm action={saveQualification} submitLabel="Add qualification" className="flex flex-wrap items-center gap-2 !space-y-0">
               <input name="code" placeholder="CODE" aria-label="New qualification code" className={`${inputClass} w-24 font-mono`} />
               <input name="name" placeholder="Name" aria-label="New qualification name" className={`${inputClass} w-56`} />
@@ -73,13 +70,13 @@ async function Catalogue() {
       </section>
 
       <section>
-        <h3 className="eyebrow">Awards</h3>
-        <p className="mt-1 text-xs text-muted">
+        <SectionHeading n={2}>Awards</SectionHeading>
+        <p className="mt-2 text-sm text-muted">
           Ribbon: 1–7 hex colours, left to right, separated by commas. Lower precedence is worn first.
         </p>
-        <div className="mt-3 space-y-2">
+        <div className="mt-5 space-y-2">
           {awards.map((a) => (
-            <div key={a.id} className="card p-3">
+            <div key={a.id} className="rounded-sm border border-border bg-surface/50 p-3">
               <ActionForm action={saveAward} submitLabel="Save" className="flex flex-wrap items-center gap-2 !space-y-0">
                 <input type="hidden" name="id" value={a.id} />
                 <Ribbon colors={a.ribbon_colors} title={a.name} />
@@ -90,7 +87,7 @@ async function Catalogue() {
               </ActionForm>
             </div>
           ))}
-          <div className="card border-dashed p-3">
+          <div className="rounded-sm border border-dashed border-border p-3">
             <ActionForm action={saveAward} submitLabel="Add award" className="flex flex-wrap items-center gap-2 !space-y-0">
               <input name="name" placeholder="Name" aria-label="New award name" className={`${inputClass} w-56`} />
               <input name="precedence" type="number" defaultValue={100} aria-label="New award precedence" className={`${inputClass} w-20`} />
@@ -102,8 +99,8 @@ async function Catalogue() {
       </section>
 
       <section>
-        <h3 className="eyebrow">Role requirements</h3>
-        <div className="mt-3 grid gap-2 md:grid-cols-2">
+        <SectionHeading n={3}>Role requirements</SectionHeading>
+        <div className="mt-5 grid gap-2 md:grid-cols-2">
           {((roles.data ?? []) as { id: number; code: string; name: string }[]).map((r) => (
             <Requirements key={r.id} target="role" id={r.id} quals={quals} selected={byRole.get(r.id)}>
               <span className="w-16 font-mono text-accent">{r.code}</span>
@@ -114,8 +111,8 @@ async function Catalogue() {
       </section>
 
       <section>
-        <h3 className="eyebrow">Rank requirements</h3>
-        <div className="mt-3 grid gap-2 md:grid-cols-2">
+        <SectionHeading n={4}>Rank requirements</SectionHeading>
+        <div className="mt-5 grid gap-2 md:grid-cols-2">
           {ranks.map((r) => (
             <Requirements key={r.id} target="rank" id={r.id} quals={quals} selected={byRank.get(r.id)}>
               <RankInsignia code={r.code} size={18} />
@@ -143,12 +140,13 @@ function Requirements({
   children: React.ReactNode;
 }) {
   return (
-    <details className="card p-3">
-      <summary className="flex cursor-pointer items-center gap-2">
+    <details className="group rounded-sm border border-border bg-surface/50 p-3 open:border-accent/50">
+      <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
         {children}
         <span className="ml-auto font-mono text-xs text-muted">
           {quals.filter((q) => selected?.has(q.id)).map((q) => q.code).join(" · ") || "none"}
         </span>
+        <span aria-hidden className="text-muted transition-transform group-open:rotate-90">›</span>
       </summary>
       <ActionForm action={saveRequirements} submitLabel="Save requirements" className="mt-3">
         <input type="hidden" name="target" value={target} />

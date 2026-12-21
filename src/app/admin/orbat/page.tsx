@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { addSlot, addUnit, assignSlot, deleteSlot, deleteUnit, renameUnit } from "@/app/admin/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
 import { RankInsignia } from "@/components/insignia";
+import { ConsoleBar } from "@/components/section-heading";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
 import { listMembers, type MemberSummary } from "@/lib/records";
 import { displayName, getOrbat, type OrbatSlot, type OrbatUnit } from "@/lib/roster";
@@ -94,23 +95,17 @@ async function Editor({ viewer }: { viewer: CurrentProfile }) {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="display text-2xl">ORBAT editor</h2>
-          <p className="mt-1 text-sm text-muted">
-            {ctx.isAdmin
-              ? "Assign members to slots and change the structure. Changes show on the public ORBAT right away."
-              : mySquad
-                ? `You can assign members within ${mySquad.callsign ?? mySquad.name}.`
-                : "You need a slot in a squad before you can assign members. Ask an admin."}
-          </p>
-        </div>
-        <Link href="/orbat" className="btn-ghost px-4 py-2">View public ORBAT</Link>
-      </div>
+      <ConsoleBar actions={<Link href="/orbat" className="btn-ghost px-4 py-2">View public ORBAT</Link>}>
+        {ctx.isAdmin
+          ? "Assign members to slots and change the structure. Changes show on the public ORBAT right away."
+          : mySquad
+            ? `You can assign members within ${mySquad.callsign ?? mySquad.name}.`
+            : "You need a slot in a squad before you can assign members. Ask an admin."}
+      </ConsoleBar>
 
       {unassigned.length > 0 ? (
-        <div className="card p-4 text-sm">
-          <span className="text-muted">Unassigned members: </span>
+        <div className="rounded-sm border border-warn/40 bg-warn/5 px-4 py-3 text-sm">
+          <span className="label-mono mr-2 text-warn">Unassigned members</span>
           {unassigned.map((m, i) => (
             <span key={m.id}>
               {i > 0 ? ", " : ""}

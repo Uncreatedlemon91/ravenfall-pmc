@@ -50,4 +50,5 @@ export const pageArt = {
   handbook: "m249",
   media: "sunset",
   career: "gustaf",
+  console: "fire",
 } as const;

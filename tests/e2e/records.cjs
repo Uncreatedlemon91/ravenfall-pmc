@@ -42,7 +42,7 @@ const slotId = (squad, team, role) =>
   const a = await page('pl@test.local', 2);
   await a.goto(APP + '/admin/orbat', { waitUntil: 'load' });
   await a.getByRole('heading', { name: 'ORBAT editor' }).waitFor();
-  check(await a.getByText('Unassigned members:').isVisible(), 'unassigned members listed');
+  check(await a.getByText('Unassigned members', { exact: true }).waitFor({ timeout: 10000 }).then(() => true, () => false), 'unassigned members listed');
   await slotForm(a, sl11).locator('select').selectOption(ids.Hawk);
   await slotForm(a, sl11).getByRole('button', { name: 'Set' }).click();
   await slotForm(a, sl11).getByText('Assigned.').waitFor();

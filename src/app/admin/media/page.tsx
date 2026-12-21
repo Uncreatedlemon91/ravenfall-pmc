@@ -5,6 +5,7 @@ import { RequireTier } from "@/app/admin/guard";
 import { moderateMedia } from "@/app/ops/debrief-actions";
 import { ActionForm } from "@/components/action-form";
 import { MediaGrid } from "@/components/media-grid";
+import { SectionHeading } from "@/components/section-heading";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Media" };
@@ -47,18 +48,24 @@ async function Queue() {
   return (
     <div className="space-y-12">
       <section aria-labelledby="pending">
-        <h2 id="pending" className="display text-2xl">Waiting for approval ({pending.length})</h2>
-        {pending.length === 0 ? <p className="mt-3 text-muted">Nothing waiting.</p> : null}
-        <ul className="mt-4 grid gap-6 md:grid-cols-2">
+        <SectionHeading id="pending" n={1}>Waiting for approval ({pending.length})</SectionHeading>
+        {pending.length === 0 ? <p className="mt-4 text-sm text-muted">Nothing waiting.</p> : null}
+        <ul className="mt-5 grid gap-6 md:grid-cols-2">
           {pending.map((m) => (
             <Item key={m.id} m={m} actions={["approve", "feature", "reject"]} />
           ))}
         </ul>
       </section>
       <section aria-labelledby="live">
-        <h2 id="live" className="display text-2xl">Published ({live.length})</h2>
-        <p className="mt-1 text-sm text-muted">Featured items lead the landing page. <Link href="/media" className="text-accent hover:text-accent-hover">View the gallery</Link></p>
-        <ul className="mt-4 grid gap-6 md:grid-cols-2">
+        <SectionHeading
+          id="live"
+          n={2}
+          aside={<Link href="/media" className="label-mono text-accent hover:text-accent-hover">View the gallery →</Link>}
+        >
+          Published ({live.length})
+        </SectionHeading>
+        <p className="mt-2 text-sm text-muted">Featured items lead the landing page.</p>
+        <ul className="mt-5 grid gap-6 md:grid-cols-2">
           {live.map((m) => (
             <Item key={m.id} m={m} actions={[m.featured ? "unfeature" : "feature", "delete"]} />
           ))}
@@ -72,8 +79,8 @@ const LABELS = { approve: "Approve", feature: "Approve & feature", reject: "Reje
 
 function Item({ m, actions }: { m: Row; actions: (keyof typeof LABELS)[] }) {
   return (
-    <li className="space-y-3">
-      <MediaGrid items={[{ id: m.id, kind: m.kind as "image" | "youtube", src: m.url, caption: m.caption ?? "", featured: m.featured, opId: m.op?.id ?? null }]} />
+    <li className="space-y-3 rounded-sm border border-border bg-surface/40 p-3">
+      <MediaGrid className="grid" items={[{ id: m.id, kind: m.kind as "image" | "youtube", src: m.url, caption: m.caption ?? "", featured: m.featured, opId: m.op?.id ?? null }]} />
       <p className="text-xs text-muted">
         {m.featured ? <span className="text-accent">Featured · </span> : null}
         {m.submitter ? (
@@ -86,7 +93,7 @@ function Item({ m, actions }: { m: Row; actions: (keyof typeof LABELS)[] }) {
           <ActionForm
             key={a}
             action={moderateMedia}
-            submitLabel={LABELS[a]}
+            submitLabel={a === "feature" && m.status === "approved" ? "Feature" : LABELS[a]}
             buttonClassName={a === "approve" || a === "feature" ? "btn-primary px-3 py-1.5 text-sm" : "btn-ghost px-3 py-1.5 text-sm"}
             className="!space-y-0"
             confirmMessage={a === "delete" ? "Delete this item for good?" : undefined}

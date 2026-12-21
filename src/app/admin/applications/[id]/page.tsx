@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { LocalTime } from "@/components/local-time";
 import { StatusBadge } from "@/components/status-badge";
+import { SectionHeading } from "@/components/section-heading";
 import { site } from "@/content/site";
 import {
   bellumHours,
@@ -84,15 +85,16 @@ async function ApplicationDetail({
         ← All applications
       </Link>
 
-      <div className="mt-6 flex flex-wrap items-center gap-5">
+      <div className="mt-6 flex flex-wrap items-center gap-5 border-y border-border py-5">
         {app.applicant?.avatar_url ? (
           // eslint-disable-next-line @next/next/no-img-element -- Discord avatar
-          <img src={app.applicant.avatar_url} alt="" className="h-14 w-14 rounded-full border border-border" />
+          <img src={app.applicant.avatar_url} alt="" className="h-16 w-16 rounded-sm border border-border" />
         ) : (
-          <div className="h-14 w-14 rounded-full border border-border bg-surface-2" aria-hidden />
+          <div className="h-16 w-16 rounded-sm border border-border bg-surface-2" aria-hidden />
         )}
         <div>
-          <h2 className="display text-3xl">{a.ign ?? "Unnamed"}</h2>
+          <p className="label-mono text-accent">Application #{app.id}</p>
+          <h2 className="display mt-1 text-4xl">{a.ign ?? "Unnamed"}</h2>
           <p className="text-sm text-muted">
             Discord: {app.applicant?.discord_name ?? "Unknown"}
             {app.applicant?.discord_id ? <span className="font-mono"> · ID {app.applicant.discord_id}</span> : null}
@@ -107,7 +109,7 @@ async function ApplicationDetail({
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-        <div className="card divide-y divide-border">
+        <dl className="divide-y divide-border/60 rounded-sm border border-border">
           <Answer label="Region">{labelFor(regions, a.region)}</Answer>
           <Answer label="Time zone">{a.timezone ?? "—"}</Answer>
           <Answer label="Bellum hours">{labelFor(bellumHours, a.bellum_hours)}</Answer>
@@ -123,11 +125,11 @@ async function ApplicationDetail({
           </Answer>
           <Answer label="Why Ravenfall">{a.why ?? "—"}</Answer>
           <Answer label="Confirmed">18+, working microphone, chain of command</Answer>
-        </div>
+        </dl>
 
-        <div className="space-y-6">
-          <section className="card p-5" aria-labelledby="decision-title">
-            <h3 id="decision-title" className="display text-lg">Decision</h3>
+        <div className="space-y-10">
+          <section aria-labelledby="decision-title">
+            <SectionHeading id="decision-title" n={1}>Decision</SectionHeading>
             <div className="mt-4">
               {app.status !== "pending" ? (
                 <div className="space-y-2 text-sm">
@@ -150,11 +152,11 @@ async function ApplicationDetail({
             </div>
           </section>
 
-          <section className="card p-5" aria-labelledby="comments-title">
-            <h3 id="comments-title" className="display text-lg">Leadership comments</h3>
+          <section aria-labelledby="comments-title">
+            <SectionHeading id="comments-title" n={2}>Leadership comments</SectionHeading>
             <ol className="mt-4 space-y-4">
               {(comments ?? []).map((c) => (
-                <li key={c.id} className="border-l-2 border-border pl-3 text-sm">
+                <li key={c.id} className="rounded-sm border-l-2 border-border bg-surface/50 px-4 py-3 text-sm">
                   <p className="whitespace-pre-line">{c.body}</p>
                   <p className="mt-1 text-xs text-muted">
                     {name(c.author)} · <LocalTime iso={c.created_at} withZone={false} />
@@ -163,7 +165,7 @@ async function ApplicationDetail({
               ))}
               {comments?.length ? null : <li className="text-sm text-muted">No comments yet.</li>}
             </ol>
-            <div className="mt-5 border-t border-border pt-5">
+            <div className="mt-5">
               <CommentForm applicationId={app.id} />
             </div>
           </section>
@@ -175,7 +177,7 @@ async function ApplicationDetail({
 
 function Answer({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-1 p-4 sm:grid-cols-[10rem_1fr] sm:gap-4">
+    <div className="grid gap-1 px-4 py-3.5 sm:grid-cols-[10rem_1fr] sm:gap-4">
       <dt className="font-mono text-xs uppercase tracking-[0.15em] text-muted">{label}</dt>
       <dd className="whitespace-pre-line text-sm">{children}</dd>
     </div>

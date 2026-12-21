@@ -49,6 +49,7 @@ The design is in [docs/DESIGN.md](docs/DESIGN.md).
 **Site polish (done):**
 
 - Phone menu, current-page highlighting in the header and console, and a skip-to-content link.
+- The console (`/admin`) opens with an artwork banner naming the current tab, then a numbered tab bar that stays under the header as you scroll; tabs with work waiting show a count.
 - Logo mark, favicon and home-screen icon, and a share image for links posted in Discord and elsewhere (`src/app/opengraph-image.tsx`). Sitemap and robots.txt.
 - Landing page: live operator count, open slots and a countdown to the next op in the hero; a numbers band; "what happens next" enlistment steps. Optional Discord "N online" count.
 - Operations: countdowns, "Add to calendar" (`.ics`) on published ops, larger claim buttons on phones and toast confirmations.
