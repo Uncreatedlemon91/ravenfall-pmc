@@ -33,6 +33,7 @@ const users = [
   sql(`insert into member_quals (member_id, qualification_id, status, awarded_at) select '${ids.Fresh}', rr.qualification_id, 'approved', now() from rank_requirements rr where rr.rank_id = (select id from ranks where sort_order > (select sort_order from ranks where code='RCT') order by sort_order limit 1)`);
   sql(`delete from operations where name='${OP}'`);
   sql(`delete from applications where applicant_id='${ids.Nova}'`);
+  sql(`delete from requests where requester_id='${ids.Kit}'`);
   sql(`delete from staff_assignments where shop='s6'`);
   sql(`delete from notification_log where kind in ('op_nudge', 'site_attendance_due')`);
   sql(`delete from member_notices`);
@@ -58,7 +59,7 @@ const users = [
   as('Hawk', `select set_op_status(${opId}, 'published')`);
   const rfl = sql(`select s.id from op_slots s join roles r on r.id=s.role_id where s.op_id=${opId} and r.code='RFL' order by s.sort_order limit 1`);
   as('Kit', `select claim_op_slot(${rfl})`);
-  sql(`insert into leaves (member_id, starts_on, ends_on) values ('${ids.Wren}', current_date, current_date + 5)`);
+  sql(`insert into leaves (member_id, starts_on, ends_on) values ('${ids.Wren}', current_date - 1, current_date + 5)`);
 
   const l = await page('sl@test.local', 2);
   l.on('dialog', (d) => d.accept());

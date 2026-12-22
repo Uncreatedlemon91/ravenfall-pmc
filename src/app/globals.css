@@ -447,3 +447,13 @@
 @media (prefers-reduced-motion: reduce) {
   .page-shutter { display: none; }
 }
+
+/* Comms: a message opened from a link (a mention, a pin) flashes once. */
+@keyframes comms-flash {
+  from { background-color: color-mix(in oklab, var(--color-accent) 22%, transparent); }
+  to { background-color: transparent; }
+}
+.comms-flash { animation: comms-flash 2.4s var(--ease-arrive) both; }
+@media (prefers-reduced-motion: reduce) {
+  .comms-flash { animation: none; background-color: color-mix(in oklab, var(--color-accent) 12%, transparent); }
+}

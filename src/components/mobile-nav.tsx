@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
-import { hqMenu, mainNav } from "@/content/nav";
+import { commsName, hqMenu, mainNav } from "@/content/nav";
 import { NavLink } from "./nav-link";
 
 type Account = { signedIn: boolean; isMember: boolean; isLeader: boolean };
@@ -31,7 +31,7 @@ export function MobileNav({ account = { signedIn: false, isMember: false, isLead
     ? [
         { href: "/me", label: "Dashboard" },
         ...(account.isMember
-          ? [{ href: "/hq", label: "HQ overview" }]
+          ? [{ href: "/comms", label: commsName }, { href: "/hq", label: "HQ overview" }]
           : []),
         ...(account.isLeader ? [{ href: "/admin", label: "Console" }] : []),
       ]
