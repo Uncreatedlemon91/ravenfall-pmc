@@ -105,6 +105,25 @@ const { devices } = require('playwright');
     check((await chatLink.getAttribute('href')) === `/comms/${chat}`, 'the recruit\'s file links the mentor to the chat');
     await shot(me, 'net-mentor-chat');
 
+    // Switching channels: the list stays, unread counts update live, and the
+    // pane swaps without reloading the page.
+    await me.goto(`${APP}/comms/${platoon}`, { waitUntil: 'load' });
+    await me.getByText('Live', { exact: true }).waitFor({ timeout: 15000 });
+    await me.waitForTimeout(3000);
+    await me.evaluate(() => { window.__list = document.querySelector('nav[aria-label="Channels"]'); window.__stay = true; });
+    await hawk.goto(`${APP}/comms/${recruits}`, { waitUntil: 'load' });
+    const hbox = hawk.getByRole('textbox', { name: 'Message' });
+    await hbox.fill(`Welcome aboard ${tag}`);
+    await hbox.press('Enter');
+    const recruitLink = me.getByRole('navigation', { name: 'Channels' }).getByRole('link', { name: /Recruit Net/ });
+    await me.waitForFunction((id) => /1 unread/.test(document.querySelector(`nav[aria-label="Channels"] a[href="/comms/${id}"]`)?.textContent ?? ''), recruits, { timeout: 15000 });
+    check(true, 'new messages in other channels show up in the list live');
+    await recruitLink.click();
+    await me.getByText(`Welcome aboard ${tag}`).waitFor();
+    check(!/unread/.test(await recruitLink.textContent()), 'opening the channel clears its count');
+    check(await me.evaluate(() => window.__stay === true && window.__list === document.querySelector('nav[aria-label="Channels"]')), 'switching channels keeps the list and the page');
+    check(await me.locator('.comms-pane-in').count() > 0, 'and slides the new channel in');
+
     // Closed nets fold away.
     const opChannel = sql(`select id from comms_channels where kind = 'op' and archived_at is null order by id limit 1`);
     sql(`update comms_channels set archived_at = now() where id = ${opChannel}`);

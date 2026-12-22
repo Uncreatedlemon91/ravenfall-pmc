@@ -1,4 +1,6 @@
-import Link from "next/link";
+"use client";
+
+import Link, { useLinkStatus } from "next/link";
 import { LocalTime } from "@/components/local-time";
 import type { Channel } from "@/lib/comms-shared";
 
@@ -71,6 +73,7 @@ function ChannelLink({ c, current }: { c: Channel; current: boolean }) {
           </span>
         ) : null}
       </span>
+      <Pending />
       {c.unread ? (
         <span className="min-w-5 rounded-sm bg-accent px-1.5 py-0.5 text-center font-mono text-[10px] font-semibold text-bg">
           {c.unread > 99 ? "99+" : c.unread}
@@ -79,4 +82,10 @@ function ChannelLink({ c, current }: { c: Channel; current: boolean }) {
       ) : null}
     </Link>
   );
+}
+
+/** A small sweep under the link while its channel loads. */
+function Pending() {
+  const { pending } = useLinkStatus();
+  return pending ? <span aria-hidden className="absolute inset-x-3 bottom-0 h-px overflow-hidden bg-accent/20"><span className="comms-pending block h-px w-1/3 bg-accent" /></span> : null;
 }

@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { RequireTier } from "@/app/admin/guard";
 import { ChannelView } from "@/components/comms/channel-view";
 import { LocalTime } from "@/components/local-time";
 import { commsName } from "@/content/nav";
 import { hasTier, type CurrentProfile } from "@/lib/auth";
 import { getChannel, myChannels, type Channel } from "@/lib/comms";
-import { CommsFrame, CommsSkeleton } from "../frame";
 
 export const metadata: Metadata = { title: commsName };
 
 export default function ChannelPage({ params }: PageProps<"/comms/[id]">) {
   return (
-    <Suspense fallback={<CommsSkeleton />}>
-      <RequireTier min="member" next="/comms">
-        {(viewer) => <ChannelScreen params={params} viewer={viewer} />}
-      </RequireTier>
-    </Suspense>
+    <RequireTier min="member" next="/comms">
+      {(viewer) => <ChannelScreen params={params} viewer={viewer} />}
+    </RequireTier>
   );
 }
 
@@ -31,7 +27,6 @@ async function ChannelScreen({ params, viewer }: { params: PageProps<"/comms/[id
   const leader = hasTier(viewer, "leader");
 
   return (
-    <CommsFrame channels={channels} active={id}>
       <ChannelView
         key={id}
         channelId={id}
@@ -49,7 +44,6 @@ async function ChannelScreen({ params, viewer }: { params: PageProps<"/comms/[id
         posted={data.posted}
         closedNote={channel.kind === "mentor" ? "This mentor chat is closed. It reopens when leadership assigns a new mentor." : undefined}
       />
-    </CommsFrame>
   );
 }
 

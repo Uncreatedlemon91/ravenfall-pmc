@@ -310,6 +310,7 @@ The site's text channels, under **The Net** in the header (the name is `commsNam
   - Op channels: those slotted or on the reserve list, the op's author, and leaders.
   - Leadership: leaders and admins.
   - The database works this out (`channel_people` in the `20270104000000_comms` migration), so the pages, the live feed and mentions always agree.
+- **Switching channels:** the channel list lives in the comms layout (`src/app/comms/layout.tsx`), so moving between channels swaps only the message pane, with a short slide-in; the current channel stays on screen until the next is ready. The list's unread counts update live.
 - **Live:** new messages, edits and pins reach open pages through Supabase Realtime, which applies the same row-level security as any read. If the connection drops, the page checks every 15 seconds and catches up when it reconnects.
 - **Mentions:**
   - `@callsign` sends that person an inbox notice that links to the message.
