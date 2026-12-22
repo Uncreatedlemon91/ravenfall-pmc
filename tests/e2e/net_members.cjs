@@ -146,6 +146,25 @@ const { devices } = require('playwright');
     }
     }
 
+    // The alerts prompt: members are offered alerts once, and "Not now" sticks.
+    // Headless Chromium reports notifications as blocked, so pretend the
+    // browser hasn't asked yet.
+    const fresh = await page('recruit@test.local');
+    await fresh.context().addInitScript(() => {
+      Object.defineProperty(Notification, 'permission', { get: () => 'default' });
+    });
+    await fresh.goto(`${APP}/me`, { waitUntil: 'load' });
+    const prompt = fresh.getByRole('dialog', { name: 'Turn on alerts' });
+    await prompt.waitFor();
+    check(await prompt.getByRole('button', { name: 'Turn on' }).isVisible(), 'members are offered alerts');
+    await prompt.getByRole('button', { name: 'Not now' }).click();
+    await prompt.waitFor({ state: 'detached' });
+    await fresh.reload({ waitUntil: 'load' });
+    await fresh.locator('#the-net').waitFor();
+    await fresh.waitForTimeout(1000);
+    check((await prompt.count()) === 0, 'and "Not now" is remembered');
+    await fresh.context().close();
+
     // The phone ------------------------------------------------------------------------------
     const phoneCtx = await browser.newContext({ ...devices['iPhone 13'] });
     await phoneCtx.addCookies(await me.context().cookies());
