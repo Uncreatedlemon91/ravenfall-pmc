@@ -44,7 +44,7 @@ const seen = async (locator) => (await locator.first().waitFor({ timeout: 10000 
   await w.goto(APP + '/me', { waitUntil: 'load' });
   const hqButton = w.locator('header').getByRole('button', { name: 'HQ' });
   check(await seen(hqButton), 'members get an HQ menu in the header');
-  check(!(await w.locator('header nav[aria-label="Main"] a').count()), 'Ops and ORBAT moved into the HQ menu');
+  check(!(await w.locator('header nav[aria-label="Main"] > a[href="/ops"], header nav[aria-label="Main"] > a[href="/orbat"]').count()), 'Ops and ORBAT moved into the HQ menu');
   await hqButton.click();
   const menu = w.locator('header [id]').filter({ has: w.getByText('Staff shops') });
   check(await menu.getByRole('link', { name: /^Operations/ }).isVisible() && await menu.getByRole('link', { name: /^ORBAT/ }).isVisible(), 'HQ menu lists Ops and ORBAT');

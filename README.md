@@ -248,6 +248,12 @@ Leader tools (leadership notices, not answered and reminders, op messages, leave
 node tests/e2e/leaders.cjs
 ```
 
+Comms (channels, live messages between two browsers, mentions, editing and pins, access, phones). Needs Supabase Realtime in the local stack (`npx supabase start` runs it unless you exclude it):
+
+```bash
+node tests/e2e/comms.cjs
+```
+
 ## Editing site text
 
 Landing page text lives in `src/content/site.ts`, and the ORBAT preview in `src/content/orbat.ts`. An admin content screen comes in a later phase.
@@ -287,6 +293,29 @@ Animation follows the slat language of the landing page, with two shared easings
 - **Phones:** the panel art opens as shutters.
 
 Mark an element with `data-reveal` (rise in when scrolled to), `data-fill` (a bar whose width is set inline) or `data-type` (type out text) to use the same motion. Hiding only applies once JavaScript has started, so nothing is hidden without it. Reduced-motion settings turn all of it off.
+
+## Comms
+
+Text channels on the site, under **Comms** in the header (the name is `commsName` in `src/content/nav.ts`).
+
+- **Channels:** one for the leadership, one for each squad and the platoon HQ element, and one for each op.
+  - An op's channel opens when the op is published.
+  - It closes (read-only) when the op is completed or cancelled, and stays listed for 30 days.
+- **Who's in:**
+  - Squad channels: everyone slotted in the squad, plus admins.
+  - Op channels: those slotted or on the reserve list, the op's author, and leaders.
+  - Leadership: leaders and admins.
+  - The database works this out (`channel_people` in the `20270104000000_comms` migration), so the pages, the live feed and mentions always agree.
+- **Live:** new messages, edits and pins reach open pages through Supabase Realtime, which applies the same row-level security as any read. If the connection drops, the page checks every 15 seconds and catches up when it reconnects.
+- **Mentions:**
+  - `@callsign` sends that person an inbox notice that links to the message.
+  - Leaders can use `@all` to tell everyone in the channel.
+- **Moderation:**
+  - Authors edit and delete their own messages.
+  - Leaders pin messages and remove anyone's. Removals are written to the change log.
+  - Each member can send at most 10 messages in 30 seconds.
+
+Voice stays on Discord or in the game. Sign-in still uses Discord.
 
 ## Discord notifications
 

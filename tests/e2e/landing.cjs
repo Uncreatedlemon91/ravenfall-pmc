@@ -21,7 +21,7 @@ const state = (p) =>
 const flick = async (p, dy = 400) => {
   for (let k = 0; k < 8; k++) {
     await p.mouse.wheel(0, dy);
-    await p.waitForTimeout(100);
+    await p.waitForTimeout(20); // real wheels and trackpads send events ~16 ms apart
   }
   await wait(p);
 };
