@@ -319,7 +319,7 @@ export function ChannelView({ channelId, archived, me, initial, hasMore, pinned,
   const posted = initialPosted || sentHere;
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div className="comms-pane-in flex min-h-0 min-w-0 flex-1 flex-col">
       {/* Title bar */}
       <div className="relative flex items-center gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div className="min-w-0 flex-1">{header}</div>

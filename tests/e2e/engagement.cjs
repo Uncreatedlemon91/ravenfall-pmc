@@ -203,7 +203,9 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR
   // Moderation, then the public gallery
   await l.goto(APP + '/admin/media', { waitUntil: 'load' });
   await l.getByRole('heading', { name: 'Waiting for approval (2)' }).waitFor();
-  check(await l.getByRole('link', { name: /Media\s*2/ }).isVisible(), 'console tab counts media waiting');
+  // The tab counts stream in separately from the page.
+  await l.getByRole('link', { name: /Media\s*2/ }).waitFor({ timeout: 10000 });
+  check(true, 'console tab counts media waiting');
   await l.getByRole('button', { name: 'Approve & feature' }).first().click();
   await l.getByRole('heading', { name: 'Waiting for approval (1)' }).waitFor();
   await l.getByRole('button', { name: 'Approve', exact: true }).first().click();
