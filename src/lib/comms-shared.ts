@@ -1,7 +1,7 @@
 // Unit comms types and constants shared by the server pages and the
 // browser's live channel view.
 
-export type ChannelKind = "leaders" | "squad" | "op";
+export type ChannelKind = "platoon" | "recruits" | "mentor" | "leaders" | "squad" | "op";
 
 export type Channel = {
   id: number;
@@ -27,9 +27,11 @@ export type Message = {
   edited_at: string | null;
   deleted_at: string | null;
   created_at: string;
+  /** Posted by the site itself (welcomes, introductions): no author. */
+  system: boolean;
 };
 
 export type Person = { id: string; name: string; rank_code: string | null; avatar_url: string | null };
 
-export const messageColumns = "id, channel_id, author_id, body, pinned, edited_at, deleted_at, created_at";
+export const messageColumns = "id, channel_id, author_id, body, pinned, edited_at, deleted_at, created_at, system";
 export const PAGE = 60;

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CurrentProfile } from "@/lib/auth";
 import { listArticles } from "@/lib/handbook";
+import { channelFor } from "@/lib/comms";
 import { listOps } from "@/lib/ops";
 import type { MemberRecord } from "@/lib/records";
 import { createClient } from "@/lib/supabase/server";
@@ -18,12 +19,17 @@ export async function Onboarding({ record, viewer }: { record: MemberRecord; vie
   if (!record.joined_at) return null;
   const supabase = await createClient();
   if (!supabase) return null;
-  const [{ data: me }, { data: availability }, articles, { ops, now }] = await Promise.all([
+  const [{ data: me }, { data: availability }, articles, { ops, now }, platoon, mentorChat] = await Promise.all([
     supabase.from("profiles").select("mentor_id").eq("id", viewer.id).maybeSingle<{ mentor_id: string | null }>(),
     supabase.from("availability").select("hours").eq("member_id", viewer.id).maybeSingle<{ hours: number[] }>(),
     listArticles(viewer.id),
     listOps(),
+    channelFor({ kind: "platoon" }),
+    channelFor({ kind: "mentor" }),
   ]);
+  const { count: hellos } = platoon
+    ? await supabase.from("comms_messages").select("id", { count: "exact", head: true }).eq("channel_id", platoon.id).eq("author_id", viewer.id)
+    : { count: 0 };
   const age = now - new Date(record.joined_at).getTime();
   if (age > SHOW_FOR_DAYS * DAY) return null;
 
@@ -34,6 +40,9 @@ export async function Onboarding({ record, viewer }: { record: MemberRecord; vie
     { done: Boolean(record.callsign), label: "Pick a callsign", hint: "How you'll be called on comms.", href: "#edit-profile" },
     { done: Boolean(record.timezone), label: "Set your time zone", hint: "So op times show in your time.", href: "#edit-profile" },
     { done: (availability?.hours.length ?? 0) > 0, label: "Mark when you can play", hint: "Leaders schedule ops around it.", href: "#availability" },
+    ...(platoon
+      ? [{ done: (hellos ?? 0) > 0, label: "Say hello on the Platoon Net", hint: "Introduce yourself to the unit.", href: `/comms/${platoon.id}` }]
+      : []),
     ...required.map((a) => ({
       done: a.read && (a.questions === 0 || a.passed),
       label: a.questions ? `Read and pass: ${a.title}` : `Read: ${a.title}`,
@@ -78,11 +87,15 @@ export async function Onboarding({ record, viewer }: { record: MemberRecord; vie
                 <Link href={`/members/${mentor.id}`} className="font-medium hover:text-accent-hover">
                   {mentor.ranks?.code} {mentor.callsign ?? mentor.discord_name}
                 </Link>{" "}
-                <span className="text-muted">is your go-to for questions. Say hello on Discord.</span>
+                <span className="text-muted">is your go-to for questions.</span>
               </p>
-            ) : (
-              <p className="mt-2 text-muted">Leadership will pair you with a mentor shortly.</p>
-            )}
+            ) : null}
+            {mentor && mentorChat ? (
+              <Link href={`/comms/${mentorChat.id}`} className="btn-primary mt-3 px-4 py-2">
+                Message your mentor{mentorChat.unread ? ` · ${mentorChat.unread} new` : ""}
+              </Link>
+            ) : null}
+            {!mentor ? <p className="mt-2 text-muted">Leadership will pair you with a mentor shortly. Until then, ask anything on the Recruit Net.</p> : null}
           </div>
         </div>
         <div>

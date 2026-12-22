@@ -4,6 +4,7 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { messageColumns, PAGE, type Message, type Person } from "@/lib/comms-shared";
 import { browserClient } from "@/lib/supabase/browser";
+import { markPaths } from "@/components/mark";
 
 type Props = {
   channelId: number;
@@ -16,6 +17,16 @@ type Props = {
   former: Person[];
   /** The channel's title block, drawn in the bar above the messages. */
   header: ReactNode;
+  /** Whether mentions or messages here send alerts (so the server is asked to push them). */
+  alerts: "mentions" | "every";
+  /** Suggested first messages, offered while the channel is quiet or the reader hasn't posted. */
+  starters: { label: string; text: string }[];
+  /** Mentionable names of every member, to warn about mentioning someone not on this net. */
+  memberNames: string[];
+  /** Closed-channel wording. */
+  closedNote?: string;
+  /** Whether the reader has posted here before. */
+  posted: boolean;
 };
 
 type Live = "connecting" | "live" | "offline";
@@ -31,7 +42,9 @@ const byId = (a: Message, b: Message) => a.id - b.id;
  * A channel: its messages (live, through Supabase Realtime), the pinned
  * messages, who's in it, and the box to write in.
  */
-export function ChannelView({ channelId, archived, me, initial, hasMore, pinned, people, former, header }: Props) {
+export function ChannelView({ channelId, archived, me, initial, hasMore, pinned, people, former, header, alerts, starters, memberNames, closedNote, posted: initialPosted }: Props) {
+  const [seed, setSeed] = useState<{ text: string; n: number } | null>(null);
+  const [sentHere, setSentHere] = useState(false);
   const [messages, setMessages] = useState(initial);
   const [pins, setPins] = useState(pinned);
   const [more, setMore] = useState(hasMore);
@@ -262,7 +275,10 @@ export function ChannelView({ channelId, archived, me, initial, hasMore, pinned,
     const id = Number(data);
     lastId.current = Math.max(lastId.current, id);
     readUpTo.current = Math.max(readUpTo.current, id);
-    upsert([{ id, channel_id: channelId, author_id: me.id, body: body.trim(), pinned: false, edited_at: null, deleted_at: null, created_at: new Date().toISOString() }]);
+    upsert([{ id, channel_id: channelId, author_id: me.id, body: body.trim(), pinned: false, edited_at: null, deleted_at: null, created_at: new Date().toISOString(), system: false }]);
+    setSentHere(true);
+    // Ask the server to push any alerts this message queued (mentions, mentor messages).
+    if (alerts === "every" || body.includes("@")) void fetch("/api/net/push", { method: "POST", keepalive: true }).catch(() => {});
     return true;
   };
 
@@ -298,6 +314,9 @@ export function ChannelView({ channelId, archived, me, initial, hasMore, pinned,
   const zone = local ? undefined : "UTC";
   // Removed messages stay in state (for the read position) but aren't shown.
   const shown = useMemo(() => messages.filter((m) => !m.deleted_at), [messages]);
+  // Nothing said yet by anyone but the site itself.
+  const quiet = !shown.some((m) => !m.system);
+  const posted = initialPosted || sentHere;
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -311,7 +330,9 @@ export function ChannelView({ channelId, archived, me, initial, hasMore, pinned,
           aria-expanded={showRoster}
           className="label-mono shrink-0 rounded-sm border border-border px-2.5 py-1.5 text-muted transition-colors hover:border-accent/60 hover:text-text aria-expanded:border-accent aria-expanded:text-text"
         >
-          {people.length} <span className="hidden sm:inline">in channel</span>
+          <PeopleIcon />
+          {people.length}
+          <span className="sr-only sm:not-sr-only"> in channel</span>
         </button>
         {showRoster ? (
           <div className="absolute right-4 top-full z-20 mt-1 max-h-80 w-64 overflow-y-auto rounded-sm border border-border bg-surface p-2 shadow-2xl">
@@ -343,7 +364,7 @@ export function ChannelView({ channelId, archived, me, initial, hasMore, pinned,
                 return (
                   <li key={m.id} className="rounded-sm border border-border/80 bg-bg/60 p-3 text-sm">
                     <p className="label-mono text-muted">
-                      {author?.name ?? "Former member"} · <Clock iso={m.created_at} zone={zone} withDate />
+                      {m.system ? "Ravenfall" : (author?.name ?? "Former member")} · <Clock iso={m.created_at} zone={zone} withDate />
                     </p>
                     <p className="mt-1 whitespace-pre-wrap break-words">
                       <Body text={m.body} names={names} myName={myName} />
@@ -430,9 +451,26 @@ export function ChannelView({ channelId, archived, me, initial, hasMore, pinned,
         </p>
       ) : null}
       {archived ? (
-        <p className="border-t border-border px-4 py-4 text-sm text-muted sm:px-5">This op is over, so its channel is closed. It stays readable for 30 days.</p>
+        <p className="border-t border-border px-4 py-4 text-sm text-muted sm:px-5">{closedNote ?? "This op is over, so its channel is closed. It stays readable for 30 days."}</p>
       ) : (
-        <Composer people={people} meId={me.id} canAll={me.isLeader} onSend={send} />
+        <>
+          {starters.length && !sentHere && (quiet || !posted) ? (
+            <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 pt-3 sm:px-5">
+              <span className="label-mono text-muted">{quiet ? "Start things off" : "Say something"}</span>
+              {starters.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  onClick={() => setSeed({ text: s.text, n: Date.now() })}
+                  className="rounded-sm border border-border px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent/60 hover:text-text"
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <Composer people={people} meId={me.id} canAll={me.isLeader} onSend={send} seed={seed} memberNames={memberNames} />
+        </>
       )}
     </div>
   );
@@ -441,9 +479,9 @@ export function ChannelView({ channelId, archived, me, initial, hasMore, pinned,
 function LiveBadge({ live }: { live: Live }) {
   const label = live === "live" ? "Live" : live === "connecting" ? "Connecting" : "Reconnecting";
   return (
-    <span className="label-mono hidden shrink-0 items-center gap-2 text-muted sm:inline-flex" title={live === "offline" ? "Checking for new messages every 15 seconds" : undefined}>
+    <span className="label-mono inline-flex shrink-0 items-center gap-2 text-muted" title={live === "offline" ? "Checking for new messages every 15 seconds" : label}>
       <span className={live === "live" ? "live-dot" : "h-1.5 w-1.5 rounded-full bg-warn"} aria-hidden />
-      <span className={live === "live" ? "text-ok" : "text-warn"}>{label}</span>
+      <span className={`sr-only sm:not-sr-only ${live === "live" ? "text-ok" : "text-warn"}`}>{label}</span>
     </span>
   );
 }
@@ -511,14 +549,14 @@ function MessageRow({ m, divider, compact, author, mine, canModerate, archived, 
                 <Clock iso={m.created_at} zone={zone} />
               </span>
             ) : (
-              <Avatar person={author} />
+              m.system ? <SiteMark /> : <Avatar person={author} />
             )}
           </div>
           <div className="min-w-0 flex-1">
             {compact ? null : (
               <p className="flex items-baseline gap-2">
                 {author?.rank_code ? <span className="font-mono text-[11px] text-accent">{author.rank_code}</span> : null}
-                <span className="font-display text-sm font-semibold uppercase tracking-[0.1em]">{author?.name ?? "Former member"}</span>
+                <span className={`font-display text-sm font-semibold uppercase tracking-[0.1em] ${m.system ? "text-accent" : ""}`}>{m.system ? "Ravenfall" : (author?.name ?? "Former member")}</span>
                 <span className="font-mono text-[11px] text-muted">
                   <Clock iso={m.created_at} zone={zone} />
                 </span>
@@ -591,11 +629,48 @@ function EditBox({ initial, onCancel, onSave }: { initial: string; onCancel: () 
 }
 
 /** The box to write in: Enter sends, Shift+Enter adds a line, @ suggests people. */
-function Composer({ people, meId, canAll, onSend }: { people: Person[]; meId: string; canAll: boolean; onSend: (body: string) => Promise<boolean> }) {
+function Composer({
+  people,
+  meId,
+  canAll,
+  onSend,
+  seed,
+  memberNames,
+}: {
+  people: Person[];
+  meId: string;
+  canAll: boolean;
+  onSend: (body: string) => Promise<boolean>;
+  seed: { text: string; n: number } | null;
+  memberNames: string[];
+}) {
   const [text, setText] = useState("");
+  // A starter was picked: put it in the box, ready to finish and send.
+  const [seenSeed, setSeenSeed] = useState(seed?.n);
+  if (seed && seed.n !== seenSeed) {
+    setSeenSeed(seed.n);
+    setText(seed.text);
+  }
+  // Mentions of members who aren't on this net: they won't be told.
+  const offNet = useMemo(() => {
+    const here = new Set(people.map((p) => p.name.toLowerCase()));
+    const known = new Map(memberNames.map((n) => [n.toLowerCase(), n]));
+    const out = new Set<string>();
+    for (const m of text.matchAll(/(?:^|[^A-Za-z0-9_])@([A-Za-z0-9_-]+)/g)) {
+      const k = m[1].toLowerCase();
+      if (!here.has(k) && known.has(k)) out.add(known.get(k)!);
+    }
+    return [...out];
+  }, [text, people, memberNames]);
   const [sending, setSending] = useState(false);
   const [suggest, setSuggest] = useState<{ start: number; query: string; index: number } | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!seed || !el) return;
+    el.focus();
+    el.setSelectionRange(el.value.length, el.value.length);
+  }, [seed]);
 
   const options = useMemo(() => {
     if (!suggest) return [];
@@ -709,6 +784,11 @@ function Composer({ people, meId, canAll, onSend }: { people: Person[]; meId: st
           Send
         </button>
       </div>
+      {offNet.length ? (
+        <p className="mt-1.5 text-xs text-warn">
+          {offNet.join(", ")} {offNet.length === 1 ? "isn't" : "aren't"} on this net, so {offNet.length === 1 ? "they" : "they"} won&apos;t be told.
+        </p>
+      ) : null}
       <p className="mt-1.5 hidden text-[11px] text-muted sm:block">
         Enter to send · Shift+Enter for a new line · @ to mention{canAll ? " · @all tells everyone here" : ""}
         {text.length > 1800 ? <span className="ml-2 text-warn">{2000 - text.length} left</span> : null}
@@ -783,4 +863,26 @@ function dayLabel(iso: string, zone: string | undefined) {
   if (key === dayKey(now.toISOString(), zone)) return "Today";
   if (key === dayKey(new Date(now.getTime() - 864e5).toISOString(), zone)) return "Yesterday";
   return new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", timeZone: zone }).format(new Date(iso));
+}
+
+function PeopleIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden className="mr-1.5 inline-block align-[-1px]">
+      <circle cx="6" cy="5" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M1.5 14c0-2.5 2-4.2 4.5-4.2s4.5 1.7 4.5 4.2M11 3.2a2.4 2.4 0 0 1 0 4.4M12.5 9.9c1.3.6 2 1.9 2 4.1" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+/** The site's own mark, for messages from Ravenfall itself. */
+function SiteMark() {
+  return (
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-accent/50 bg-accent/10" aria-hidden>
+      <svg width="18" height="18" viewBox="0 0 32 32">
+        {markPaths.map((d) => (
+          <path key={d} d={d} fill="var(--color-accent)" />
+        ))}
+      </svg>
+    </span>
+  );
 }
