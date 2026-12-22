@@ -3,6 +3,7 @@ import { getCurrentProfile, hasTier } from "@/lib/auth";
 import { commsUnread } from "@/lib/comms";
 import { unreadCount } from "@/lib/notifications";
 import { BellRing } from "./bell-ring";
+import { AlertsPrompt } from "./comms/alerts-prompt";
 import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
 
@@ -53,6 +54,7 @@ export async function UserNav() {
       </Link>
       {profile.tier === "guest" ? <ApplyButton /> : null}
       <MobileNav account={{ signedIn: true, isMember, isLeader, net }} />
+      {isMember ? <AlertsPrompt /> : null}
     </>
   );
 }
