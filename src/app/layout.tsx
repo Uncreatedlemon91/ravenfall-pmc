@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Barlow_Condensed, Inter, JetBrains_Mono } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SiteFooter } from "@/components/site-footer";
 import { GuestBanner } from "@/components/guest-banner";
 import { MotionObserver, PageShutter } from "@/components/motion";
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <PageShutter />
         </Suspense>
+        <SpeedInsights />
       </body>
     </html>
   );
