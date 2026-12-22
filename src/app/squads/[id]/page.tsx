@@ -90,7 +90,7 @@ async function Squad({ params, viewer }: { params: PageProps<"/squads/[id]">["pa
               {members.has(viewer.id) ? <span className="label-mono rounded-sm border border-ok/50 bg-bg/60 px-2.5 py-1 text-ok">Your squad</span> : null}
               {channel ? (
                 <Link href={`/comms/${channel.id}`} className="btn-ghost px-3 py-1.5 text-xs">
-                  Squad channel{channel.unread ? <span className="ml-2 rounded-sm bg-accent px-1.5 py-px font-mono text-[10px] text-bg">{channel.unread}</span> : null}
+                  Squad net{channel.unread ? <span className="ml-2 rounded-sm bg-accent px-1.5 py-px font-mono text-[10px] text-bg">{channel.unread}</span> : null}
                 </Link>
               ) : null}
             </span>

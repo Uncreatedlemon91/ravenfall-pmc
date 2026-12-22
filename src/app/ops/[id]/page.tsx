@@ -194,7 +194,7 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
             ) : null}
             {channel ? (
               <Link href={`/comms/${channel.id}`} className="inline-flex items-center gap-2 text-muted hover:text-text">
-                <span aria-hidden className="font-mono text-xs text-accent">#</span> Op channel in {commsName}
+                <span aria-hidden className="font-mono text-xs text-accent">#</span> Op channel on {commsName}
                 {channel.unread ? <span className="rounded-sm bg-accent px-1.5 py-px font-mono text-[10px] font-semibold text-bg">{channel.unread} new</span> : null}
               </Link>
             ) : null}

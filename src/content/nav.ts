@@ -60,4 +60,4 @@ export const pageArt = {
 } as const;
 
 /** What the site's text channels are called in the header, menus and pages. */
-export const commsName = "Comms";
+export const commsName = "The Net";

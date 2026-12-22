@@ -5,7 +5,7 @@ import type { Channel } from "@/lib/comms-shared";
 const groups: { title: string; test: (c: Channel) => boolean }[] = [
   { title: "Operations", test: (c) => c.kind === "op" && !c.archived },
   { title: "Squads", test: (c) => c.kind === "squad" },
-  { title: "Leadership", test: (c) => c.kind === "leaders" },
+  { title: "Command", test: (c) => c.kind === "leaders" },
   { title: "Closed ops", test: (c) => c.kind === "op" && c.archived },
 ];
 

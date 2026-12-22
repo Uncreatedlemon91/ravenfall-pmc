@@ -1,4 +1,4 @@
--- Unit comms: text channels on the site.
+-- The Net: the site's text channels (unit comms).
 --
 -- One channel for the leadership, one for each squad (and the platoon HQ
 -- element), and one for each op. An op's channel opens when the op is
@@ -121,8 +121,8 @@ end $$;
 create function public.channel_name(c public.comms_channels)
 returns text language sql stable security definer set search_path = '' as $$
   select case c.kind
-    when 'leaders' then 'Leadership'
-    when 'squad' then (select u.name from public.units u where u.id = c.unit_id)
+    when 'leaders' then 'Command Net'
+    when 'squad' then (select coalesce(u.callsign, u.name) || ' Net' from public.units u where u.id = c.unit_id)
     else (select o.name from public.operations o where o.id = c.op_id)
   end
 $$;

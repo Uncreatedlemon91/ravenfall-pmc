@@ -1,4 +1,4 @@
-// Comms: channels, live messages between two browsers, mentions to the
+// The Net (comms): channels, live messages between two browsers, mentions to the
 // inbox, editing and deleting, pins, who can open what, and the phone layout.
 // Run against a production build with the local stack up:
 //   node tests/e2e/comms.cjs [screenshot dir]
@@ -25,11 +25,11 @@ const { devices } = require('playwright');
     const channels = async (p) => { const n = p.getByRole('navigation', { name: 'Channels' }); await n.waitFor(); return n; };
     await wren.goto(`${APP}/comms`, { waitUntil: 'load' });
     const nav = await channels(wren);
-    check(await nav.getByRole('link', { name: /1-1 Rifle Squad/ }).isVisible(), 'a member sees their squad channel');
-    check((await nav.getByText('Leadership', { exact: true }).count()) === 0, 'members do not see the leadership channel');
-    check(await wren.locator('header').getByRole('link', { name: /Comms/ }).isVisible(), 'comms is in the header');
+    check(await nav.getByRole('link', { name: /1-1 Net/ }).isVisible(), 'a member sees their squad channel');
+    check((await nav.getByText('Command Net', { exact: true }).count()) === 0, 'members do not see the leadership channel');
+    check(await wren.locator('header').getByRole('link', { name: /The Net/ }).isVisible(), 'The Net is in the header');
     await hawk.goto(`${APP}/comms`, { waitUntil: 'load' });
-    check(await (await channels(hawk)).getByRole('link', { name: /Leadership/ }).isVisible(), 'leaders see the leadership channel');
+    check(await (await channels(hawk)).getByRole('link', { name: /Command Net/ }).isVisible(), 'leaders see the leadership channel');
 
     // Live messages -------------------------------------------------------------------
     await wren.goto(`${APP}/comms/${squad}`, { waitUntil: 'load' });
@@ -56,7 +56,7 @@ const { devices } = require('playwright');
     check(notice === '1', 'the mention reaches the inbox');
     const inbox = await wren.context().newPage();
     await inbox.goto(`${APP}/notifications`, { waitUntil: 'load' });
-    const item = inbox.getByRole('link', { name: /Hawk mentioned you in 1-1 Rifle Squad/ }).first();
+    const item = inbox.getByRole('link', { name: /Hawk mentioned you in 1-1 Net/ }).first();
     await item.waitFor();
     check(true, 'the inbox says who mentioned you and where');
     await item.click();
@@ -109,9 +109,9 @@ const { devices } = require('playwright');
     await hawk.getByRole('textbox', { name: 'Message' }).press('Enter');
     await hawk.getByText(`While you were away ${tag}`).waitFor();
     await wren.goto(`${APP}/comms`, { waitUntil: 'load' });
-    const squadLink = async () => (await channels(wren)).getByRole('link', { name: /1-1 Rifle Squad/ });
+    const squadLink = async () => (await channels(wren)).getByRole('link', { name: /1-1 Net/ });
     check(/1 unread/.test(await (await squadLink()).textContent()), 'the channel list counts unread messages');
-    check(/\d+\s*unread/.test(await wren.locator('header').getByRole('link', { name: /Comms/ }).textContent()), 'so does the header');
+    check(/\d+\s*unread/.test(await wren.locator('header').getByRole('link', { name: /The Net/ }).textContent()), 'so does the header');
     await wren.goto(`${APP}/comms/${squad}`, { waitUntil: 'load' });
     await wren.waitForTimeout(1500);
     await wren.goto(`${APP}/comms`, { waitUntil: 'load' });
@@ -132,7 +132,7 @@ const { devices } = require('playwright');
     await hawk.getByRole('link', { name: /Op channel/ }).waitFor();
     check(true, 'the op page links to its channel');
     await wren.goto(`${APP}/squads/${sql(`select id from units where name = '1-1 Rifle Squad'`)}`, { waitUntil: 'load' });
-    await wren.getByRole('link', { name: /Squad channel/ }).waitFor();
+    await wren.getByRole('link', { name: /Squad net/ }).waitFor();
     check(true, 'the squad page links to its channel');
 
     // Phones: the list, then the channel full screen.
@@ -140,7 +140,7 @@ const { devices } = require('playwright');
     const m = await phone.newPage();
     m.on('pageerror', (e) => errors.push(String(e)));
     await m.goto(`${APP}/comms`, { waitUntil: 'load' });
-    await m.getByRole('link', { name: /1-1 Rifle Squad/ }).click();
+    await m.getByRole('link', { name: /1-1 Net/ }).click();
     await m.waitForURL(/\/comms\/\d+/);
     await m.getByRole('textbox', { name: 'Message' }).waitFor();
     const fits = await m.evaluate(() => {

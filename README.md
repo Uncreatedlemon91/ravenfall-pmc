@@ -248,7 +248,7 @@ Leader tools (leadership notices, not answered and reminders, op messages, leave
 node tests/e2e/leaders.cjs
 ```
 
-Comms (channels, live messages between two browsers, mentions, editing and pins, access, phones). Needs Supabase Realtime in the local stack (`npx supabase start` runs it unless you exclude it):
+The Net (channels, live messages between two browsers, mentions, editing and pins, access, phones). Needs Supabase Realtime in the local stack (`npx supabase start` runs it unless you exclude it):
 
 ```bash
 node tests/e2e/comms.cjs
@@ -294,11 +294,11 @@ Animation follows the slat language of the landing page, with two shared easings
 
 Mark an element with `data-reveal` (rise in when scrolled to), `data-fill` (a bar whose width is set inline) or `data-type` (type out text) to use the same motion. Hiding only applies once JavaScript has started, so nothing is hidden without it. Reduced-motion settings turn all of it off.
 
-## Comms
+## The Net
 
-Text channels on the site, under **Comms** in the header (the name is `commsName` in `src/content/nav.ts`).
+The site's text channels, under **The Net** in the header (the name is `commsName` in `src/content/nav.ts`).
 
-- **Channels:** one for the leadership, one for each squad and the platoon HQ element, and one for each op.
+- **Channels:** the Command Net for the leadership, a net for each squad and the platoon HQ element (1-1 Net, Platoon HQ Net), and one for each op.
   - An op's channel opens when the op is published.
   - It closes (read-only) when the op is completed or cancelled, and stays listed for 30 days.
 - **Who's in:**
