@@ -15,7 +15,8 @@ export type { Channel, ChannelKind, Message, Person } from "@/lib/comms-shared";
 export const myChannels = cache(async (): Promise<Channel[]> => {
   const supabase = await createClient();
   const { data } = (await supabase?.rpc("my_channels")) ?? {};
-  const order = (c: Channel) => (c.archived ? 3 : c.kind === "op" ? 0 : c.kind === "squad" ? 1 : 2);
+  const rank: Record<Channel["kind"], number> = { platoon: 0, recruits: 1, mentor: 2, op: 3, squad: 4, leaders: 5 };
+  const order = (c: Channel) => (c.archived ? 9 : rank[c.kind]);
   return ((data ?? []) as Channel[]).sort(
     (a, b) =>
       order(a) - order(b) ||
@@ -44,6 +45,16 @@ export async function getChannel(id: number) {
   ]);
   const people = (roster ?? []) as Person[];
   if (people.length === 0) return null;
+  const { data: claims } = await supabase.auth.getClaims();
+  const me = claims?.claims.sub;
+  const [{ count: posted }, { data: members }] = await Promise.all([
+    supabase.from("comms_messages").select("id", { count: "exact", head: true }).eq("channel_id", id).eq("author_id", me ?? ""),
+    // Everyone a mention could name, to warn when they aren't on this net.
+    supabase.from("profiles").select("callsign, discord_name").in("tier", ["member", "leader", "admin"]).neq("status", "discharged"),
+  ]);
+  const memberNames = ((members ?? []) as { callsign: string | null; discord_name: string }[])
+    .map((p) => p.callsign ?? p.discord_name)
+    .filter((n) => /^[A-Za-z0-9_-]+$/.test(n));
   const rows = (latest ?? []) as Message[];
   const messages = rows.slice(0, PAGE).reverse();
 
@@ -60,12 +71,16 @@ export async function getChannel(id: number) {
     for (const p of data ?? []) former.push({ id: p.id, name: p.callsign ?? p.discord_name, rank_code: p.rank?.code ?? null, avatar_url: p.avatar_url });
   }
 
-  return { messages, hasMore: rows.length > PAGE, pinned: (pinned ?? []) as Message[], people, former };
+  return { messages, hasMore: rows.length > PAGE, pinned: (pinned ?? []) as Message[], people, former, posted: (posted ?? 0) > 0, memberNames };
 }
 
 /** The channel for an op or a unit, if the member can read it. */
-export async function channelFor(ref: { op_id: number } | { unit_id: number }): Promise<{ id: number; unread: number } | null> {
+export async function channelFor(
+  ref: { op_id: number } | { unit_id: number } | { kind: "platoon" | "recruits" | "mentor" },
+): Promise<{ id: number; unread: number; name: string } | null> {
   const channels = await myChannels();
-  const c = channels.find((x) => ("op_id" in ref ? x.op_id === ref.op_id : x.unit_id === ref.unit_id));
-  return c ? { id: c.id, unread: c.unread } : null;
+  const c = channels.find((x) =>
+    "op_id" in ref ? x.op_id === ref.op_id : "unit_id" in ref ? x.unit_id === ref.unit_id : x.kind === ref.kind && !x.archived,
+  );
+  return c ? { id: c.id, unread: c.unread, name: c.name } : null;
 }

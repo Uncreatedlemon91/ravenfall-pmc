@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AlertsToggle } from "@/components/comms/alerts-toggle";
 import { ChannelList } from "@/components/comms/channel-list";
 import { commsName } from "@/content/nav";
 import type { Channel } from "@/lib/comms-shared";
@@ -23,6 +24,9 @@ export function CommsFrame({ channels, active, children }: { channels: Channel[]
             You&apos;re not in any channels yet. You join your squad&apos;s channel when you&apos;re slotted in the ORBAT, and an op&apos;s channel when you sign up for it.
           </p>
         )}
+        <div className="mt-8 px-3">
+          <AlertsToggle />
+        </div>
       </aside>
       <section className={`${active ? "flex" : "hidden lg:flex"} min-w-0 flex-1 flex-col lg:border-r lg:border-border`}>{children}</section>
     </div>

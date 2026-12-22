@@ -34,7 +34,7 @@ export async function claimSlot(_s: ActionState, fd: FormData): Promise<ActionSt
   if (!slot) return { error: "Invalid request." };
   const { error } = await (await db()).rpc("claim_op_slot", { p_op_slot_id: slot });
   if (error) return { error: friendlyError(error) };
-  return finish("Slot claimed.");
+  return finish("Slot claimed. You're on this op's net now: open it from the op page or The Net.");
 }
 
 export async function leaveSlot(_s: ActionState, fd: FormData): Promise<ActionState> {
@@ -51,7 +51,7 @@ export async function respond(_s: ActionState, fd: FormData): Promise<ActionStat
   if (!op || !["", "reserve", "absent"].includes(response)) return { error: "Invalid request." };
   const { error } = await (await db()).rpc("respond_to_op", { p_op_id: op, p_response: response || null });
   if (error) return { error: friendlyError(error) };
-  return finish(response === "reserve" ? "Marked as reserve." : response === "absent" ? "Marked as absent." : "Response cleared.");
+  return finish(response === "reserve" ? "Marked as reserve. You're on this op's net now." : response === "absent" ? "Marked as absent." : "Response cleared.");
 }
 
 export async function requestSwap(_s: ActionState, fd: FormData): Promise<ActionState> {

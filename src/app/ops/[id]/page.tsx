@@ -197,6 +197,11 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
                 <span aria-hidden className="font-mono text-xs text-accent">#</span> Op channel on {commsName}
                 {channel.unread ? <span className="rounded-sm bg-accent px-1.5 py-px font-mono text-[10px] font-semibold text-bg">{channel.unread} new</span> : null}
               </Link>
+            ) : op.status === "published" && !started && hasTier(viewer, "member") ? (
+              <span className="inline-flex items-center gap-2 text-muted">
+                <span aria-hidden className="font-mono text-xs text-accent">#</span>
+                {open ? "Claim a slot or go reserve to join the op channel" : "Slotted members talk on the op channel"}
+              </span>
             ) : null}
           </div>
         ) : null}

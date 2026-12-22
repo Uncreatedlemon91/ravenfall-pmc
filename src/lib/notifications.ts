@@ -12,7 +12,7 @@ export type NoticeKind =
   | "op_published" | "op_changed" | "op_cancelled" | "op_slot" | "op_signup_closing"
   | "swap_request" | "swap_answer" | "squad_note"
   | "application" | "approval" | "shop_request" | "attendance_due" | "op_message" | "op_nudge"
-  | "mention";
+  | "mention" | "direct";
 
 export type Notice = {
   id: number;
@@ -170,6 +170,14 @@ export function describe(n: Pick<Notice, "kind" | "detail">): NoticeView {
       return {
         tag: "@",
         title: d.all ? `${str(d.from)} to everyone in ${str(d.channel)}` : `${str(d.from)} mentioned you in ${str(d.channel)}`,
+        body: str(d.body) || undefined,
+        href: d.channel_id ? `/comms/${Number(d.channel_id)}${d.message_id ? `#m${Number(d.message_id)}` : ""}` : "/comms",
+        tone: "accent",
+      };
+    case "direct":
+      return {
+        tag: "DM",
+        title: d.mentor ? `Your mentor ${str(d.from)} messaged you` : `${str(d.from)} messaged you`,
         body: str(d.body) || undefined,
         href: d.channel_id ? `/comms/${Number(d.channel_id)}${d.message_id ? `#m${Number(d.message_id)}` : ""}` : "/comms",
         tone: "accent",

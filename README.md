@@ -252,6 +252,7 @@ The Net (channels, live messages between two browsers, mentions, editing and pin
 
 ```bash
 node tests/e2e/comms.cjs
+node tests/e2e/net_members.cjs
 ```
 
 ## Editing site text
@@ -298,9 +299,12 @@ Mark an element with `data-reveal` (rise in when scrolled to), `data-fill` (a ba
 
 The site's text channels, under **The Net** in the header (the name is `commsName` in `src/content/nav.ts`).
 
-- **Channels:** the Command Net for the leadership, a net for each squad and the platoon HQ element (1-1 Net, Platoon HQ Net), and one for each op.
+- **Channels:**
+  - The Platoon Net (every member) and the Recruit Net (recruits, their mentors and the leadership), each opening with a pinned introduction. Joining the unit posts a welcome on the Platoon Net.
+  - A mentor chat for each recruit with a mentor: just the two of them. It opens when leadership assigns the mentor, passes to a new mentor (who can read it so far), and closes if the mentor is removed. Each message goes to the other person's inbox, one notice until they read it. Admins can't read it.
+  - The Command Net for the leadership, a net for each squad and the platoon HQ element (1-1 Net, Platoon HQ Net), and one for each op.
   - An op's channel opens when the op is published.
-  - It closes (read-only) when the op is completed or cancelled, and stays listed for 30 days.
+  - It closes (read-only) when the op is completed or cancelled, and stays listed for 30 days, folded under "Closed".
 - **Who's in:**
   - Squad channels: everyone slotted in the squad, plus admins.
   - Op channels: those slotted or on the reserve list, the op's author, and leaders.
@@ -314,6 +318,12 @@ The site's text channels, under **The Net** in the header (the name is `commsNam
   - Authors edit and delete their own messages.
   - Leaders pin messages and remove anyone's. Removals are written to the change log.
   - Each member can send at most 10 messages in 30 seconds.
+
+- **Getting new members in:** the recruit checklist asks them to say hello on the Platoon Net; the dashboard has a card for The Net and a "Message your mentor" button; The Net leads the phone menu, and the menu button shows a dot for unread messages. Quiet channels offer starters (leaders on op nets get "Post the plan", "Kit check" and "Who's on?"). Mentioning someone who isn't on the net warns that they won't be told.
+- **Phone alerts:** members turn on alerts under the channel list. Mentions and mentor-chat messages then arrive as notifications even with the site closed. On iPhone this needs the site added to the Home Screen first (the site has a web app manifest and a service worker, `public/sw.js`). Set in Vercel:
+  - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`: a key pair from `npx web-push generate-vapid-keys`. Keep the private key secret.
+  - `SUPABASE_SECRET_KEY` (see below): the server reads the browsers to alert with it.
+  - Without these the switch doesn't appear and the inbox works as before. Each alert is sent once, right after the message is posted, and the scheduled job sends any that were missed within the hour.
 
 Voice stays on Discord or in the game. Sign-in still uses Discord.
 

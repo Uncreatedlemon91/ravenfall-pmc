@@ -30,6 +30,11 @@ export async function memberExtras(memberId: string, viewer: CurrentProfile): Pr
       .overrideTypes<{ id: number; note: string; created_at: string; op: { id: number; name: string } | null; from: Person | null }[], { merge: false }>(),
   ]);
   const mentor = (leaders ?? []).find((l) => l.id === me?.mentor_id);
+  // The mentor (or the recruit) can jump into their private chat from here.
+  const { data: chat } =
+    me?.mentor_id && (viewer.id === me.mentor_id || viewer.id === memberId)
+      ? await supabase.from("comms_channels").select("id").eq("kind", "mentor").eq("member_id", memberId).is("archived_at", null).maybeSingle<{ id: number }>()
+      : { data: null };
 
   return [
     {
@@ -67,6 +72,11 @@ export async function memberExtras(memberId: string, viewer: CurrentProfile): Pr
           ) : (
             <p className="text-sm text-muted">None assigned.</p>
           )}
+          {chat ? (
+            <Link href={`/comms/${chat.id}`} className="btn-primary px-4 py-2">
+              {viewer.id === memberId ? "Message your mentor" : "Mentor chat"}
+            </Link>
+          ) : null}
           {isLeader && memberId !== viewer.id ? (
             <ActionForm action={setMentor} submitLabel="Save" className="flex flex-wrap items-center gap-3 !space-y-0" toast>
               <input type="hidden" name="member_id" value={memberId} />
