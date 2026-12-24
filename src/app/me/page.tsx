@@ -6,10 +6,9 @@ import { signOut } from "@/app/auth/actions";
 import { ActionForm, inputClass } from "@/components/action-form";
 import { ActivityFeed } from "@/components/activity-feed";
 import { MemberDashboard } from "@/components/member-dashboard";
-import { NetCard } from "@/components/comms/net-card";
 import { MemberRecordView, PersonnelBanner, type RecordSection } from "@/components/member-record";
 import { BannerSkeleton, PageBanner } from "@/components/page-banner";
-import { commsName, pageArt } from "@/content/nav";
+import { pageArt } from "@/content/nav";
 import { CalendarFeed, MyOps } from "@/components/my-ops";
 import { Onboarding } from "@/components/onboarding";
 import { AvailabilityEditor } from "@/components/week-grid";
@@ -53,7 +52,6 @@ async function Profile() {
   const zones = ["UTC", ...Intl.supportedValuesOf("timeZone")];
   const shortcuts = [
     ...(squad ? [{ href: `/squads/${squad.id}`, label: `My squad: ${squad.callsign ?? squad.name}` }] : []),
-    { href: "/comms", label: commsName },
     { href: "/hq", label: "HQ: requests" },
     { href: "/career", label: "Career path" },
     { href: "/handbook", label: "Handbook" },
@@ -62,7 +60,6 @@ async function Profile() {
 
   const before: RecordSection[] = [
     { id: "overview", title: "Overview", wide: true, node: <MemberDashboard record={record} viewer={profile} ranks={catalogue.ranks} /> },
-    { id: "the-net", title: commsName, subtitle: "Where the unit talks between ops.", wide: true, node: <NetCard /> },
     { id: "your-ops", title: "Your ops", subtitle: "Ops you're slotted in or on reserve for, and the ones you've attended.", wide: true, node: <MyOps memberId={record.id} /> },
     {
       id: "availability",

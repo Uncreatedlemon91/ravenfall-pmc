@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { getCurrentProfile, hasTier } from "@/lib/auth";
-import { commsUnread } from "@/lib/comms";
 import { unreadCount } from "@/lib/notifications";
 import { BellRing } from "./bell-ring";
-import { AlertsPrompt } from "./comms/alerts-prompt";
 import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
 
@@ -32,7 +30,7 @@ export async function UserNav() {
   const label = profile.callsign ?? profile.discordName;
   const isMember = hasTier(profile, "member");
   const isLeader = hasTier(profile, "leader");
-  const [unread, net] = await Promise.all([unreadCount(), isMember ? commsUnread() : 0]);
+  const unread = await unreadCount();
   return (
     <>
       <Bell unread={unread} />
@@ -53,8 +51,7 @@ export async function UserNav() {
         </span>
       </Link>
       {profile.tier === "guest" ? <ApplyButton /> : null}
-      <MobileNav account={{ signedIn: true, isMember, isLeader, net }} />
-      {isMember ? <AlertsPrompt /> : null}
+      <MobileNav account={{ signedIn: true, isMember, isLeader }} />
     </>
   );
 }
