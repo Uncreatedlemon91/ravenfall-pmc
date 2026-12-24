@@ -11,8 +11,6 @@ import { LocalTime } from "@/components/local-time";
 import { OpStatusBadge } from "@/components/ops/op-status";
 import { SectionHeading } from "@/components/section-heading";
 import { getCurrentProfile, hasTier, type CurrentProfile } from "@/lib/auth";
-import { channelFor } from "@/lib/comms";
-import { commsName } from "@/content/nav";
 import { coverFor } from "@/lib/wallpapers";
 import { briefingFields, getOp, getPublicOp, groupSlots, signupOpen, signupOpenNow, type OpDetail, type OpPerson, type OpSlot, type OpSwap } from "@/lib/ops";
 
@@ -137,7 +135,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["params"]; viewer: CurrentProfile }) {
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
-  const [detail, channel] = await Promise.all([getOp(id), channelFor({ op_id: id })]);
+  const detail = await getOp(id);
   if (!detail) notFound();
   const { op, slots, responses, people, now, swaps, reservePosition, messages, silent } = detail;
   const briefing = briefingFields.filter((f) => op[f.key]);
@@ -185,25 +183,10 @@ async function Operation({ params, viewer }: { params: PageProps<"/ops/[id]">["p
             <Countdown iso={op.starts_at} durationMin={op.duration_min} className="font-mono text-sm text-accent" />
           ) : null}
         </div>
-        {(op.status === "published" && !started) || channel ? (
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-            {op.status === "published" && !started ? (
-              <a href={`/ops/${op.id}/calendar`} className="inline-flex items-center gap-2 text-muted hover:text-text" download>
-                <CalendarIcon /> Add to calendar
-              </a>
-            ) : null}
-            {channel ? (
-              <Link href={`/comms/${channel.id}`} className="inline-flex items-center gap-2 text-muted hover:text-text">
-                <span aria-hidden className="font-mono text-xs text-accent">#</span> Op channel on {commsName}
-                {channel.unread ? <span className="rounded-sm bg-accent px-1.5 py-px font-mono text-[10px] font-semibold text-bg">{channel.unread} new</span> : null}
-              </Link>
-            ) : op.status === "published" && !started && hasTier(viewer, "member") ? (
-              <span className="inline-flex items-center gap-2 text-muted">
-                <span aria-hidden className="font-mono text-xs text-accent">#</span>
-                {open ? "Claim a slot or go reserve to join the op channel" : "Slotted members talk on the op channel"}
-              </span>
-            ) : null}
-          </div>
+        {op.status === "published" && !started ? (
+          <a href={`/ops/${op.id}/calendar`} className="mt-4 inline-flex items-center gap-2 text-sm text-muted hover:text-text" download>
+            <CalendarIcon /> Add to calendar
+          </a>
         ) : null}
       </PageBanner>
       <div className="mx-auto max-w-6xl space-y-12 px-5 py-12">

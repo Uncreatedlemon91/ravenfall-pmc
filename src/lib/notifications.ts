@@ -11,8 +11,7 @@ export type NoticeKind =
   | "request" | "request_reply" | "commendation" | "mentor" | "mentee"
   | "op_published" | "op_changed" | "op_cancelled" | "op_slot" | "op_signup_closing"
   | "swap_request" | "swap_answer" | "squad_note"
-  | "application" | "approval" | "shop_request" | "attendance_due" | "op_message" | "op_nudge"
-  | "mention" | "direct";
+  | "application" | "approval" | "shop_request" | "attendance_due" | "op_message" | "op_nudge";
 
 export type Notice = {
   id: number;
@@ -166,25 +165,12 @@ export function describe(n: Pick<Notice, "kind" | "detail">): NoticeView {
       return { tag: "OP", title: `${str(d.from) || "Leadership"} on ${str(d.op)}`, body: d.body ? `“${str(d.body)}”` : undefined, href: opHref(d, "#updates"), tone: "accent" };
     case "op_nudge":
       return { tag: "OP", title: `Are you in for ${str(d.op)}?`, body: "Take a slot, go reserve or mark yourself absent so leaders can plan.", href: opHref(d, "#your-signup"), tone: "plain" };
-    case "mention":
-      return {
-        tag: "@",
-        title: d.all ? `${str(d.from)} to everyone in ${str(d.channel)}` : `${str(d.from)} mentioned you in ${str(d.channel)}`,
-        body: str(d.body) || undefined,
-        href: d.channel_id ? `/comms/${Number(d.channel_id)}${d.message_id ? `#m${Number(d.message_id)}` : ""}` : "/comms",
-        tone: "accent",
-      };
-    case "direct":
-      return {
-        tag: "DM",
-        title: d.mentor ? `Your mentor ${str(d.from)} messaged you` : `${str(d.from)} messaged you`,
-        body: str(d.body) || undefined,
-        href: d.channel_id ? `/comms/${Number(d.channel_id)}${d.message_id ? `#m${Number(d.message_id)}` : ""}` : "/comms",
-        tone: "accent",
-      };
   }
   return { tag: "··", title: "Update", href: "/me", tone: "plain" };
 }
+
+/** Kinds from the retired text channels ("The Net"): their links no longer lead anywhere. */
+const retiredKinds = "(mention,direct)";
 
 /** The signed-in member's notices, newest first. */
 export async function getNotices(limit = 100): Promise<Notice[]> {
@@ -193,6 +179,7 @@ export async function getNotices(limit = 100): Promise<Notice[]> {
   const { data, error } = await supabase
     .from("member_notices")
     .select("id, kind, detail, created_at, read_at")
+    .not("kind", "in", retiredKinds)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(limit)
@@ -208,7 +195,7 @@ export async function getNotices(limit = 100): Promise<Notice[]> {
 export async function unreadCount(): Promise<number> {
   const supabase = await createClient();
   if (!supabase) return 0;
-  const { count } = await supabase.from("member_notices").select("id", { count: "exact", head: true }).is("read_at", null);
+  const { count } = await supabase.from("member_notices").select("id", { count: "exact", head: true }).is("read_at", null).not("kind", "in", retiredKinds);
   return count ?? 0;
 }
 

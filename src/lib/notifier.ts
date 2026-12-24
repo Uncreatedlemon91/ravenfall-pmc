@@ -1,7 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { discordTime, notifyLeadership, notifyMembers, siteLink } from "@/lib/discord";
-import { pushConfigured, pushPending } from "@/lib/push";
 
 // Scheduled Discord notices, run by /api/cron/tick every ~10 minutes.
 // Each notice is claimed in notification_log before it is sent, so a notice
@@ -239,8 +238,6 @@ export async function runTick(db: Db | null, publicDb: Db | null, daily: boolean
     jobs.push(["leave_return", () => leaveReturns(db, ops, now)]);
   }
   if (leaders) jobs.push(["drift", () => driftReport(db, now)]);
-  // Anything the browser didn't get round to pushing (it closed mid-send).
-  if (pushConfigured()) jobs.push(["push", pushPending]);
   jobs.push([
     "attendance_due",
     async () => {

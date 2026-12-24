@@ -11,7 +11,6 @@ import { AvailabilityHeatmap } from "@/components/week-grid";
 import { pageArt } from "@/content/nav";
 import { LocalTime } from "@/components/local-time";
 import type { CurrentProfile } from "@/lib/auth";
-import { channelFor } from "@/lib/comms";
 import { listOps } from "@/lib/ops";
 import { allSlots, getOrbat, type OrbatUnit } from "@/lib/roster";
 import { listSquads } from "@/lib/squads";
@@ -40,7 +39,7 @@ async function Squad({ params, viewer }: { params: PageProps<"/squads/[id]">["pa
   const members = new Set(allSlots(squad).flatMap((s) => (s.holder ? [s.holder.id] : [])));
   const supabase = await createClient();
   type Note = { id: number; body: string; created_at: string; author: { id: string; callsign: string | null; discord_name: string } | null };
-  const [summary, { ops, now }, kudos, notes, availability, canManage, channel] = await Promise.all([
+  const [summary, { ops, now }, kudos, notes, availability, canManage] = await Promise.all([
     supabase?.rpc("squad_summary", { p_unit_id: id }),
     listOps(),
     members.size && supabase
@@ -63,7 +62,6 @@ async function Squad({ params, viewer }: { params: PageProps<"/squads/[id]">["pa
       : Promise.resolve({ data: [] as Note[] }),
     supabase?.rpc("squad_availability", { p_unit_id: id }),
     supabase?.rpc("can_manage_unit", { p_unit_id: id }),
-    channelFor({ unit_id: id }),
   ]);
   const hours = (availability?.data ?? []) as { hour: number; members: number; reporting: number }[];
   const counts = Array.from({ length: 168 }, (_, h) => hours.find((x) => x.hour === h)?.members ?? 0);
@@ -84,18 +82,7 @@ async function Squad({ params, viewer }: { params: PageProps<"/squads/[id]">["pa
         eyebrow={<>Field · Squad {squad.callsign}</>}
         title={squad.name}
         back={{ href: "/squads", label: "All squads" }}
-        aside={
-          members.has(viewer.id) || channel ? (
-            <span className="flex flex-wrap items-center gap-2">
-              {members.has(viewer.id) ? <span className="label-mono rounded-sm border border-ok/50 bg-bg/60 px-2.5 py-1 text-ok">Your squad</span> : null}
-              {channel ? (
-                <Link href={`/comms/${channel.id}`} className="btn-ghost px-3 py-1.5 text-xs">
-                  Squad net{channel.unread ? <span className="ml-2 rounded-sm bg-accent px-1.5 py-px font-mono text-[10px] text-bg">{channel.unread}</span> : null}
-                </Link>
-              ) : null}
-            </span>
-          ) : null
-        }
+        aside={members.has(viewer.id) ? <span className="label-mono rounded-sm border border-ok/50 bg-bg/60 px-2.5 py-1 text-ok">Your squad</span> : null}
         stats={[
           {
             label: "Squad leader",

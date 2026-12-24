@@ -72,9 +72,7 @@ export function PageShutter() {
   const [run, setRun] = useState(0);
   if (pathname !== prev) {
     setPrev(pathname);
-    // Moving between comms channels is a quick switch, not a page change.
-    const inComms = (p: string) => p === "/comms" || p.startsWith("/comms/");
-    if (!reduced() && !(inComms(pathname) && inComms(prev))) setRun(run + 1);
+    if (!reduced()) setRun(run + 1);
   }
   if (!run) return null;
   return (

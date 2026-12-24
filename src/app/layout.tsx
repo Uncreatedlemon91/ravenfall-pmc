@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Barlow_Condensed, Inter, JetBrains_Mono } from "next/font/google";
-import { HideOn } from "@/components/hide-on";
 import { SiteFooter } from "@/components/site-footer";
 import { GuestBanner } from "@/components/guest-banner";
 import { MotionObserver, PageShutter } from "@/components/motion";
@@ -43,12 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <GuestBanner />
         </Suspense>
         <main id="main" className="flex-1">{children}</main>
-        {/* Comms fills the screen under the header, so it has no footer. */}
-        <Suspense fallback={null}>
-          <HideOn prefixes={["/comms"]}>
-            <SiteFooter />
-          </HideOn>
-        </Suspense>
+        <SiteFooter />
         <Toaster />
         <MotionObserver />
         <Suspense fallback={null}>
